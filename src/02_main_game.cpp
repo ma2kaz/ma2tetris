@@ -116,8 +116,9 @@ void MainGameScene::SetPalette ( void )
 
 
 // --------------------------------------------------------------------------
-/*!  @fn
- *   @brief  BGxの初期化処理
+/*!
+ *  @fn
+ *  @brief  BGxの初期化処理
  *
  */
 void MainGameScene::Init_BGx(void)
