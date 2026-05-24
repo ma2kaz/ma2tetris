@@ -7,7 +7,7 @@
  */
 
 
-#include "proj.h"
+#include "ma2tetris.h"
 #include "Sprite.h"
 
 

@@ -14,7 +14,7 @@
 
 #include <maxmod.h>				// Maxmod definitions for GBA
 
-#include "proj.h"
+#include "ma2tetris.h"
 
 
 //! フレームカウンタ

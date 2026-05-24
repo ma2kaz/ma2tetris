@@ -1,5 +1,5 @@
 ﻿/*!
- *  @file proj.h
+ *  @file ma2tetris.h
  *  @brief Project header file.
  *  @author Your Name
  *  @date 2026-01-15

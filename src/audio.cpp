@@ -4,7 +4,7 @@
  */
 
 
-#include "proj.h"
+#include "ma2tetris.h"
 
 //! Maxmodの同時発音数の定義
 #define MAXMOD_CHANNELS 12

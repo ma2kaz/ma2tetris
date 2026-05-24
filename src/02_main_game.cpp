@@ -7,7 +7,7 @@
  */
 
 
-#include "proj.h"
+#include "ma2tetris.h"
 #include "SceneManager.h"
 #include "02_main_game.h"
 

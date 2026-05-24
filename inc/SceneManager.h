@@ -8,7 +8,7 @@
 #define _SCENEMANAGER_H_
 
 
-#include "proj.h"
+#include "ma2tetris.h"
 #include "Scene.h"
 
 

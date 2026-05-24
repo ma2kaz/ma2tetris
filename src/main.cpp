@@ -8,7 +8,7 @@
 
 
 
-#include "proj.h"
+#include "ma2tetris.h"
 
 
 SceneManager 	mgr;

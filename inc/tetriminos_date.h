@@ -15,7 +15,7 @@
 extern "C" {
 #endif
 
-#include "proj.h"
+#include "ma2tetris.h"
 #include "fixed.h"
 
 

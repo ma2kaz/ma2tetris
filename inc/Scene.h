@@ -8,7 +8,7 @@
 #define _SCENE_H_
 
 
-#include "proj.h"
+#include "ma2tetris.h"
 
 
 

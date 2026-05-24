@@ -8,7 +8,7 @@
 #define _MAINGAME_MARK_H_
 
 #include "Scene.h"
-#include "proj.h"
+#include "ma2tetris.h"
 #include "tetriminos_date.h"
 #include "fixed.h"
 #include "Node.h"
