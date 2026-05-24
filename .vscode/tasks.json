@@ -1,0 +1,15 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build and Run no$gba",
+			"type": "shell",
+			"command": "make && D:/Developers/C/game/gba/no$gba-debug/no$gba.exe ${workspaceFolder}/build/Exam_01.gba",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"problemMatcher": []
+		}
+	]
+}

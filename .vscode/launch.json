@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "GBA Debug (mGBA)",
+      "type": "cppdbg",
+      "request": "launch",
+
+      "program": "${workspaceFolder}/build/Exam_01.elf",
+      "cwd": "${workspaceFolder}",
+
+      "MIMode": "gdb",
+      "miDebuggerPath": "C:/devkitPro/devkitARM/bin/arm-none-eabi-gdb.exe",
+      "miDebuggerServerAddress": "localhost:2345",
+
+//      "debugServerPath": "D:/Developers/C/game/gba/mGBA/mgba.exe",
+//      "debugServerArgs": "-g 2345 \"${workspaceFolder}/build/Exam_01.elf\"",
+
+      "externalConsole": false,
+      "stopAtEntry": true
+    },
+    {
+      "name": "GBA Debug (VisualBoyAdvance)",
+      "type": "cppdbg",
+      "request": "launch",
+
+      "program": "${workspaceFolder}/build/Exam_01.elf",
+      "cwd": "${workspaceFolder}",
+
+      "MIMode": "gdb",
+      "miDebuggerPath": "C:/devkitPro/devkitARM/bin/arm-none-eabi-gdb.exe",
+      "miDebuggerServerAddress": "localhost:5555",
+
+      "debugServerPath": "D:/Developers/C/game/gba/VisualBoyAdvance-M-2.1.4-win64/VisualBoyAdvance-M.exe",
+      "debugServerArgs": "-debug -g 5555 ${workspaceFolder}/build/Exam_01.elf",
+
+      "externalConsole": false,
+      "stopAtEntry": true
+    }
+  ]
+}
