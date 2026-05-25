@@ -1066,6 +1066,7 @@ void MainGameScene::DrawTetriminos( void )
         }
 		nodes = *nodes.next;
     }
+#else
 #endif //! ENABLED_NODE
 
 

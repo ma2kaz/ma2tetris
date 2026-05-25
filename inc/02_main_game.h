@@ -140,14 +140,6 @@ public:
 #if ENABLED_NODE
 			List list;
             Node nodes[ NODE_MAX ];
-#endif //! ENABLED_NODE
-/*
-            u16 uTetSpace[ 28 ] = {
-                0b1111100000000001
-            };
-*/
-            //! 表示範囲
-            u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
             u8 nTetIndex[ 28 ] = {
                 //! 上部画面外(テトリミノが落ちてくる場所)
                 0,  1,  2,  3,  4, 
@@ -157,6 +149,15 @@ public:
                 //! 底辺(テトリミノが落ちてきたときに衝突判定をするための壁)
                 25 
             };
+
+#else
+            u16 uTetSpace[ 28 ] = {
+                0b1111100000000001
+            };
+
+#endif //! ENABLED_NODE
+             //! 表示範囲
+            u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
 
 
             //! 
