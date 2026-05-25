@@ -8,8 +8,9 @@
 
 
 #include "common.h"
+#if ENABLED_NODE
 #include "Node.h"
-
+#endif //! ENABLED_NODE
 
 //! --------------------------------------------------------------------------
 /*!

@@ -646,6 +646,7 @@ void MainGameScene::UpdateFall( void )
 	//!  - 現在落としているテトと既に配置されているテトの衝突判定
 	//!  - テトが揃った行の消去処理・Nodeの変更
 	{
+#if ENABLED_NODE
 		//! Node を底辺側から見る
 		Node* tail = currentGames.GetTail( currentGames.nodes );
 //		currentGames.nodes[];
@@ -684,6 +685,7 @@ void MainGameScene::UpdateFall( void )
 			//! 次の行を見る
 			tail = tail->prev;
 		}
+#endif //! ENABLED_NODE
 	}
 
 	//! 下に既にブロックがある場合
@@ -1004,6 +1006,7 @@ void MainGameScene::DrawTetriminos( void )
     //!
 
     //! Test
+#if ENABLED_NODE
 	currentGames.nodes[  0 ].uTet = 0b1111100000000001;
 	currentGames.nodes[  1 ].uTet = 0b1111100000000001;
 	currentGames.nodes[  2 ].uTet = 0b1111100000000001;
@@ -1063,6 +1066,7 @@ void MainGameScene::DrawTetriminos( void )
         }
 		nodes = *nodes.next;
     }
+#endif //! ENABLED_NODE
 
 
     //! デバッグ用

@@ -11,7 +11,10 @@
 #include "ma2tetris.h"
 #include "tetriminos_date.h"
 #include "fixed.h"
+
+#if ENABLED_NODE
 #include "Node.h"
+#endif //! ENABLED_NODE
 
 #define STATE_COUNT         4   //! class MainGameScene 内のop_tableの要素数
                                 //!  - PreGameCountdown、
@@ -71,12 +74,15 @@ public:
                 fallAccum = Fixed( 0, 0 );  //! 落下量の蓄積を初期化
 
 				
-
+#if ENABLED_NODE
                 //! Node の初期化
                 NodeRearrange();
+#endif //! ENABLED_NODE
+
 
             }
 
+#if ENABLED_NODE
             //! Node の初期化
             void NodeRearrange( void )
             {
@@ -114,6 +120,7 @@ public:
 				}
 				return n;
 			}
+#endif //! ENABLED_NODE
 
 
 			//!
@@ -130,8 +137,10 @@ public:
                 0
             };
 
+#if ENABLED_NODE
 			List list;
             Node nodes[ NODE_MAX ];
+#endif //! ENABLED_NODE
 /*
             u16 uTetSpace[ 28 ] = {
                 0b1111100000000001
