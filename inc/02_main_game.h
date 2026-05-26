@@ -70,10 +70,17 @@ public:
                     nTetIndex[ i ] = i;
                 }
 
+				//! 
+				for (u16 i = 0; i < 25; i++) {
+                    uTetSpace[ i ] = 0b1111100000000001;
+                }
+				for (u16 i = 25; i < 28; i++) {
+                    uTetSpace[ i ] = 0xffff;
+                }
+
                 //! ガイドラインスタイルの初期化
                 gravity = fixTable[ 0 ];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
                 fallAccum = Fixed( 0, 0 );  //! 落下量の蓄積を初期化
-
 				
 #if ENABLED_NODE
                 //! Node の初期化
