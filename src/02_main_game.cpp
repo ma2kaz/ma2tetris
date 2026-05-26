@@ -1070,6 +1070,56 @@ void MainGameScene::DrawTetriminos( void )
 		nodes = *nodes.next;
     }
 #else
+	currentGames.uTetSpace[  0 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  1 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  2 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  3 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  4 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  5 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  6 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  7 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  8 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  9 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 10 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 12 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 13 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 14 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 15 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 16 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 17 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 18 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 19 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 20 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 21 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 22 ] = 0b1111100000000101;
+	currentGames.uTetSpace[ 23 ] = 0b1111111111111111;
+	currentGames.uTetSpace[ 24 ] = 0b1111111100000001;
+	currentGames.uTetSpace[ 25 ] = 0xffff;	//! 底辺
+
+    //! テトリミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+    lpTblTet.dstX = 10;
+    lpTblTet.dstY = 0;
+
+//! 左橋(1+10+1) ... 11
+//	nBitValue = (nBits >> (11 - nX)) & 0x1;
+
+    u16 nX, nY, n;
+    for( nY = 0; nY < 20; nY++ ){
+        for( nX = 0; nX < 10; nX++ ){
+            if( (currentGames.uTetSpace[ nY + 5 ] >> (10 - nX)) & 0x1 ){
+                SetOneTile( &lpTblTet, nX, nY, 2 );    //! 塗りつぶしのタイルを配置する
+            }
+            else {
+                SetOneTile( &lpTblTet, nX, nY, 0 );    //! 空きのタイルを配置する
+            }
+        }
+		nodes = *nodes.next;
+    }
 
 #endif //! ENABLED_NODE
 
