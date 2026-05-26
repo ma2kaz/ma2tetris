@@ -686,6 +686,8 @@ void MainGameScene::UpdateFall( void )
 			//! 次の行を見る
 			tail = tail->prev;
 		}
+#else
+		
 #endif //! ENABLED_NODE
 	}
 
@@ -1068,6 +1070,7 @@ void MainGameScene::DrawTetriminos( void )
 		nodes = *nodes.next;
     }
 #else
+
 #endif //! ENABLED_NODE
 
 
