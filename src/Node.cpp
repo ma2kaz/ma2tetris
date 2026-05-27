@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   Node.cpp
  *	@brief  Node rendering functions.
@@ -76,7 +75,6 @@ void TetGameRearrangeExample( void )
 }
 */
 
-=======
 /*!
  *	@file   Node.cpp
  *	@brief  Node rendering functions.
@@ -153,4 +151,3 @@ void TetGameRearrangeExample( void )
 }
 */
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

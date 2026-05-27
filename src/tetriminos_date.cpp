@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   Tetriminos_Date.cpp
  *	@brief  Tetriminos_Date source file.
@@ -238,7 +237,6 @@ const Fixed fixTable[ TET_LEVEL_MAX + 1 ] = {
 };
 
 
-=======
 /*!
  *	@file   Tetriminos_Date.cpp
  *	@brief  Tetriminos_Date source file.
@@ -478,4 +476,3 @@ const Fixed fixTable[ TET_LEVEL_MAX + 1 ] = {
 };
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

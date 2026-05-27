@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   00_logo_mark.cpp
  *	@brief  Group logo rendering functions.
@@ -178,7 +177,6 @@ void LogoScene::onExit( void )
 
 
 
-=======
 /*!
  *	@file   00_logo_mark.cpp
  *	@brief  Group logo rendering functions.
@@ -358,4 +356,3 @@ void LogoScene::onExit( void )
 
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *
  *
@@ -22,7 +21,6 @@ void initAudio( void )
 //    mmStart( MOD_MILKY, MM_PLAY_LOOP );
 }
 
-=======
 /*!
  *
  *
@@ -46,5 +44,4 @@ void initAudio( void )
 //    mmStart( MOD_MILKY, MM_PLAY_LOOP );
 }
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044
  

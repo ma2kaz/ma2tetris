@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   font.cpp
  *	@brief  Font rendering functions.
@@ -96,7 +95,6 @@ void str8x8( const char* str, int x, int y, int pal )
 }
 
 
-=======
 /*!
  *	@file   font.cpp
  *	@brief  Font rendering functions.
@@ -194,4 +192,3 @@ void str8x8( const char* str, int x, int y, int pal )
 }
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

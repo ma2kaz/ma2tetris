@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   common.cpp
  *	@brief  common rendering functions.
@@ -305,7 +304,6 @@ void SetEdgeTile( LPTBL lpTbl, LPEDGE lpEdge )
 // --------------------------------------------------------------------------
 
 
-=======
 /*!
  *	@file   common.cpp
  *	@brief  common rendering functions.
@@ -612,4 +610,3 @@ void SetEdgeTile( LPTBL lpTbl, LPEDGE lpEdge )
 // --------------------------------------------------------------------------
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

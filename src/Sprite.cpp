@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *  @file   Sprite.cpp
  *  @brief  Sprite management functions.
@@ -196,7 +195,6 @@ void SetOAM_Priority( int n, int nPriority )
 
 
 
-=======
 /*!
  *  @file   Sprite.cpp
  *  @brief  Sprite management functions.
@@ -394,4 +392,3 @@ void SetOAM_Priority( int n, int nPriority )
 
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

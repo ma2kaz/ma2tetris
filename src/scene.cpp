@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *  @file   scene.cpp
  *  @brief  Scene changed files.
@@ -14,7 +13,6 @@
 
 
 
-=======
 /*!
  *  @file   scene.cpp
  *  @brief  Scene changed files.
@@ -30,4 +28,3 @@
 
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

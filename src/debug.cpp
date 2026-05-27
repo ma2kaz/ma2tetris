@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   debug.cpp
  *	@brief  debug source file.
@@ -41,7 +40,6 @@ void BGx_CHAR_PALETTE( u8 n, const unsigned short *Map, u8 bank )
 
 
 
-=======
 /*!
  *	@file   debug.cpp
  *	@brief  debug source file.
@@ -84,4 +82,3 @@ void BGx_CHAR_PALETTE( u8 n, const unsigned short *Map, u8 bank )
 
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

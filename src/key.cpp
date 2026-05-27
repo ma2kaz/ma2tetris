@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   key.cpp
  *	@brief  scankey source file.
@@ -96,7 +95,6 @@ u32 KeyGetRep( void )
 }
 
 
-=======
 /*!
  *	@file   key.cpp
  *	@brief  scankey source file.
@@ -194,4 +192,3 @@ u32 KeyGetRep( void )
 }
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044

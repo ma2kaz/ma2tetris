@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /*!
  *	@file   irq.cpp
  *	@brief  IRQ source file. / IRQ(Interrupt Request：割り込み要求)
@@ -66,7 +65,6 @@ void RepVBlankHandler( void )
 }
 
 
-=======
 /*!
  *	@file   irq.cpp
  *	@brief  IRQ source file. / IRQ(Interrupt Request：割り込み要求)
@@ -134,4 +132,3 @@ void RepVBlankHandler( void )
 }
 
 
->>>>>>> 7a597f67b01faba60b5b546452ab24bfdb597044
