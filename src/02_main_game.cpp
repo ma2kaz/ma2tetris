@@ -647,6 +647,7 @@ void MainGameScene::UpdateFall( void )
 	//!  - 現在落としているテトと既に配置されているテトの衝突判定
 	//!  - テトが揃った行の消去処理・Nodeの変更
 	{
+#if ENABLED_NODE
 		//! Node を底辺側から見る
 		Node* tail = currentGames.GetTail( currentGames.nodes );
 //		currentGames.nodes[];
@@ -685,6 +686,8 @@ void MainGameScene::UpdateFall( void )
 			//! 次の行を見る
 			tail = tail->prev;
 		}
+#else
+#endif //! ENABLED_NODE
 	}
 
 	//! 下に既にブロックがある場合
@@ -1005,6 +1008,7 @@ void MainGameScene::DrawTetriminos( void )
     //!
 
     //! Test
+#if ENABLED_NODE
 	currentGames.nodes[  0 ].uTet = 0b1111100000000001;
 	currentGames.nodes[  1 ].uTet = 0b1111100000000001;
 	currentGames.nodes[  2 ].uTet = 0b1111100000000001;
@@ -1064,7 +1068,35 @@ void MainGameScene::DrawTetriminos( void )
         }
 		nodes = *nodes.next;
     }
+#else
+	currentGames.uTetSpace[  0 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  1 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  2 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  3 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  4 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  5 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  6 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  7 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  8 ] = 0b1111100000000001;
+	currentGames.uTetSpace[  9 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 10 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 11 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 12 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 13 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 14 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 15 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 16 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 17 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 18 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 19 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 20 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 21 ] = 0b1111100000000001;
+	currentGames.uTetSpace[ 22 ] = 0b1111100000000101;
+	currentGames.uTetSpace[ 23 ] = 0b1111111111111111;
+	currentGames.uTetSpace[ 24 ] = 0b1111111100000001;
+	currentGames.uTetSpace[ 25 ] = 0xffff;
 
+#endif //! ENABLED_NODE
 
     //! デバッグ用
     {
@@ -1077,7 +1109,7 @@ void MainGameScene::DrawTetriminos( void )
         };
         int n = 0;
         for( n = 0; n < 20; n++) {
-            SetTilePrintf( &lpTblDebug, currentGames.nTetIndex[ currentGames.nDispRange + n ], 3 );
+//            SetTilePrintf( &lpTblDebug, currentGames.nTetIndex[ currentGames.nDispRange + n ], 3 );
             lpTblDebug.dstY = (n + 1);
         }
     }

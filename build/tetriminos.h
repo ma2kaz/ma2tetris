@@ -9,7 +9,7 @@
 //	+ regular map (flat), not compressed, 8x1 
 //	Total size: 32 + 288 + 16 = 336
 //
-//	Time-stamp: 2026-05-27, 21:34:25
+//	Time-stamp: 2026-05-27, 22:27:17
 //	Exported by Cearn's GBA Image Transmogrifier, v0.9.2
 //	( http://www.coranac.com/projects/#grit )
 //
