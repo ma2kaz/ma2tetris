@@ -1,1 +1,0 @@
-objects.o: objects.s

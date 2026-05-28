@@ -1,1 +1,0 @@
-tetriminos.o: tetriminos.s

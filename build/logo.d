@@ -1,1 +1,0 @@
-logo.o: logo.s

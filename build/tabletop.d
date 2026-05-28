@@ -1,1 +1,0 @@
-tabletop.o: tabletop.s

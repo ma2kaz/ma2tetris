@@ -647,47 +647,29 @@ void MainGameScene::UpdateFall( void )
 	//!  - 現在落としているテトと既に配置されているテトの衝突判定
 	//!  - テトが揃った行の消去処理・Nodeの変更
 	{
-#if ENABLED_NODE
-		//! Node を底辺側から見る
-		Node* tail = currentGames.GetTail( currentGames.nodes );
-//		currentGames.nodes[];
-		TBL TblASCII = {
-			.dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
-			.src = (u16*)font_08Map,
-			.dstX = 28,
-			.dstY = 19
-		};
-		SetTilePrintf( &TblASCII, tail->nRowIndex, 2 );
-
-		//! 底辺から順に、テトが揃っている行を探す
-		//! tail の初期値は、底辺(画面外)の行を指す Node であるため、初めから prev +1 の行を見ていく
+		//! currentGames.nCurTetPos.x は、相対値(今操作しているミノの左上)
+		//! これに対して currentGames.uTetSpace が絶対値なる
+		//! nBtm は 各列の最低位置
+		//! 例)
+		//!         □□□□
+		//!         □■■□
+		//!         ■■□□
+		//!         □□□□
+		//! nBtm : 2,2,1,-1
 		s16 nBitX = 0;
-		tail = tail->prev;
-		while( tail->prev != NULL ) {
-			//! currentGames.nCurTetPos.x は、相対値(今操作しているミノの左上)
-			//! これに対して currentGames.uTetSpace が絶対値なる
+		s16 nAbsX = -1;
 
-			//! uTetSpace は、nodes.uTet に置き換える必要がある
-			for( nBitX = 0; nBitX < 4; nBitX++ ){
-				currentGames.nCurTetPos.x + currentGames.nBtm[ nBitX ];
-				//! uTet の 
-				//!  - Bit:15から11 と Bit:0 は壁(1固定)
-				//!  - Bit:10から1 は盤面(0 or 1)
-//				tail->uTet
-//				nBitValue = (nBits >> (11 - currentGames.nCurTetPos.x)) & 0x1;
-			}
+		//! currentGames.nCurTetPos.y
+		//! currentGames.uTetSpace[ 0 ]
 
-			//! currentGames.nCurTetPos.y
-			if( tail->nRowIndex == currentGames.nBtm[ 0 ] ){
-				//! 揃っている行を見つけた
-				SetTilePrintf( &TblASCII, tail->nRowIndex, 2 );
-			}
-
-			//! 次の行を見る
-			tail = tail->prev;
+		for( nBitX = 0; nBitX < 4; nBitX++ ){
+			nAbsX = currentGames.nCurTetPos.x + currentGames.nBtm[ nBitX ];
+			//! uTet の 
+			//!  - Bit:15から11 と Bit:0 は壁(1固定)
+			//!  - Bit:10から1 は盤面(0 or 1)
+//			nBitValue = (nBits >> (11 - currentGames.nCurTetPos.x)) & 0x1;
 		}
-#else
-#endif //! ENABLED_NODE
+
 	}
 
 	//! 下に既にブロックがある場合
@@ -1008,67 +990,6 @@ void MainGameScene::DrawTetriminos( void )
     //!
 
     //! Test
-#if ENABLED_NODE
-	currentGames.nodes[  0 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  1 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  2 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  3 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  4 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  5 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  6 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  7 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  8 ].uTet = 0b1111100000000001;
-	currentGames.nodes[  9 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 10 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 11 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 12 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 13 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 14 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 15 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 16 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 17 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 18 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 19 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 20 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 21 ].uTet = 0b1111100000000001;
-	currentGames.nodes[ 22 ].uTet = 0b1111100000000101;
-	currentGames.nodes[ 23 ].uTet = 0b1111111111111111;
-	currentGames.nodes[ 24 ].uTet = 0b1111111100000001;
-
-    //! テトリミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
-	TBL lpTblTet = {
-        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
-        .src = (u16*)tetriminosMap,
-        .pal = 2
-    };
-    lpTblTet.dstX = 10;
-    lpTblTet.dstY = 0;
-
-//! 左橋(1+10+1) ... 11
-//	nBitValue = (nBits >> (11 - nX)) & 0x1;
-
-    u16 nX, nY, n;
-	Node nodes = *currentGames.list.head;
-	for( n = 0; n < VERTOUTSIDE; n++){
-		if( nodes.next == NULL ){
-			//! 終端(次のノードが無い)
-			break;
-		}
-		nodes = *nodes.next;
-	}
-    for( nY = 0; nY < 20; nY++ ){
-        for( nX = 0; nX < 10; nX++ ){
-//            if( (currentGames.uTetSpace[ nY + 5 ] >> (10 - nX)) & 0x1 ){
-            if( (nodes.uTet >> (10 - nX)) & 0x1 ){
-                SetOneTile( &lpTblTet, nX, nY, 2 );    //! 塗りつぶしのタイルを配置する
-            }
-            else {
-                SetOneTile( &lpTblTet, nX, nY, 0 );    //! 空きのタイルを配置する
-            }
-        }
-		nodes = *nodes.next;
-    }
-#else
 	currentGames.uTetSpace[  0 ] = 0b1111100000000001;
 	currentGames.uTetSpace[  1 ] = 0b1111100000000001;
 	currentGames.uTetSpace[  2 ] = 0b1111100000000001;
@@ -1094,9 +1015,28 @@ void MainGameScene::DrawTetriminos( void )
 	currentGames.uTetSpace[ 22 ] = 0b1111100000000101;
 	currentGames.uTetSpace[ 23 ] = 0b1111111111111111;
 	currentGames.uTetSpace[ 24 ] = 0b1111111100000001;
-	currentGames.uTetSpace[ 25 ] = 0xffff;
+	currentGames.uTetSpace[ 25 ] = 0xffff;	//! 底辺
 
-#endif //! ENABLED_NODE
+	//! テトリミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+    lpTblTet.dstX = 10;
+    lpTblTet.dstY = 0;
+
+	u16 nX, nY;
+    for( nY = 0; nY < 20; nY++ ){
+        for( nX = 0; nX < 10; nX++ ){
+            if( (currentGames.uTetSpace[ nY + 5 ] >> (10 - nX)) & 0x1 ){
+                SetOneTile( &lpTblTet, nX, nY, 2 );    //! 塗りつぶしのタイルを配置する
+            }
+            else {
+                SetOneTile( &lpTblTet, nX, nY, 0 );    //! 空きのタイルを配置する
+            }
+        }
+    }
 
     //! デバッグ用
     {
