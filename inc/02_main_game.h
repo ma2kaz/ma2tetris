@@ -65,11 +65,6 @@ public:
 
                 //! 表示範囲
                 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
-#if ENABLED_NODE
-                for (u16 i = 0; i < 28; i++) {
-                    nTetIndex[ i ] = i;
-                }
-#endif //! ENABLED_NODE
 
 				//! 
 				for (u16 i = 0; i < 25; i++) {
@@ -82,55 +77,8 @@ public:
                 //! ガイドラインスタイルの初期化
                 gravity = fixTable[ 0 ];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
                 fallAccum = Fixed( 0, 0 );  //! 落下量の蓄積を初期化
-				
-#if ENABLED_NODE
-                //! Node の初期化
-                NodeRearrange();
-#endif //! ENABLED_NODE
-
 
             }
-
-#if ENABLED_NODE
-            //! Node の初期化
-            void NodeRearrange( void )
-            {
-                //! Nodesの初期化
-                u16 n;
-                for( n = 0; n < NODE_MAX; n++) {
-                    nodes[n].prev = (n > 0) ? &nodes[n - 1] : NULL;
-                    nodes[n].next = (n < NODE_MAX - 1) ? &nodes[n + 1] : NULL;
-                    nodes[n].uTet = 0;
-#if 1
-                    nodes[n].nRowIndex = n;
-#endif //! Nodeの定義
-                }
-
-				//! Node の先頭・終端を定義
-				list.head = &nodes[ 0 ];
-				list.tail = &nodes[ NODE_MAX - 1 ];
-
-                for ( n = 0; n < 25; n++) {
-//                    uTetSpace[ n ] = 0b1111100000000001;
-					nodes[n].uTet = 0b1111100000000001;
-                }
-                for ( n = 25; n < 28; n++) {
-//                    uTetSpace[ n ] = 0xffff;
-					nodes[n].uTet = 0xffff;
-                }
-
-            }
-
-			//! Node を底辺側から見る
-			Node* GetTail( Node* n )
-			{
-				while( n->next != NULL ) {
-					n = n->next;
-				}
-				return n;
-			}
-#endif //! ENABLED_NODE
-
 
 			//!
             int     nLv = 0;                //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
@@ -146,25 +94,10 @@ public:
                 0
             };
 
-#if ENABLED_NODE
-			List list;
-            Node nodes[ NODE_MAX ];
-            u8 nTetIndex[ 28 ] = {
-                //! 上部画面外(テトリミノが落ちてくる場所)
-                0,  1,  2,  3,  4, 
-                //! 画面内(テトリミノの配置可能範囲) / Y: 5-24
-                5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 
-                15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 
-                //! 底辺(テトリミノが落ちてきたときに衝突判定をするための壁)
-                25 
-            };
-
-#else
             u16 uTetSpace[ 28 ] = {
                 0b1111100000000001
             };
 
-#endif //! ENABLED_NODE
              //! 表示範囲
             u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
 
