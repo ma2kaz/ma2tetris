@@ -662,14 +662,29 @@ void MainGameScene::UpdateFall( void )
 		//! currentGames.nCurTetPos.y
 		//! currentGames.uTetSpace[ 0 ]
 
-		for( nBitX = 0; nBitX < 4; nBitX++ ){
-			nAbsX = currentGames.nCurTetPos.x + currentGames.nBtm[ nBitX ];
-			//! uTet の 
-			//!  - Bit:15から11 と Bit:0 は壁(1固定)
-			//!  - Bit:10から1 は盤面(0 or 1)
-//			nBitValue = (nBits >> (11 - currentGames.nCurTetPos.x)) & 0x1;
-		}
+		s16 nX = currentGames.nCurTetPos.x;
+		s16 nY = currentGames.nCurTetPos.y;
+//		for( nSpaceY = nY; nSpaceY < 25; nSpaceY++ ){
+			for( nBitX = 0; nBitX < 4; nBitX++ ){
+				//! nAbsX は今動いているテトの各列(X:0 から X:3(nBitX がこの範囲))の最低位置
+				nAbsX = nX + currentGames.nBtm[ nBitX ];
 
+				//! uTetSpace は 
+				//!  - Bit:15から11 と Bit:0 は壁(1固定)
+				//!  - Bit:10から1 は盤面(0 or 1)
+
+				//! nAbsX の下(Y:+1) と uTetSpace を比較する
+				//! 比較する行(Y値)を調べる
+
+				//! ↓ビット単位にする必要がある
+				(uTetSpace[ nY ] + nAbsX + 1) == (nY + nAbsX + 1);
+				if( 0 ){
+
+				}
+
+//				nBitValue = (nBits >> (11 - nX)) & 0x1;
+			}
+//		}
 	}
 
 	//! 下に既にブロックがある場合
