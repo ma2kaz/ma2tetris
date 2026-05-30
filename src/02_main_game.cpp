@@ -658,52 +658,53 @@ void MainGameScene::UpdateFall( void )
 		//! nBtm : 2,2,1,-1
 		s16 nBitX = 0;
 		s16 nAbsX = -1;
-
-		//! currentGames.nCurTetPos.y
-		//! currentGames.uTetSpace[ 0 ]
+		s16 nCheckY = 0;
 
 		s16 nX = currentGames.nCurTetPos.x;
 		s16 nY = currentGames.nCurTetPos.y;
-//		for( nSpaceY = nY; nSpaceY < 25; nSpaceY++ ){
-			for( nBitX = 0; nBitX < 4; nBitX++ ){
-				//! nAbsX は今動いているテトの各列(X:0 から X:3(nBitX がこの範囲))の最低位置
-				nAbsX = nX + currentGames.nBtm[ nBitX ];
-
-				//! uTetSpace は 
-				//!  - Bit:15から11 と Bit:0 は壁(1固定)
-				//!  - Bit:10から1 は盤面(0 or 1)
-
-				//! nAbsX の下(Y:+1) と uTetSpace を比較する
-				//! 比較する行(Y値)を調べる
-
-				//! ↓ビット単位にする必要がある
-				(uTetSpace[ nY ] + nAbsX + 1) == (nY + nAbsX + 1);
-				if( 0 ){
-
-				}
-
-//				nBitValue = (nBits >> (11 - nX)) & 0x1;
+		u16 nBitValue = 0;
+		for( nBitX = 0; nBitX < 4; nBitX++ ){
+			//! その列にブロックがない場合はチェック不要
+			if( currentGames.nBtm[ nBitX ] == -1 ) {
+				continue;
 			}
-//		}
-	}
 
-	//! 下に既にブロックがある場合
-//	currentGames.nCurTetPos.x;
-//    currentGames.nCurTetPos.y;
-    s16 nFallLimit = (LOWEST - 1) - nBest;
-    if( nBest == -1 ){
-        //! X:0 から X:3 まで全て空白
-    }
-    else {
-        //! uBest が 0から3の時
-//        if( (nBest >= 0) && (nBest <= 3) ){
-//        nFallLimit = (LOWEST - 1) - nBest;
-        if( currentGames.nCurTetPos.y >= nFallLimit ){
-            currentGames.nCurTetPos.y = nFallLimit;
-            //! 底辺に達した
-            currentGames.fallAccum.Clear();
-        }
-    }
+			//! 1. 操作中ミノの各列の「底」にあたる絶対座標を計算
+			nAbsX = nX + nBitX;
+			nCheckY = nY + currentGames.nBtm[ nBitX ] + 1; // 1マス下を調べる
+
+			//! 盤面の範囲外（画面外の上など）ならチェックをスキップ
+			if( nCheckY < 0 || nCheckY >= 25 ) {
+				continue;
+			}
+
+			//! 2. 1マス下の盤面(uTetSpace)のビットを取り出す
+			// Bit10がX=0なので、(10 - nAbsX) 分だけ右シフトする
+			nBitValue = (currentGames.uTetSpace[ nCheckY ] >> (10 - nAbsX)) & 0x1;
+
+			TBL lpTblDebug = {
+				.dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
+				.src = (u16*)font_08Map,
+				.pal = 0,
+				.dstX = 28,
+				.dstY = 18
+			};
+		    SetTileASCII( &lpTblDebug, "0" );
+
+			//! 3. もし1マス下に既にブロック（または壁）があれば衝突
+			if( nBitValue == 1 ){
+				// 【ここに衝突時の処理を書く】
+				// 例: currentGames.nCurTetPos.y = nCheckY - 1 - currentGames.nBtm[ nBitX ];
+				//	 底辺到達フラグを立てる、など
+				
+				// テスト用：ここでブレークするか、フラグを管理する
+		    SetTileASCII( &lpTblDebug, "1" );
+
+				break; 
+			}
+
+		}
+	}
 
 }
 
@@ -911,6 +912,7 @@ void MainGameScene::KeyMainGame( void )
  *  @fn
  *  @brief  状態テーブルの定義 - ゲームオーバー
  *  @param  
+ *  @return 
  *
  */
 int MainGameScene::GameOver( void )
