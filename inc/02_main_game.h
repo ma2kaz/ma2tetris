@@ -29,6 +29,15 @@
 #define ARR                 1   //! ARR(Auto Repeat Rate) ... DAS後の移動速度
 
 
+typedef struct TETSPACE
+{
+    u16 uRight:1;   //! 右側の壁
+    u16 uSpace:10;  //! 盤面
+    u16 uLetf:1;    //! 左側の壁
+    u16 padding:4;  //! 未使用
+} TETSPACE;
+
+
 extern const Fixed fixTable[ TET_LEVEL_MAX + 1 ];
 
 
