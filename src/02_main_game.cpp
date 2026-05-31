@@ -699,14 +699,8 @@ void MainGameScene::UpdateFall( void )
 				
 				// テスト用：ここでブレークするか、フラグを管理する
 				SetTileASCII( &lpTblDebug, "1" );
-
 				//! 次のテトに変更
-				{
-					currentGames.nCurTetOps = rand() % 6;	//! ランダム値(0 から 6)
-					currentGames.nCurTetPos.x = 0;
-					currentGames.nCurTetPos.y = 0;
-
-				}
+				UpdateNext();
 
 				break; 
 			}
@@ -715,6 +709,24 @@ void MainGameScene::UpdateFall( void )
 	}
 
 }
+
+
+
+/*!
+ *  @fn
+ *  @brief	次のテトに変更
+ *  @note   
+ *
+ */
+void MainGameScene::UpdateNext( )
+{
+	//! 次のテトに変更
+	currentGames.nCurTetOps = rand() % 6;	//! ランダム値(0 から 6)
+	currentGames.nCurTetPos.x = 0;
+	currentGames.nCurTetPos.y = 0;
+
+}
+
 
 
 /*!

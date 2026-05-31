@@ -155,6 +155,7 @@ public:
     void UpdateFall( void );
     void UpdateFall_NES( void );
     void UpdateFall_Guidelines( void );
+	void UpdateNext( );	//! 次のテトに変更
 
     int CollisionCheck( int x, int y );
 
