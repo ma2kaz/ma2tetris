@@ -22,31 +22,31 @@ extern "C" {
 
 //! (資料)各テトリミノの起動位置についての定義
 //! https://harddrop.com/wiki/SRS
-//! I - 0,1 / 水色
-//! O - 2 / 黄、
-//! S - 3,4 / 緑
-//! Z - 5,6 / 赤
-//! J - 7,8,9,10 / 青
-//! L - 11,12,13,14 / 橙
-//! T - 15,16,17,18 / 紫
+//! I - 0,1,2.3 / 水色
+//! O - 4 / 黄、
+//! S - 5,6 / 緑
+//! Z - 7,8 / 赤
+//! J - 9,10,11,12 / 青
+//! L - 13,14,15,16 / 橙
+//! T - 17,18,19,20 / 紫
 
 
 //! 各テトリミノの基本形状データの定義(uTetrimino配列のインデックス)
-#define T_I_BASE           0    //! I - 0,1
-#define T_O_BASE           2    //! O - 2
-#define T_S_BASE           3    //! S - 3,4
-#define T_Z_BASE           5    //! Z - 5,6
-#define T_J_BASE           7    //! J - 7,8,9,10
-#define T_L_BASE          11    //! L - 11,12,13,14
-#define T_T_BASE          15    //! T - 15,16,17,18
-#define T_END             19    //! 終端
+#define T_I_BASE           0    //! I - 0,1,2,3
+#define T_O_BASE           4    //! O - 4
+#define T_S_BASE           5    //! S - 5,6
+#define T_Z_BASE           7    //! Z - 7,8
+#define T_J_BASE           9    //! J - 9,10,11,12
+#define T_L_BASE          13    //! L - 13,14,15,16
+#define T_T_BASE          17    //! T - 17,18,19,20
+#define T_END             21    //! 終端
 
 //! テトリミノの表示サイズ
 #define T_DOT              8
 
 
 //! 各テトリミノの回転形状データ数
-#define T_I_ROTATE_NUM     2
+#define T_I_ROTATE_NUM     4
 #define T_O_ROTATE_NUM     1
 #define T_S_ROTATE_NUM     2
 #define T_Z_ROTATE_NUM     2
