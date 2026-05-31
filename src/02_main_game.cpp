@@ -698,7 +698,15 @@ void MainGameScene::UpdateFall( void )
 				//	 底辺到達フラグを立てる、など
 				
 				// テスト用：ここでブレークするか、フラグを管理する
-		    SetTileASCII( &lpTblDebug, "1" );
+				SetTileASCII( &lpTblDebug, "1" );
+
+				//! 次のテトに変更
+				{
+					currentGames.nCurTetOps = rand() % 6;	//! ランダム値(0 から 6)
+					currentGames.nCurTetPos.x = 0;
+					currentGames.nCurTetPos.y = 0;
+
+				}
 
 				break; 
 			}
@@ -839,7 +847,7 @@ void MainGameScene::KeyHoraizon( u16 uIsRight )
 void MainGameScene::KeyMainGame( void )
 {
 #if 1
-    char strKey[ 14 ] = { NULL };
+    char strKey[ 14 ] = { 0 };
     strKey[ 0 ] = (uKeyHelds & KEY_L)      ? 'L' : ' ';
     strKey[ 1 ] = (uKeyHelds & KEY_LEFT)   ? '+' : ' ';
     strKey[ 2 ] = (uKeyHelds & KEY_DOWN)   ? '+' : ' ';
@@ -860,7 +868,7 @@ void MainGameScene::KeyMainGame( void )
 #endif //! DEBUG
 
     //! 現在持っているテトリミノ
-    u16 uCurTet = currentGames.nCurrentTet;
+    u16 uCurTet = currentGames.nCurTetOps;
     TBL lpTbl = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
         .src = (u16*)font_08Map,
@@ -1103,14 +1111,17 @@ void MainGameScene::DrawTetriminosShaping( void )
 //    u16 nBaseY =      ((currentGames.nCurTetPos.y - 2) * 8);
 
     u16 nPosX = nBaseX;
-    u16 nPosY = nBaseY;         //! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+    u16 nPosY = nBaseY;         		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 
-    u16 nColor = oamRngTet.start + (4 * TET_COLOR_S);
+	u16 nOps = 0;
+	nOps = currentGames.nCurTetOps;		//! tetpat[ nOps ] を参照する
+	u16 nColor = oamRngTet.start + (4 * tetpat[ nOps ].uColor);
+
     SetOAM_Disable( nColor, SPT_VISIBLE );
     SetOAM_Move(    nColor, nBaseX, nBaseY );
 
     int nX, nY, nBit, nSpt;
-    u16 uBaseTet = uTetrimino[ TET_BASE_S ];
+	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
 
     //! テトリミノの形(X:4/Y:4)で書く
     nSpt = 0;

@@ -33,6 +33,9 @@ int main( void )
 	irqSet( IRQ_VBLANK, RepVBlankHandler );
 	irqEnable( IRQ_VBLANK );
 
+	//! 乱数の初期化待ち
+    init_rand();
+
 	SetMode( MODE_0 | /*OBJ_ENABLE |*/ OBJ_1D_MAP | BG0_ENABLE | BG1_ENABLE );
 //	initFont();
 

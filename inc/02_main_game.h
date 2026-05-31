@@ -56,6 +56,8 @@ public:
                 nScore = 0;
                 nHold = 0;
 
+				nCurTetOps = rand() % 6;
+
                 for (u16 i = 0; i < 3; i++) {
                     nNext[ i ] = 0;
                 }
@@ -84,10 +86,12 @@ public:
             int     nLv = 0;                //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
             int     nLines = 0;             //! 消したライン数(レベルアップの条件に使用する)
             u32     nScore = 0;             //! スコア
-            u16     nCurrentTet = 0;        //! 現在持っているミノ(形)
-            Point   nCurTetPos = { 0, 0 };  //! 現在持っているミノ(位置)
             int     nHold = 0;              //! ホールドしているミノの種類(0はホールドしていない状態を表す)
             int     nPause = 0;             //! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
+
+			//! 現在持っているミノ
+			Point   nCurTetPos = { 0, 0 };  //! (位置)
+			u16     nCurTetOps = 0;			//! (形) tetriminos_date.h - tetpat を参照する
 
             //! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
             int nNext[ 3 ] = {

@@ -26,8 +26,7 @@ extern "C" {
 
 #include <stdio.h>
 #include <string.h>
-
-#include <stdlib.h>
+#include <stdlib.h>				//! rand関数
 
 #include "common.h"             //! 共通処理
 #include "Sprite.h"             //! OAM - Sprite関連の関数群
@@ -59,6 +58,9 @@ extern void str8x8( const char* str, int x, int y, int pal );
 #include <maxmod.h>				// Maxmod definitions for GBA
 #include "soundbank.h"      	// Soundbank definitions
 #include "soundbank_bin.h"
+
+//! ランダム値の生成
+extern void init_rand( void );
 
 //! 音声初期化関数のプロトタイプ宣言(src/audio.c)
 extern void initAudio( void );

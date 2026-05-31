@@ -9,8 +9,11 @@
 
 #include <gba_video.h>
 #include <gba_interrupt.h>
+#include <gba_timers.h>
 #include <gba_systemcalls.h>
+
 #include <stdio.h>
+#include <stdlib.h>
 
 #include <maxmod.h>				// Maxmod definitions for GBA
 
@@ -62,5 +65,35 @@ void RepVBlankHandler( void )
 
     // 2. フレーム数をカウント
     VBlankIntr();
+}
+
+
+
+//! ---------------------------------------------------------------------------------
+/*!
+ *  @fn
+ *  @brief  タイマー2の値を読み取ってシードにする関数
+ *	@return	0
+ *
+ */
+u32 get_timer_seed( void )
+{
+	// REG_TM2CNT_L でタイマー2の現在値を取得可能
+	return REG_TM2CNT_L;
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ランダム値の生成
+ *
+ */
+void init_rand( void )
+{
+	u32 seed = 0;
+
+	seed += get_timer_seed();
+	//! 決定したシードを srand に渡す
+	srand( seed );
 }
 
