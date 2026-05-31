@@ -655,7 +655,7 @@ void MainGameScene::UpdateFall( void )
 		//!         □■■□
 		//!         ■■□□
 		//!         □□□□
-		//! nBtm : 2,2,1,-1
+		//! nBtm : 1,1,2,-1
 		s16 nBitX = 0;
 		s16 nAbsX = -1;
 		s16 nCheckY = 0;
@@ -671,7 +671,7 @@ void MainGameScene::UpdateFall( void )
 
 			//! 1. 操作中ミノの各列の「底」にあたる絶対座標を計算
 			nAbsX = nX + nBitX;
-			nCheckY = nY + currentGames.nBtm[ nBitX ] + 1; // 1マス下を調べる
+			nCheckY = nY + currentGames.nBtm[ nBitX ]; // + 1; // 1マス下を調べる
 
 			//! 盤面の範囲外（画面外の上など）ならチェックをスキップ
 			if( nCheckY < 0 || nCheckY >= 25 ) {
@@ -701,7 +701,6 @@ void MainGameScene::UpdateFall( void )
 				SetTileASCII( &lpTblDebug, "1" );
 				//! 次のテトに変更
 				UpdateNext();
-
 				break; 
 			}
 
@@ -718,12 +717,17 @@ void MainGameScene::UpdateFall( void )
  *  @note   
  *
  */
-void MainGameScene::UpdateNext( )
+void MainGameScene::UpdateNext( /*s16 nAbsX, s16 nCheckY*/ )
 {
+//	nAbsX
+//	currentGames.nCurTetPos.x
+//	currentGames.uTetSpace[ currentGames.nCurTetPos.y ] = ;
+
+
 	//! 次のテトに変更
 	currentGames.nCurTetOps = rand() % 6;	//! ランダム値(0 から 6)
-	currentGames.nCurTetPos.x = 0;
-	currentGames.nCurTetPos.y = 0;
+	currentGames.nCurTetPos.x = 3;
+	currentGames.nCurTetPos.y = VERTOUTSIDE;
 
 }
 
@@ -780,11 +784,12 @@ void MainGameScene::UpdateFall_Guidelines( void )
 
 int MainGameScene::CanMoveDown( void )
 {
+/*
     int n = 0;
     int x = 0;
     int y = 0;
     int newY = 0;
-/*
+
     for ( n = 0; n < 4; n++) {
         x = block[ n ].x;
         y = block[ n ].y;
@@ -1066,7 +1071,7 @@ void MainGameScene::DrawTetriminos( void )
 	u16 nX, nY;
     for( nY = 0; nY < 20; nY++ ){
         for( nX = 0; nX < 10; nX++ ){
-            if( (currentGames.uTetSpace[ nY + 5 ] >> (10 - nX)) & 0x1 ){
+            if( (currentGames.uTetSpace[ nY + VERTOUTSIDE ] >> (10 - nX)) & 0x1 ){
                 SetOneTile( &lpTblTet, nX, nY, 2 );    //! 塗りつぶしのタイルを配置する
             }
             else {
