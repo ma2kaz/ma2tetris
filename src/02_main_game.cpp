@@ -728,6 +728,9 @@ void MainGameScene::UpdateNext( /*s16 nAbsX, s16 nCheckY*/ )
 	currentGames.nCurTetOps = rand() % 6;	//! ランダム値(0 から 6)
 	currentGames.nCurTetPos.x = 3;
 	currentGames.nCurTetPos.y = VERTOUTSIDE;
+//	currentGames.nBtm[]
+//	currentGames.nLeftX
+//	currentGames.nRightX
 
 }
 
