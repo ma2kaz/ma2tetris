@@ -141,7 +141,7 @@ public:
     int nOp_Prog_Count = 0; //! ゲーム前のカウントダウンの状態進行
 
     //! 状態テーブルの状態 --------------------------------------------------------
-    int PreGameCountdown( void );   //! ゲーム前のカウントダウン
+    int GamePreCountdown( void );   //! ゲーム前のカウントダウン
     int GameProcessing( void );     //! ゲーム中の処理
     int GameOver( void );           //! ゲームオーバー
 
@@ -156,8 +156,9 @@ public:
     void UpdateFall_NES( void );
     void UpdateFall_Guidelines( void );
 	void UpdateNext( );	//! 次のテトに変更
+	void UpdateTetriminoShape( void );
 
-    int CollisionCheck( int x, int y );
+//    int CollisionCheck( int x, int y );
 
     int CanMoveDown( void );
 

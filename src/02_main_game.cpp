@@ -469,7 +469,7 @@ void MainGameScene::SetSptCount( int nVisible, int nX, int nY )
 void MainGameScene::Table_Init( void )
 {
     //! 状態テーブルの初期化
-    op_table[ 0 ] = &MainGameScene::PreGameCountdown;     //! ゲーム前のカウントダウン
+    op_table[ 0 ] = &MainGameScene::GamePreCountdown;     //! ゲーム前のカウントダウン
     op_table[ 1 ] = &MainGameScene::GameProcessing;
     op_table[ 2 ] = &MainGameScene::GameOver;
 
@@ -489,7 +489,7 @@ void MainGameScene::Table_Init( void )
  * @note    カウント表示のための時間は、xxxから値を参照する
  *
  */
-int MainGameScene::PreGameCountdown( void )
+int MainGameScene::GamePreCountdown( void )
 {
     //! ASCII文字の描画
     TBL TblASCII = {
@@ -561,7 +561,7 @@ int MainGameScene::PreGameCountdown( void )
     if( uKeys & (KEY_START | KEY_SELECT | KEY_A | DPAD) ){
         //! カウントダウンが終わったら、ゲーム中の処理に移る
         currentGames.Reset();       //! ゲームの状態をリセットする
-
+		UpdateTetriminoShape();		//! 最初のミノが生成された状態にする
         SetSptCount( 0, 104, 64 );  //! カウントダウンのスプライトを非表示にする
         nOp_current = 1;            //! ゲーム中の処理に移る(GameProcessing)
         return 1;
@@ -570,6 +570,7 @@ int MainGameScene::PreGameCountdown( void )
     //! 3. カウントダウンを最後まで見て、ゲーム中の処理に移る
     if( isFinished != 0 ){
         currentGames.Reset();       //! ゲームの状態をリセットする
+		UpdateTetriminoShape();		//! 最初のミノが生成された状態にする
         SetSptCount( 0, 104, 64 );  //! カウントダウンのスプライトを非表示にする
         isFinished = 1;
         nOp_current = 1;            //! ゲーム中の処理に移る(GameProcessing)
@@ -588,14 +589,8 @@ int MainGameScene::PreGameCountdown( void )
  */
 int MainGameScene::GameProcessing( void )
 {
-    //! ASCII文字の描画
-    TBL TblASCII = {
-        .dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
-        .src = (u16*)font_08Map,
-        .dstX = 0,
-        .dstY = 16
-    };
-    SetTileASCII( &TblASCII, "Processing" );
+    //! 操作関係の処理
+    KeyMainGame();
 
     //! ゲーム動いている時だけ UpdateFall() を呼び出す
     if( currentGames.nPause == 0 ){
@@ -606,9 +601,6 @@ int MainGameScene::GameProcessing( void )
     //! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
     DrawTetriminos();
     DrawTetriminosShaping();
-
-    //! 操作関係の処理
-    KeyMainGame();
     return 0;
 }
 
@@ -731,7 +723,7 @@ void MainGameScene::UpdateNext( /*s16 nAbsX, s16 nCheckY*/ )
 //	currentGames.nBtm[]
 //	currentGames.nLeftX
 //	currentGames.nRightX
-
+	UpdateTetriminoShape();
 }
 
 
@@ -785,6 +777,58 @@ void MainGameScene::UpdateFall_Guidelines( void )
 
 
 
+/*!
+ *  @fn
+ *  @brief  テトリミノの形状を更新する
+ *
+ */
+void MainGameScene::UpdateTetriminoShape( void )
+{
+	//! 配列のリセット
+	int n = 0;
+	for( n = 0; n < 4; n++ ) {
+		currentGames.nBtm[ n ] = -1;
+	}
+	currentGames.nLeftX = -1;
+	currentGames.nRightX = -1;
+
+	u16 nOps = currentGames.nCurTetOps;
+	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
+	int nSpt = 0;
+	int nY = 0;
+	int nX = 0;
+	int nBit = 0;
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			if( nBit != 0 ){
+				if( currentGames.nLeftX == -1 || nX < currentGames.nLeftX ){
+					currentGames.nLeftX = nX;
+				}
+				if( currentGames.nRightX == -1 || nX > currentGames.nRightX ){
+					currentGames.nRightX = nX;
+				}
+				currentGames.nBtm[ nX ] = nY; // 底辺位置を記録
+				
+				nSpt++;
+				if( nSpt == TET_SRT_MAX ) {
+					break;
+				}
+			}
+		}
+		if( nSpt == TET_SRT_MAX ) {
+			break;
+		}
+	}
+}
+
+
+
+/*!
+ *  @fn
+ *  @brief  ミノの移動猶予判定
+ *
+ */
 int MainGameScene::CanMoveDown( void )
 {
 /*
@@ -903,7 +947,12 @@ void MainGameScene::KeyMainGame( void )
     }
 
     if( currentGames.nPause == 0 ){
-        //! 
+		//! テトリミノの回転と移動の処理
+		if( uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT) ){
+			UpdateTetriminoShape();
+		}
+
+		//! 
 /*
         if( uKeyDowns & (KEY_L | KEY_R) ){
             // ホールド機能
@@ -1036,28 +1085,7 @@ void MainGameScene::DrawTetriminos( void )
 
     //! Test
 	currentGames.uTetSpace[  0 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  1 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  2 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  3 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  4 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  5 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  6 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  7 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  8 ] = 0b1111100000000001;
-	currentGames.uTetSpace[  9 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 10 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 11 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 12 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 13 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 14 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 15 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 16 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 17 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 18 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 19 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 20 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 21 ] = 0b1111100000000001;
-	currentGames.uTetSpace[ 22 ] = 0b1111100000000101;
+
 	currentGames.uTetSpace[ 23 ] = 0b1111111111111111;
 	currentGames.uTetSpace[ 24 ] = 0b1111111100000001;
 	currentGames.uTetSpace[ 25 ] = 0xffff;	//! 底辺
@@ -1107,6 +1135,63 @@ void MainGameScene::DrawTetriminos( void )
  *  @brief  テトリミノを描画する関数 - 動いているテトリミノはスプライトで書く
  *
  */
+void MainGameScene::DrawTetriminosShaping( void )
+{
+    OAMRNG oamRngTet;
+    oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
+
+    //! 各テトリミノの番号
+    //! oamRngTet.start == 12
+    //! Grey(ホールド後) +0-3
+    //! I ... +4-7
+    //! O ... +8-11
+    //! S ... +12-15
+    //! Z ... +16-19
+    //! J ... +20-23
+    //! L ... +24-27
+    //! T ... +28-31
+
+    //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
+    //! テトリミノの基準X座標(左側X:0 →  9:右側X)
+
+    //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
+    //! テトリミノの基準X座標(左側X:0 →  9:右側X)
+    u16 nBaseX = 80 + ( currentGames.nCurTetPos.x                * 8);
+    //! テトリミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
+    u16 nBaseY =      ((currentGames.nCurTetPos.y - VERTOUTSIDE) * 8);
+//    u16 nBaseY =      ((currentGames.nCurTetPos.y - 2) * 8);
+
+	u16 nPosX = nBaseX;
+    u16 nPosY = nBaseY;         		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+
+	u16 nOps = currentGames.nCurTetOps;		//! tetpat[ nOps ] を参照する
+	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
+	u16 nColor = oamRngTet.start + (4 * tetpat[ nOps ].uColor);
+
+	//! OAMへの配置だけに専念する
+    //! テトリミノの形(X:4/Y:4)で書く
+	int nX = 0;
+	int nY = 0;
+	int nBit = 0;
+	int nSpt = 0;
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		nPosX = nBaseX;
+		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			if( nBit != 0 ){
+				SetOAM_Disable( nColor + nSpt, SPT_VISIBLE );
+				SetOAM_Move( nColor + nSpt, nPosX, nPosY );
+
+				nSpt++;
+				if( nSpt == TET_SRT_MAX ) break;
+			}
+			nPosX += 8;
+		}
+		if( nSpt == TET_SRT_MAX ) break;
+		nPosY += 8;
+	}
+}
+/*
 void MainGameScene::DrawTetriminosShaping( void )
 {
     OAMRNG oamRngTet;
@@ -1193,7 +1278,7 @@ void MainGameScene::DrawTetriminosShaping( void )
         nPosY += 8;    //! 次の行のY座標は、8ドット下になる
     }
 }
-
+*/
 
 
 /*!
