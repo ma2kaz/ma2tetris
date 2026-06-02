@@ -688,17 +688,21 @@ void MainGameScene::UpdateFall( void )
 				// 【ここに衝突時の処理を書く】
 				// 例: currentGames.nCurTetPos.y = nCheckY - 1 - currentGames.nBtm[ nBitX ];
 				//	 底辺到達フラグを立てる、など
-				
-				// テスト用：ここでブレークするか、フラグを管理する
 				SetTileASCII( &lpTblDebug, "1" );
-				//! 次のテトに変更
-				UpdateNext();
+
+                //! ミノの移動猶予判定
+                if( CanMoveDown() == 0 ) {
+                    //! 移動猶予がない場合は、テトを盤面に固定する処理を行う
+                    //! 次のテトに変更
+    				UpdateNext();
+                }
+                else {
+                    //! 移動猶予がある場合は、テトを動かす事ができる
+                }
 				break; 
 			}
-
 		}
 	}
-
 }
 
 
