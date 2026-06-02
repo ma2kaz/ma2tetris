@@ -655,6 +655,13 @@ void MainGameScene::UpdateFall( void )
 		s16 nX = currentGames.nCurTetPos.x;
 		s16 nY = currentGames.nCurTetPos.y;
 		u16 nBitValue = 0;
+		TBL lpTblDebug = {
+			.dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
+			.src = (u16*)font_08Map,
+			.pal = 0,
+			.dstX = 28,
+			.dstY = 18
+		};
 		for( nBitX = 0; nBitX < 4; nBitX++ ){
 			//! その列にブロックがない場合はチェック不要
 			if( currentGames.nBtm[ nBitX ] == -1 ) {
@@ -674,35 +681,51 @@ void MainGameScene::UpdateFall( void )
 			// Bit10がX=0なので、(10 - nAbsX) 分だけ右シフトする
 			nBitValue = (currentGames.uTetSpace[ nCheckY ] >> (10 - nAbsX)) & 0x1;
 
-			TBL lpTblDebug = {
-				.dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
-				.src = (u16*)font_08Map,
-				.pal = 0,
-				.dstX = 28,
-				.dstY = 18
-			};
 		    SetTileASCII( &lpTblDebug, "0" );
 
-			//! 3. もし1マス下に既にブロック（または壁）があれば衝突
+			//! 3. もし1マス下に既にブロック(または底辺 = Y:25)があれば衝突
 			if( nBitValue == 1 ){
-				// 【ここに衝突時の処理を書く】
-				// 例: currentGames.nCurTetPos.y = nCheckY - 1 - currentGames.nBtm[ nBitX ];
-				//	 底辺到達フラグを立てる、など
+				//! 一つでも衝突があれば、全体として衝突とみなす
 				SetTileASCII( &lpTblDebug, "1" );
-
-                //! ミノの移動猶予判定
-                if( CanMoveDown() == 0 ) {
-                    //! 移動猶予がない場合は、テトを盤面に固定する処理を行う
-                    //! 次のテトに変更
-    				UpdateNext();
-                }
-                else {
-                    //! 移動猶予がある場合は、テトを動かす事ができる
-                }
 				break; 
 			}
 		}
+
+		//! 4. 衝突しているかどうかの判定
+		if( nBitValue == 1 ){
+
+			//! ミノの移動猶予判定
+			if( CanMoveDown() == 0 ) {
+				//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
+
+				//! 盤面側(BG1)にテトを書き込む
+				UpdateBoard();
+
+				//! 次のテトに変更
+				UpdateNext();
+			}
+			else {
+				//! 移動猶予がある場合は、テトを動かす事ができる
+			}
+		}
+
 	}
+}
+
+
+
+/*!
+ *  @fn
+ *  @brief	盤面側(BG2)にテトを書き込む
+ *  @note   
+ *
+ */
+void MainGameScene::UpdateBoard( void )
+{
+	currentGames.nCurTetPos.x;  //! テトのX座標(相対値)
+	currentGames.nCurTetPos.y;
+
+	//! 行の消去処理
 }
 
 
@@ -713,7 +736,7 @@ void MainGameScene::UpdateFall( void )
  *  @note   
  *
  */
-void MainGameScene::UpdateNext( /*s16 nAbsX, s16 nCheckY*/ )
+void MainGameScene::UpdateNext( void /*s16 nAbsX, s16 nCheckY*/ )
 {
 //	nAbsX
 //	currentGames.nCurTetPos.x

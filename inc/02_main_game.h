@@ -155,7 +155,8 @@ public:
     void UpdateFall( void );
     void UpdateFall_NES( void );
     void UpdateFall_Guidelines( void );
-	void UpdateNext( );	//! 次のテトに変更
+	void UpdateBoard( void );				//! 盤面側(BG2)にテトを書き込む
+	void UpdateNext( void );						//! 次のテトに変更
 	void UpdateTetriminoShape( void );
 
 //    int CollisionCheck( int x, int y );
