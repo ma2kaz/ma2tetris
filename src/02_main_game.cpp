@@ -726,6 +726,15 @@ void MainGameScene::UpdateBoard( void )
 	currentGames.nCurTetPos.y;
 
 	//! 行の消去処理
+//  currentGames.uTetSpace[];
+    u16 nLine = 0;
+    for( nLine = 0; nLine < 25; nLine++ ){
+        if( currentGames.uTetSpace[ nLine ] == 0x7FF ){ //! 0b11111111111 -> 10列全てにブロックがある状態
+            //! この行は消すべき行である
+            //! 1. 行を消す
+            //! 2. 上の行を下げる
+        }
+    }
 }
 
 
