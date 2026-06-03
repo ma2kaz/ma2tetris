@@ -725,16 +725,46 @@ void MainGameScene::UpdateBoard( void )
 	currentGames.nCurTetPos.x;  //! テトのX座標(相対値)
 	currentGames.nCurTetPos.y;
 
+	u16 nBtmX = -1;
+	u16 nNewBtm = -1;
+	//! 最も深い位置を見つける
+	for( nBtmX = 0; nBtmX < 4; nBtmX++ ) {
+		if( currentGames.nBtm[ nBtmX ] > nNewBtm ) {
+			nNewBtm = currentGames.nBtm[ nBtmX ];
+		}
+	}
+
 	//! 行の消去処理
 //  currentGames.uTetSpace[];
-    u16 nLine = 0;
-    for( nLine = 0; nLine < 25; nLine++ ){
-        if( currentGames.uTetSpace[ nLine ] == 0x7FF ){ //! 0b11111111111 -> 10列全てにブロックがある状態
-            //! この行は消すべき行である
-            //! 1. 行を消す
-            //! 2. 上の行を下げる
-        }
-    }
+
+	u16 uMask = 0b0000011111111110;	//! 0x07FE
+	u16 uNewData = 0x0;				//! 書き込むデータ(消去時はすべて0)
+	u16 uTargetBits = 0;			//! 盤面の10ビットだけを抽出した値
+
+	s16 nLine = 0; 
+	for( nLine = 24; nLine >= 0; nLine-- ){
+		//! 1. 元のデータを壊さずに、盤面の10ビットだけを抽出する
+		uTargetBits = currentGames.uTetSpace[ nLine ] & uMask;
+
+		//! 2. 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
+		if( uTargetBits == uMask ){
+			//! 一行全て埋まっている
+			//! その行の10ビットだけを uNewData (0x0) に書き換える
+			currentGames.uTetSpace[ nLine ] = (currentGames.uTetSpace[ nLine ] & ~uMask) | ((uNewData << 1) & uMask);
+			
+			// TODO: ここにスコア加算や、上の行を下に落とす処理を入れる
+		}
+
+		//! 3. 操作中のテトの位置と同じ場合は、テトを1マス上に移動させる;
+		if( nLine == (nNewBtm + currentGames.nCurTetPos.y) ){
+			//! 追加のミノを盤面に書き込む
+			//! BG1への書き込みは DrawTetriminos() で行う
+			//! ここでは盤面のデータ(uTetSpace)だけを更新する
+//			currentGames.nCurTetPos.y;
+//			currentGames.nBtm[ nNewBtm ]
+			currentGames.uTetSpace[ nLine ] = (currentGames.uTetSpace[ nLine ] & ~uMask) | ((uNewData << 1) & uMask);
+		}
+	}
 }
 
 
