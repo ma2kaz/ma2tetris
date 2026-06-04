@@ -725,8 +725,8 @@ void MainGameScene::UpdateBoard( void )
 	currentGames.nCurTetPos.x;  //! テトのX座標(相対値)
 	currentGames.nCurTetPos.y;
 
-	u16 nBtmX = -1;
-	u16 nNewBtm = -1;
+	s16 nBtmX = -1;
+	s16 nNewBtm = -1;
 	//! 最も深い位置を見つける
 	for( nBtmX = 0; nBtmX < 4; nBtmX++ ) {
 		if( currentGames.nBtm[ nBtmX ] > nNewBtm ) {
