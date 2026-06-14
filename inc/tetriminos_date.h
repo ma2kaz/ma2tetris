@@ -100,11 +100,11 @@ extern const s16 uGravitrTable[ TET_LEVEL_MAX + 1 ];
 
 extern const Fixed fixTable[ TET_LEVEL_MAX + 1 ];
 
-typedef struct {
+typedef struct tagTETPTN{
     u16 uBase;
     u16 uPtn;
     u16 uColor;
-} TETPTN;
+} TETPTN, *LPTETPTN;
 
 const TETPTN tetpat[ 8 ] = {
     { TET_BASE_I, TET_PATTERNS_I, TET_COLOR_I },

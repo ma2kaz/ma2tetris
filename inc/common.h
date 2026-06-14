@@ -28,10 +28,24 @@ extern "C" {
  *  @brief      X,Y点を表す構造体
  *
  */
-typedef struct {
-    u16 x;
-    u16 y;
-} Point;
+typedef struct tagPOINT{
+    s16 x;
+    s16 y;
+} Point, *LPPoint;
+
+
+/*!
+ *  @struct     SPTTET型
+ *  @brief      ミノの形を示した構造体
+ *
+ */
+typedef struct tagSPTTET{
+    s8 nBtm[4];     //! ミノの4ブロックのY座標(ブロックが無い場合は-1)
+    s16 nLeftX;
+    s16 nRightX;
+    s16 nBest;      //! nBest ... 最も底面の値(-1 or 0,1,2,3)
+} SPTTET, *LPSPTTET;
+
 
 
 /*!

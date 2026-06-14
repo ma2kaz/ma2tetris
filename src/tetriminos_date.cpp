@@ -171,7 +171,7 @@ const u16 uTetrimino[ TET_ALL_PATTERNS ] = {
     },
     //! End
     {
-		0b0000000000000000
+		0xffff
     }
 
 };

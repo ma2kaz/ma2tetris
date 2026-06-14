@@ -16,6 +16,9 @@
 #include "Node.h"
 #endif //! ENABLED_NODE
 
+#include <stdlib.h>
+#include <stdint.h>
+
 #define STATE_COUNT         4   //! class MainGameScene 内のop_tableの要素数
                                 //!  - PreGameCountdown、
                                 //!  - GameProcessing、
@@ -27,6 +30,7 @@
 
 #define DAS                 10  //! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
 #define ARR                 1   //! ARR(Auto Repeat Rate) ... DAS後の移動速度
+#define CNTPOS_X            3   //! テトの基準X座標(左側X:0 →  9:右側X)
 
 
 extern const Fixed fixTable[ TET_LEVEL_MAX + 1 ];
@@ -56,7 +60,7 @@ public:
                 nScore = 0;
                 nHold = 0;
 
-				nCurTetOps = rand() % 6;
+				nCurTetOps = tetpat[ rand() % 6 ];
 
                 for (u16 i = 0; i < 3; i++) {
                     nNext[ i ] = 0;
@@ -91,7 +95,7 @@ public:
 
 			//! 現在持っているミノ
 			Point   nCurTetPos = { 0, 0 };  //! (位置)
-			u16     nCurTetOps = 0;			//! (形) tetriminos_date.h - tetpat を参照する
+			TETPTN	nCurTetOps = { 0 };		//! (形) tetriminos_date.h - tetpat を参照する
 
             //! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
             int nNext[ 3 ] = {
@@ -99,7 +103,15 @@ public:
             };
 
             u16 uTetSpace[ 28 ] = {
-                0b1111100000000001
+                // 0～23: 0b1111100000000001
+                0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+                0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+                0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+                0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+                0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+                0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+                // 24～27: 0xffff
+                0xffff,0xffff,0xffff,0xffff
             };
 
              //! 表示範囲
@@ -121,10 +133,48 @@ public:
             //! 落下量の蓄積
             Fixed fallAccum = 0;                //! 小数点以下も含めた落下量
 
+
+            //! 状態テーブル
+            //!  - GameProc関数
+            int GameProc(void);
+
+            //! 画面にゲーム中の情報を描画する関数類
+			void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
+			void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG2)を描画する関数
+			void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
+
+            //! テトリミノの自然落下
+            void UpdateFall(void);
+            void UpdateTetSpt(void);
+            void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
+//            void UpdateBoard(void);             //! 盤面側(BG2)にテトを書き込む
+            void UpdateFall_NES(void);
+            void UpdateFall_Guidelines( void );
+			void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
+            int UpdateTet(void);               //! 現在動かしているミノの形状を更新する(回転も含む)
+
+            //! ミノの衝突判定
+            int CheckFall(void);
+
+			//! 衝突判定・移動猶予判定
+            int CanMoveDown(void);
+
+			//! 操作関係の処理
+            void KeyHoraizon(s16 uIs);
+            void KeyMainGame(void);
+
+            //! 操作関係の処理
+            u16 uKeyUps;
+            u16 uKeyDowns;
+            u16 uKeyHelds;
+
             //! 現在操作しているミノの左上(盤面にからの相対値)
-            s8 nBtm[ 4 ] = { -1, -1, -1, -1 };	//! ミノの4ブロックのY座標(ブロックが無い場合は-1)
-            s16 nLeftX = -1;
-        	s16 nRightX = -1;
+            SPTTET sptTet = {
+                { -1, -1, -1, -1 },
+                -1,
+                -1,
+                -1                      //! nBest ... 最も底面の値
+            };
 
 
     } currentGames;
@@ -167,9 +217,6 @@ public:
     u16 uKeyUps;
     u16 uKeyDowns;
 	u16 uKeyHelds;
-
-    void KeyHoraizon( u16 uIsRight );
-    void KeyMainGame();  //! ゲーム中の操作関係の処理
 
     //! スプライト個別の設定
     int ArrgtSptCount( int nOAMBase );      //! カウントダウンのスプライト割当(表示はしない)
