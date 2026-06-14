@@ -12,6 +12,8 @@
 #include "tetriminos_date.h"
 #include "fixed.h"
 
+#include "debug.h"
+
 #if ENABLED_NODE
 #include "Node.h"
 #endif //! ENABLED_NODE
@@ -55,7 +57,7 @@ public:
         public:
             CurrentGames() = default;
             void Reset( void ) {
-                nLv = 0;
+                nLv = TET_START_LV;
                 nLines = 0;
                 nScore = 0;
                 nHold = 0;
@@ -90,7 +92,7 @@ public:
             }
 
 			//!
-            int     nLv = 0;                //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
+            int     nLv = TET_START_LV;                //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
             int     nLines = 0;             //! 消したライン数(レベルアップの条件に使用する)
             u32     nScore = 0;             //! スコア
             int     nHold = 0;              //! ホールドしているミノの種類(0はホールドしていない状態を表す)

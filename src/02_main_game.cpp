@@ -494,14 +494,16 @@ void MainGameScene::Table_Init( void )
 int MainGameScene::GamePreCountdown( void )
 {
     //! ASCII文字の描画
-    TBL TblASCII = {
+/*
+	TBL TblASCII = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
         .src = (u16*)font_08Map,
         .dstX = 10,
         .dstY = 19
     };
 //    SetTileASCII( &TblASCII, "PreGameCountdown" );
-
+*/
+/*
     TBL lpTbl = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP02),
         .src = (u16*)tabletopMap,
@@ -513,7 +515,7 @@ int MainGameScene::GamePreCountdown( void )
         .dstY = 5
     };
 //    SetTilePattern( TILE_NORMAL, &lpTbl );
-
+*/
 /*
     TBL lpTblDebug = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
@@ -660,7 +662,7 @@ int MainGameScene::CurrentGames::CheckFall(void)
 
 	s16 nAbsX = -1;
 	s16 nBitX = 0;
-	s16 nBitY = 0;
+//	s16 nBitY = 0;
 	s16 nCheckY = 0;
 
 	s16 nX = nCurTetPos.x;
@@ -868,7 +870,7 @@ void MainGameScene::CurrentGames::InitTet( void )
  */
 int MainGameScene::CurrentGames::UpdateTet(void)
 {
-	int nRes = -1;
+//	int nRes = -1;
 	//! 現在動かしているミノの形状を更新する(回転も含む)
 	//! 初期値は、SptTet.nBtm[] すべて -1
 	int n = 0;
@@ -879,13 +881,13 @@ int MainGameScene::CurrentGames::UpdateTet(void)
 	sptTet.nRightX = -1;
 	sptTet.nBest   = -1;
 
-	//lpTetPtn->uBase = uBaseTet = uTetrimino[]
-	u16 nBaseX = 80 + (nCurTetPos.x * 8);
-	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
+	// lpTetPtn->uBase = uBaseTet = uTetrimino[]
+//	u16 nBaseX = 80 + (nCurTetPos.x * 8);
+//	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
 	int nX = 0;
 	int nY = 0;
-	u16 uPosX = nBaseX;
-	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+//	u16 uPosX = nBaseX;
+//	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
 //	int nSpt = 0;
 	u16 uBaseTet = nCurTetOps.uBase;
@@ -1493,9 +1495,10 @@ void MainGameScene::onEnter( void )
 	Init_Sprite();          //! スプライトの初期化
     
     int nSptCountLen = 0;
-    int nSptTetLen = 0;
+//	int nSptTetLen = 0;
     nSptCountLen = ArrgtSptCount( 0 );              //!  - カウントダウンのスプライト割当(表示はしない)
-    nSptTetLen   = ArrgtSptTet( nSptCountLen );       //!  - テトリミノのスプライト割当(表示はしない)
+//	nSptTetLen   = ArrgtSptTet( nSptCountLen );		//!  - テトリミノのスプライト割当(表示はしない)
+	ArrgtSptTet( nSptCountLen );		//!  - テトリミノのスプライト割当(表示はしない)
 
     //! 状態テーブルの初期化
     Table_Init();

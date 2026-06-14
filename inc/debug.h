@@ -15,8 +15,8 @@
 extern "C" {
 #endif
 
-
-
+//! Each Debug value(各デバッグ値)
+#define TET_START_LV	4	//! ゲーム開始時のレベル(0から19)
 
 
 
