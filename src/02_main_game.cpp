@@ -563,7 +563,6 @@ int MainGameScene::GamePreCountdown( void )
     if( uKeys & (KEY_START | KEY_SELECT | KEY_A | DPAD) ){
         //! カウントダウンが終わったら、ゲーム中の処理に移る
         currentGames.Reset();       //! ゲームの状態をリセットする
-		UpdateTetriminoShape();		//! 最初のミノが生成された状態にする
         SetSptCount( 0, 104, 64 );  //! カウントダウンのスプライトを非表示にする
         nOp_current = 1;            //! ゲーム中の処理に移る(GameProcessing)
         return 1;
@@ -572,7 +571,6 @@ int MainGameScene::GamePreCountdown( void )
     //! 3. カウントダウンを最後まで見て、ゲーム中の処理に移る
     if( isFinished != 0 ){
         currentGames.Reset();       //! ゲームの状態をリセットする
-		UpdateTetriminoShape();		//! 最初のミノが生成された状態にする
         SetSptCount( 0, 104, 64 );  //! カウントダウンのスプライトを非表示にする
         isFinished = 1;
         nOp_current = 1;            //! ゲーム中の処理に移る(GameProcessing)
@@ -634,7 +632,7 @@ void MainGameScene::CurrentGames::UpdateFall(void)
 
 	//! 現在動かしているミノの状態更新
 	UpdateTet();
-//	UpdateTetSpt();
+	UpdateTetSpt();
 
 	//! 現在落としているテトと既に配置されているテトの衝突判定
 	CheckFall();
@@ -818,7 +816,7 @@ void MainGameScene::CurrentGames::UpdateFall_Guidelines( void )
 }
 
 
-void MainGameScene::UpdateTetriminoShape( void )
+void MainGameScene::CurrentGames::InitTet( void )
 {
 /*
 	//! 配列のリセット
@@ -882,14 +880,14 @@ int MainGameScene::CurrentGames::UpdateTet(void)
 	sptTet.nBest   = -1;
 
 	//lpTetPtn->uBase = uBaseTet = uTetrimino[]
-	u16 nBaseX = 80 + (nCurTetPos.x                * 8);
-	u16 nBaseY =      ((nCurTetPos.y - VERTOUTSIDE) * 8);
+	u16 nBaseX = 80 + (nCurTetPos.x * 8);
+	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
 	int nX = 0;
 	int nY = 0;
 	u16 uPosX = nBaseX;
 	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
-	int nSpt = 0;
+//	int nSpt = 0;
 	u16 uBaseTet = nCurTetOps.uBase;
 	
 	u16 uTet = uTetrimino[uBaseTet];
@@ -902,7 +900,8 @@ int MainGameScene::CurrentGames::UpdateTet(void)
 			//! 1. X:0からX:3 までの各深さを上から順に調べる
 			nValue = -1;
 			nBit = (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1);
-			if( (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1) != 0 ) {
+//			if( (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1) != 0 ) {
+			if( nBit != 0 ) {
 				//! 壁
 				nValue = 1;
 			}
@@ -1538,11 +1537,6 @@ void MainGameScene::onEnter( void )
     lpTbl.dstX = 20;
     lpTbl.dstY = 0;
     SetEdgeTile( &lpTbl, &e );
-
-
-
-    //! テトリミノの形登録
-//    DrawTetriminosShaping();
 
     //! 画面設定が完了
     REG_DISPCNT = 

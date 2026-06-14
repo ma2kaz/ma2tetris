@@ -84,6 +84,9 @@ public:
                 gravity = fixTable[ 0 ];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
                 fallAccum = Fixed( 0, 0 );  //! 落下量の蓄積を初期化
 
+				//! 最初のミノ作成
+				InitTet();
+
             }
 
 			//!
@@ -133,23 +136,24 @@ public:
             //! 落下量の蓄積
             Fixed fallAccum = 0;                //! 小数点以下も含めた落下量
 
-
             //! 状態テーブル
             //!  - GameProc関数
             int GameProc(void);
 
             //! 画面にゲーム中の情報を描画する関数類
-			void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
 			void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG2)を描画する関数
 			void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
+			void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
 
-            //! テトリミノの自然落下
+			//! 最初のミノ
+			void InitTet( void );
+
+            //! ミノの自然落下
             void UpdateFall(void);
-            void UpdateTetSpt(void);
-            void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
-//            void UpdateBoard(void);             //! 盤面側(BG2)にテトを書き込む
             void UpdateFall_NES(void);
             void UpdateFall_Guidelines( void );
+            void UpdateTetSpt(void);
+            void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 			void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
             int UpdateTet(void);               //! 現在動かしているミノの形状を更新する(回転も含む)
 
@@ -176,7 +180,6 @@ public:
                 -1                      //! nBest ... 最も底面の値
             };
 
-
     } currentGames;
 
     //! 状態テーブルの定義 --------------------------------------------------------
@@ -195,25 +198,11 @@ public:
     int GameProcessing( void );     //! ゲーム中の処理
     int GameOver( void );           //! ゲームオーバー
 
-    //! 画面にゲーム中の情報を描画する関数類
+    //! 画面にゲーム中の情報(左右に配置された「レベル」「スコア」等)を描画する関数類
     void DrawInfo( void );
-    void DrawTetriminos( void );
-    void DrawTetriminosShaping( void );
-    void DrawPause( void );
 
-    //! テトリミノの自然落下
-    void UpdateFall( void );
-    void UpdateFall_NES( void );
-    void UpdateFall_Guidelines( void );
-	void UpdateBoard( void );				//! 盤面側(BG2)にテトを書き込む
-	void UpdateNext( void );						//! 次のテトに変更
-	void UpdateTetriminoShape( void );
-
-//    int CollisionCheck( int x, int y );
-
-    int CanMoveDown( void );
-
-    //! 操作関係の処理
+    //! 操作関係の処理(GamePreCountdown, GameOver で使用)
+	//! GameProcessing(CurrentGames.GameProcでは使わない)
     u16 uKeyUps;
     u16 uKeyDowns;
 	u16 uKeyHelds;
@@ -224,7 +213,7 @@ public:
     void SetSptCount( int nVisible, int nX, int nY );
 
     OAMRNG oamRngCount;             //! カウントダウンのスプライトのOAMインデックス範囲
-    OAMRNG oamRngTet;               //! テトリミノのスプライトのOAMインデックス範囲
+    OAMRNG oamRngTet;               //! ミノのスプライトのOAMインデックス範囲
 
 };
 
