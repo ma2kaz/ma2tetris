@@ -40,6 +40,98 @@ int CurrentGames::GameProc(void)
 
 /*!
  *  @fn
+ *  @brief	状態テーブル - 前回のゲームからの初期化
+ *  @param
+ *
+ */
+void CurrentGames::Reset( void )
+{
+	nLv = TET_START_LV;
+	nLines = 0;
+	nScore = 0;
+	nHold = 0;
+
+	nCurTetOps = tetpat[ rand() % 6 ];
+
+	for (u16 i = 0; i < 3; i++) {
+		nNext[ i ] = 0;
+	}
+
+	nCurTetPos.x = 0;
+	nCurTetPos.y = 0;
+
+	//! 表示範囲
+	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
+
+	//! 
+	for (u16 i = 0; i < 25; i++) {
+		uTetSpace[ i ] = 0b1111100000000001;
+	}
+	for (u16 i = 25; i < 28; i++) {
+		uTetSpace[ i ] = 0xffff;
+	}
+
+	//! ガイドラインスタイルの初期化
+	gravity = fixTable[ 0 ];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
+	fallAccum = Fixed( 0, 0 );  //! 落下量の蓄積を初期化
+
+	//! 最初のミノ作成
+	InitTet();
+
+}
+
+
+/*!
+ *  @fn
+ *  @brief  状態テーブル - ゲームの初期化
+ *  @param
+ *
+ */
+void CurrentGames::InitTet( void )
+{
+
+	//! 配列のリセット
+	int n = 0;
+	for( n = 0; n < 4; n++ ) {
+		sptTet.nBtm[ n ] = -1;
+	}
+	sptTet.nLeftX = -1;
+	sptTet.nRightX = -1;
+
+	u16 nOps = nCurTetOps.uBase;
+	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
+	int nSpt = 0;
+	int nY = 0;
+	int nX = 0;
+	int nBit = 0;
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			if( nBit != 0 ){
+				if( sptTet.nLeftX == -1 || nX < sptTet.nLeftX ){
+					sptTet.nLeftX = nX;
+				}
+				if( sptTet.nRightX == -1 || nX > sptTet.nRightX ){
+					sptTet.nRightX = nX;
+				}
+				sptTet.nBtm[ nX ] = nY; // 底辺位置を記録
+				
+				nSpt++;
+				if( nSpt == TET_SRT_MAX ) {
+					break;
+				}
+			}
+		}
+		if( nSpt == TET_SRT_MAX ) {
+			break;
+		}
+	}
+
+}
+
+
+/*!
+ *  @fn
  *  @brief  状態テーブル - テトリミノの自然落下
  *  @param  
  *
@@ -237,49 +329,6 @@ void CurrentGames::UpdateFall_Guidelines( void )
 
     //! 使った整数部分を消す
     fallAccum.ClearInteger();
-
-}
-
-
-void CurrentGames::InitTet( void )
-{
-
-	//! 配列のリセット
-	int n = 0;
-	for( n = 0; n < 4; n++ ) {
-		sptTet.nBtm[ n ] = -1;
-	}
-	sptTet.nLeftX = -1;
-	sptTet.nRightX = -1;
-
-	u16 nOps = nCurTetOps.uBase;
-	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
-	int nSpt = 0;
-	int nY = 0;
-	int nX = 0;
-	int nBit = 0;
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if( nBit != 0 ){
-				if( sptTet.nLeftX == -1 || nX < sptTet.nLeftX ){
-					sptTet.nLeftX = nX;
-				}
-				if( sptTet.nRightX == -1 || nX > sptTet.nRightX ){
-					sptTet.nRightX = nX;
-				}
-				sptTet.nBtm[ nX ] = nY; // 底辺位置を記録
-				
-				nSpt++;
-				if( nSpt == TET_SRT_MAX ) {
-					break;
-				}
-			}
-		}
-		if( nSpt == TET_SRT_MAX ) {
-			break;
-		}
-	}
 
 }
 
