@@ -17,6 +17,9 @@ extern "C" {
 
 //! Each Debug value(各デバッグ値)
 #define TET_START_LV	4	//! ゲーム開始時のレベル(0から19)
+#define TET_CUR_X   	3	//! (位置):X(0-9)
+#define TET_CUR_Y   	5	//! (位置):Y(0-24)
+#define TET_PTN	    	0	//! (形) tetriminos_date.h - tetpat を参照する
 
 
 
