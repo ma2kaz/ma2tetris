@@ -46,9 +46,9 @@ int main( void )
 //	setRepeat( 10, 5 );
 
     //! シーンの初期化
-//    mgr.init( &logo );   // 最初(ロゴ表示)のシーン
-//    mgr.init( &title );   // タイトル表示のシーン
-    mgr.init( &mainGame );   // ゲームメインのシーン
+//	mgr.init( &logo );		// 最初(ロゴ表示)のシーン
+//	mgr.init( &title );		// タイトル表示のシーン
+	mgr.init( &mainGame );	// ゲームメインのシーン
 
 	while (1) {
 		VBlankIntrWait();
