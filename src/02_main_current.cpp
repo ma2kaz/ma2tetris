@@ -153,82 +153,49 @@ void CurrentGames::UpdateFall(void)
 
 /*!
  *  @fn
- *  @brief  状態テーブル - ミノの衝突判定
- *  @param
- *	@return	
+ *  @brief  NESスタイルの自然落下処理
+ *  @note   NESスタイルの自然落下処理は、重力(１フレームあたりの落下量)を整数で管理し、
+ *          落下量が1以上になったときにテトリミノを落下させる方法で実装する
+ *          これにより、重力が整数の値のときは、落下量が正確に管理される一方で、
+ *          重力が小数点以下の値のときは、落下量が1になるまでのフレーム数を管理することになる
  *
  */
-int CurrentGames::CheckFall(void)
+void CurrentGames::UpdateFall_NES( void )
 {
-	//! nCurTetPos.x は、相対値(今操作しているミノの左上)
-	//! これに対して currentGames.uTetSpace が絶対値なる
-	//! SptTet.nBtm は 各列の最低位置
-	//! 例)
-	//!              □□□□
-	//!              □■■□
-	//!              ■■□□
-	//!              □□□□
-	//! SptTet.nBtm : 2,2,1,-1
+    //! 現在の重力(１フレームあたりの落下量)を更新する
+    uFallCount--;
+    if( uFallCount <= 0 ){
+        //! 落下速度が0のとき、一段落下させる
+        nCurTetPos.y++;
 
-	s16 nAbsX = -1;
-	s16 nBitX = 0;
-//	s16 nBitY = 0;
-	s16 nCheckY = 0;
+        //! 次のフレームのために、落下カウンタをリセットする
+        uFallCount = uGravitrTable[ nLv ];
+    }
+}
 
-	s16 nX = nCurTetPos.x;
-	s16 nY = nCurTetPos.y;
-	u16 nBitValue = 0;
 
-	for(nBitX = 0; nBitX < 4; nBitX++){
-		//! その列にブロックがない場合はチェック不要
-		if(sptTet.nBtm[nBitX] == -1) {
-			continue;
-		}
+/*!
+ *  @fn
+ *  @brief  ガイドラインスタイルの自然落下処理
+ *  @note   ガイドラインスタイルの自然落下処理は、重力(１フレームあたりの落下量)を
+ *          小数点以下も含めて管理し、落下量が1以上になったときにテトリミノを落下させる方法で実装する
+ *          これにより、重力が小数点以下の値のときも、正確に落下量を管理することができる
+ *
+ */
+void CurrentGames::UpdateFall_Guidelines( void )
+{
+    //! 毎フレーム、落下量を加算
+    fallAccum += gravity;
 
-		//! 1. 操作中ミノの各列の「底」にあたる絶対座標を計算
-		nAbsX = nX + nBitX;
+    //! 何マス落ちる？
+    s16 move = fallAccum.GetInteger();
 
-		//! 2. 1マス下を調べる
-		nCheckY = nY + sptTet.nBtm[nBitX] + 0;
+    //! 実際に落下
+    nCurTetPos.y += move;
 
-		//! 3. 各行の左側・右側の外側のチェック
+    //! 使った整数部分を消す
+    fallAccum.ClearInteger();
 
-		//! 盤面の範囲外（画面外の上など）ならチェックをスキップ
-		if(nCheckY < 0 || nCheckY >= 25) {
-			continue;
-		}
-
-		//! 2. 1マス下の盤面(uTetSpace)のビットを取り出す
-		// Bit10がX=0なので、(10 - nAbsX) 分だけ右シフトする
-		nBitValue = (uTetSpace[nCheckY] >> (10 - nAbsX)) & 0x1;
-//		SetTileASCII( &lpTblDebug, "0" );
-
-		//! 3. もし1マス下に既にブロック(または底辺 = Y:25)があれば衝突
-		if(nBitValue == 1){
-			//! 一つでも衝突があれば、全体として衝突とみなす
-//			SetTileASCII( &lpTblDebug, "1" );
-			break;
-		}
-	}
-
-	//! 4. 衝突しているかどうかの判定
-	if(nBitValue == 1){
-
-		//! ミノの移動猶予判定
-		if(CanMoveDown() == 0) {
-			//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
-
-			//! 盤面側(BG1)にテトを書き込む
-			UpdateLineFilled();
-
-			//! 次のテトに変更
-			UpdateNext();
-		}
-		else {
-			//! 移動猶予がある場合は、テトを動かす事ができる
-		}
-	}
-	return 0;
 }
 
 
@@ -282,54 +249,6 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//	sptTet.nLeftX
 	//	sptTet.nRightX
 	UpdateTet();
-}
-
-
-/*!
- *  @fn
- *  @brief  NESスタイルの自然落下処理
- *  @note   NESスタイルの自然落下処理は、重力(１フレームあたりの落下量)を整数で管理し、
- *          落下量が1以上になったときにテトリミノを落下させる方法で実装する
- *          これにより、重力が整数の値のときは、落下量が正確に管理される一方で、
- *          重力が小数点以下の値のときは、落下量が1になるまでのフレーム数を管理することになる
- *
- */
-void CurrentGames::UpdateFall_NES( void )
-{
-    //! 現在の重力(１フレームあたりの落下量)を更新する
-    uFallCount--;
-    if( uFallCount <= 0 ){
-        //! 落下速度が0のとき、一段落下させる
-        nCurTetPos.y++;
-
-        //! 次のフレームのために、落下カウンタをリセットする
-        uFallCount = uGravitrTable[ nLv ];
-    }
-}
-
-
-/*!
- *  @fn
- *  @brief  ガイドラインスタイルの自然落下処理
- *  @note   ガイドラインスタイルの自然落下処理は、重力(１フレームあたりの落下量)を
- *          小数点以下も含めて管理し、落下量が1以上になったときにテトリミノを落下させる方法で実装する
- *          これにより、重力が小数点以下の値のときも、正確に落下量を管理することができる
- *
- */
-void CurrentGames::UpdateFall_Guidelines( void )
-{
-    //! 毎フレーム、落下量を加算
-    fallAccum += gravity;
-
-    //! 何マス落ちる？
-    s16 move = fallAccum.GetInteger();
-
-    //! 実際に落下
-    nCurTetPos.y += move;
-
-    //! 使った整数部分を消す
-    fallAccum.ClearInteger();
-
 }
 
 
@@ -454,6 +373,87 @@ void CurrentGames::UpdateTetSpt(void)
 		}
 		uPosY += 8;
 	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  状態テーブル - ミノの衝突判定
+ *  @param
+ *	@return	
+ *
+ */
+int CurrentGames::CheckFall(void)
+{
+	//! nCurTetPos.x は、相対値(今操作しているミノの左上)
+	//! これに対して currentGames.uTetSpace が絶対値なる
+	//! SptTet.nBtm は 各列の最低位置
+	//! 例)
+	//!              □□□□
+	//!              □■■□
+	//!              ■■□□
+	//!              □□□□
+	//! SptTet.nBtm : 2,2,1,-1
+
+	s16 nAbsX = -1;
+	s16 nBitX = 0;
+//	s16 nBitY = 0;
+	s16 nCheckY = 0;
+
+	s16 nX = nCurTetPos.x;
+	s16 nY = nCurTetPos.y;
+	u16 nBitValue = 0;
+
+	for(nBitX = 0; nBitX < 4; nBitX++){
+		//! その列にブロックがない場合はチェック不要
+		if(sptTet.nBtm[nBitX] == -1) {
+			continue;
+		}
+
+		//! 1. 操作中ミノの各列の「底」にあたる絶対座標を計算
+		nAbsX = nX + nBitX;
+
+		//! 2. 1マス下を調べる
+		nCheckY = nY + sptTet.nBtm[nBitX] + 0;
+
+		//! 3. 各行の左側・右側の外側のチェック
+
+		//! 盤面の範囲外（画面外の上など）ならチェックをスキップ
+		if(nCheckY < 0 || nCheckY >= 25) {
+			continue;
+		}
+
+		//! 2. 1マス下の盤面(uTetSpace)のビットを取り出す
+		// Bit10がX=0なので、(10 - nAbsX) 分だけ右シフトする
+		nBitValue = (uTetSpace[nCheckY] >> (10 - nAbsX)) & 0x1;
+//		SetTileASCII( &lpTblDebug, "0" );
+
+		//! 3. もし1マス下に既にブロック(または底辺 = Y:25)があれば衝突
+		if(nBitValue == 1){
+			//! 一つでも衝突があれば、全体として衝突とみなす
+//			SetTileASCII( &lpTblDebug, "1" );
+			break;
+		}
+	}
+
+	//! 4. 衝突しているかどうかの判定
+	if(nBitValue == 1){
+
+		//! ミノの移動猶予判定
+		if(CanMoveDown() == 0) {
+			//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
+
+			//! 盤面側(BG1)にテトを書き込む
+			UpdateLineFilled();
+
+			//! 次のテトに変更
+			UpdateNext();
+		}
+		else {
+			//! 移動猶予がある場合は、テトを動かす事ができる
+		}
+	}
+	return 0;
 }
 
 
