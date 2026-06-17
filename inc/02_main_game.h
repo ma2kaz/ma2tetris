@@ -28,12 +28,6 @@
                                 //!  - GameOver
                                 //!  の各状態に対応します。
 
-#define LOWEST              25  //! 盤面の一番下の更に下側(底辺)のラインを表す値
-
-#define DAS                 10  //! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
-#define ARR                 1   //! ARR(Auto Repeat Rate) ... DAS後の移動速度
-#define CNTPOS_X            3   //! テトの基準X座標(左側X:0 →  9:右側X)
-
 #if 0
 extern const Fixed fixTable[ TET_LEVEL_MAX + 1 ];
 #endif //! Fixed

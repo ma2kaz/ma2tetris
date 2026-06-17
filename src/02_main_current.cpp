@@ -21,20 +21,25 @@
  */
 int CurrentGames::GameProc(void)
 {
-	//! 操作関係の処理
-	KeyMainGame();
-
-	//! ゲーム動いている時だけ UpdateFall() を呼び出す
-	if(nPause == 0){
-		//! 自然落下
-		UpdateFall();
+	int nRes = 0;
+	if( nBeset != 0 ){
+		nRes = Reset();
 	}
+	else {
+		//! 操作関係の処理
+		KeyMainGame();
 
-	//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
-	DrawTet();
-//	DrawTetSpt();
+		//! ゲーム動いている時だけ UpdateFall() を呼び出す
+		if(nPause == 0){
+			//! 自然落下
+			UpdateFall();
+		}
 
-	return 0;
+		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
+		DrawTet();
+//		DrawTetSpt();
+	}
+	return nRes;
 }
 
 
@@ -44,7 +49,7 @@ int CurrentGames::GameProc(void)
  *  @param
  *
  */
-void CurrentGames::Reset( void )
+int CurrentGames::Reset( void )
 {
 	nLv = TET_START_LV;
 	nLines = 0;
@@ -78,6 +83,20 @@ void CurrentGames::Reset( void )
 	//! 最初のミノ作成
 	InitTet();
 
+	//! Test
+	{
+		uTetSpace[0] = 0b1111100000000001;
+
+		uTetSpace[9] = 0b1111111110000001;
+
+
+		uTetSpace[23] = 0b1111111111111111;
+		uTetSpace[24] = 0b1111111100000001;
+		uTetSpace[25] = 0xffff;	//! 底辺
+	}
+
+	//! 初期化完了
+	return 0;
 }
 
 
@@ -89,7 +108,6 @@ void CurrentGames::Reset( void )
  */
 void CurrentGames::InitTet( void )
 {
-
 	//! 配列のリセット
 	int n = 0;
 	for( n = 0; n < 4; n++ ) {
@@ -126,7 +144,6 @@ void CurrentGames::InitTet( void )
 			break;
 		}
 	}
-
 }
 
 
@@ -725,15 +742,6 @@ void CurrentGames::DrawTet(void)
 	//!      ＊■■■□□□□□□□＊  →  0b1111 1110 0000 0001
 	//!
 
-	//! Test
-	uTetSpace[0] = 0b1111100000000001;
-
-	uTetSpace[9] = 0b1111111110000001;
-
-
-	uTetSpace[23] = 0b1111111111111111;
-	uTetSpace[24] = 0b1111111100000001;
-	uTetSpace[25] = 0xffff;	//! 底辺
 	//! テトリミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
 #ifdef _WIN32
 #else

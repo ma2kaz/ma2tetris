@@ -25,6 +25,11 @@
 #include <stdint.h>
 
 #define VERTOUTSIDE         5   //! 画面外の行数
+#define LOWEST              25  //! 盤面の一番下の更に下側(底辺)のラインを表す値
+
+#define DAS                 10  //! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
+#define ARR                 1   //! ARR(Auto Repeat Rate) ... DAS後の移動速度
+#define CNTPOS_X            3   //! テトの基準X座標(左側X:0 →  9:右側X)
 
 
 class MainGameScene;
@@ -35,6 +40,9 @@ class CurrentGames /*: public MainGameScene*/
 {
 	public:
 		CurrentGames() = default;
+
+		//! ゲーム本編の初期化(1 = 初期化実行 / 0 = 初期化はされて、本編を動かせる状態)
+		int		nBeset = 1;				//! ゲーム本編の初期化(初期値は"0"以外)
 
 		//!
 		int     nLv = TET_START_LV;                //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
@@ -64,11 +72,11 @@ class CurrentGames /*: public MainGameScene*/
 			0xffff,0xffff,0xffff,0xffff
 		};
 
-			//! 表示範囲
+		//! 表示範囲
 		u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
 
-
-		//! 
+		//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
+		//! ARR(Auto Repeat Rate) ... DAS後の移動速度
 		u16     nDASTimer;
 		u16     nARRTimer;
 
@@ -86,7 +94,7 @@ class CurrentGames /*: public MainGameScene*/
 		//! 状態テーブル
 		//!  - GameProc関数
 		int GameProc(void);
-		void Reset( void );
+		int Reset( void );
 		void InitTet( void );				//! 最初のミノ
 
 		//! 画面にゲーム中の情報を描画する関数類
