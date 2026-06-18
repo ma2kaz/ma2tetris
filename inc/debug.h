@@ -15,6 +15,19 @@
 extern "C" {
 #endif
 
+#ifdef _WIN32
+#include <stdlib.h>
+#include <stdint.h>
+
+typedef	uint8_t		u8;	    /**< Unsigned 8 bit value	*/
+typedef	uint16_t	u16;	/**< Unsigned 16 bit value	*/
+typedef	uint32_t	u32;	/**< Unsigned 32 bit value	*/
+typedef	int8_t		s8;	    /**< Signed 8 bit value	*/
+typedef	int16_t		s16;	/**< Signed 16 bit value	*/
+typedef	int32_t		s32;	/**< Signed 32 bit value	*/
+#endif //! _WIN32
+
+
 //! Each Debug value(各デバッグ値)
 #define TET_START_LV	4	//! ゲーム開始時のレベル(0から19)
 #define TET_CUR_X   	3	//! (位置):X(0-9)

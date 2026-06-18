@@ -15,9 +15,12 @@
 extern "C" {
 #endif
 
+#ifdef _WIN32
+#include "debug.h"
+#else
 #include "ma2tetris.h"
 #include "fixed.h"
-
+#endif //! _WIN32
 
 
 //! (資料)各テトリミノの起動位置についての定義

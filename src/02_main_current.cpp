@@ -7,11 +7,14 @@
  */
 
 
+#ifdef _WIN32
+#include "02_main_current.h"
+#else
 #include "ma2tetris.h"
 #include "SceneManager.h"
 #include "02_main_game.h"
 #include "02_main_current.h"
-
+#endif //! _WIN32
 
 /*!
  *  @fn

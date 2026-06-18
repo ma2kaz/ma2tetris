@@ -10,11 +10,14 @@
 #ifndef _MAINCURRENT_MARK_H_
 #define _MAINCURRENT_MARK_H_
 
+#ifdef _WIN32
+#else
 #include "ma2tetris.h"
-#include "tetriminos_date.h"
 #include "02_main_game.h"
 #include "fixed.h"
+#endif //! _WIN32
 
+#include "tetriminos_date.h"
 #include "debug.h"
 
 #if ENABLED_NODE
