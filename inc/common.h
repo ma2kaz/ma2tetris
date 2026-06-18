@@ -15,8 +15,6 @@
 extern "C" {
 #endif
 
-#include "gba_dma.h"
-#include "gba_video.h"
 
 
 
@@ -91,6 +89,11 @@ typedef int32_t fixed;
 extern void print_fixed(fixed f);
 */
 
+#ifdef _WIN32
+#else
+
+#include "gba_dma.h"
+#include "gba_video.h"
 
 //! --------------------------------------------------------------------------
 /*!
@@ -327,7 +330,7 @@ static inline void dmaFill32(void* dst, u32 value, u32 size)
     REG_DMA3DAD = (u32)dst;
     REG_DMA3CNT = DMA_ENABLE | DMA_SRC_FIXED | DMA32 | (size >> 2);
 }
-
+#endif //! _WIN#""
 
 
 
