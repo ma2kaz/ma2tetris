@@ -15,7 +15,6 @@
 extern "C" {
 #endif
 
-<<<<<<< HEAD
 #ifdef _WIN32
 #include <windows.h>
 
@@ -41,8 +40,6 @@ typedef enum KEYPAD_BITS {
 #include "gba_dma.h"
 #include "gba_video.h"
 #endif //! _WIN32
-=======
->>>>>>> 753efd7ce712fb149143e98460038842bc7eebc9
 
 #include "debug.h" 
 
@@ -365,14 +362,7 @@ static inline void dmaFill32(void* dst, u32 value, u32 size)
     REG_DMA3DAD = (u32)dst;
     REG_DMA3CNT = DMA_ENABLE | DMA_SRC_FIXED | DMA32 | (size >> 2);
 }
-<<<<<<< HEAD
 #endif //! _WIN32
-=======
-#endif //! _WIN#""
-
-
-
->>>>>>> 753efd7ce712fb149143e98460038842bc7eebc9
 
 // --------------------------------------------------------------------------
 #ifdef __cplusplus
