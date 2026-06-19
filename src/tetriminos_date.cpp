@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *	@file   Tetriminos_Date.cpp
  *	@brief  Tetriminos_Date source file.
  *	@author ma2
@@ -7,9 +7,13 @@
  */
 
 
+#ifdef _WIN32
+#include "debug.h"
+#include "tetriminos_date.h"
+#else
 #include "ma2tetris.h"
 #include "fixed.h"
-
+#endif //! _WIN32
 
 //! 0b0000000000000000 -> 2進数表記
 //! - 時計回り
@@ -211,6 +215,8 @@ const s16 uGravitrTable[ TET_LEVEL_MAX + 1 ] = {
 };
 
 
+#ifdef _WIN32
+#else
 const Fixed fixTable[ TET_LEVEL_MAX + 1 ] = {
 	{  0,  167 },		//! Lv. 1 : 0.0167f
 	{  0,  210 },
@@ -235,4 +241,4 @@ const Fixed fixTable[ TET_LEVEL_MAX + 1 ] = {
 	//! End
 	{  1, 0 }
 };
-
+#endif //! _WIN32

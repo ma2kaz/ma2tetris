@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *  @file   common.h
  *	@brief  Common Processing 
  *	@author Your Name
@@ -15,11 +15,33 @@
 extern "C" {
 #endif
 
+#ifdef _WIN32
+#include <windows.h>
+
+typedef enum KEYPAD_BITS {
+    KEY_A		=	(1<<0),	/*!< keypad A button */
+    KEY_B		=	(1<<1),	/*!< keypad B button */
+    KEY_SELECT	=	(1<<2),	/*!< keypad SELECT button */
+    KEY_START	=	(1<<3),	/*!< keypad START button */
+    KEY_RIGHT	=	(1<<4),	/*!< dpad RIGHT */
+    KEY_LEFT	=	(1<<5),	/*!< dpad LEFT */
+    KEY_UP		=	(1<<6),	/*!< dpad UP */
+    KEY_DOWN	=	(1<<7),	/*!< dpad DOWN */
+    KEY_R		=	(1<<8),	/*!< Right shoulder button */
+    KEY_L		=	(1<<9),	/*!< Left shoulder button */
+
+    KEYIRQ_ENABLE	=	(1<<14),	/*!< Enable keypad interrupt */
+    KEYIRQ_OR		=	(0<<15),	/*!< interrupt logical OR mode */
+    KEYIRQ_AND		=	(1<<15),	/*!< interrupt logical AND mode */
+    DPAD 		=	(KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT) /*!< mask all dpad buttons */
+} KEYPAD_BITS;
+
+#else
 #include "gba_dma.h"
 #include "gba_video.h"
+#endif //! _WIN32
 
-
-
+#include "debug.h" 
 
 
 //! --------------------------------------------------------------------------
@@ -28,10 +50,13 @@ extern "C" {
  *  @brief      X,Y点を表す構造体
  *
  */
+#ifdef _WIN32
+#else
 typedef struct tagPOINT{
     s16 x;
     s16 y;
-} Point, *LPPoint;
+} POINT, *LPPOINT;
+#endif //! _WIN32
 
 
 /*!
@@ -93,6 +118,11 @@ extern void print_fixed(fixed f);
 
 
 //! --------------------------------------------------------------------------
+#ifdef _WIN32
+
+#define RT_SIZE 28 //32
+
+#else
 /*!
  *  @fn
  *  @brief  BG0,BG1,BG2,BG3のいずれかの位置を設定する関数
@@ -327,10 +357,7 @@ static inline void dmaFill32(void* dst, u32 value, u32 size)
     REG_DMA3DAD = (u32)dst;
     REG_DMA3CNT = DMA_ENABLE | DMA_SRC_FIXED | DMA32 | (size >> 2);
 }
-
-
-
-
+#endif //! _WIN32
 
 // --------------------------------------------------------------------------
 #ifdef __cplusplus

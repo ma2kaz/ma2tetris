@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *  @file   tetriminos_date.h
  *	@brief  tetriminos_date source file.
  *	@author ma2
@@ -96,12 +96,15 @@ extern "C" {
 #define TET_LEVEL_MAX           20
 
 extern const u16 uTetrimino[ TET_ALL_PATTERNS ];
+#ifdef _WIN32
+#else
 extern const u16 uFall_table[ TET_LEVEL_MAX + 1 ];
 
-extern const s16 uGravitrTable[ TET_LEVEL_MAX + 1 ];
 //extern const fixed fixGravityTable[ TET_LEVEL_MAX + 1 ];
 
 extern const Fixed fixTable[ TET_LEVEL_MAX + 1 ];
+#endif //! _WIN32
+extern const s16 uGravitrTable[TET_LEVEL_MAX + 1];
 
 typedef struct tagTETPTN{
     u16 uBase;
@@ -118,6 +121,12 @@ const TETPTN tetpat[ 8 ] = {
     { TET_BASE_L, TET_PATTERNS_L, TET_COLOR_L },
     { TET_BASE_T, TET_PATTERNS_T, TET_COLOR_T },
 };
+
+
+//! 盤面・底辺(2進数)
+#define TET_FIELD               0b1111100000000001
+#define TET_FIELD_MASK          0b0000011111111110
+#define TET_BTM                 0xffff
 
 
 /*!

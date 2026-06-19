@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *	@file   02_main_current.cpp
  *	@brief  Main rendering functions.
  *	@author Your Name
@@ -8,6 +8,7 @@
 
 
 #ifdef _WIN32
+#include <tchar.h>
 #include "02_main_current.h"
 #else
 #include "ma2tetris.h"
@@ -48,8 +49,12 @@ int CurrentGames::GameProc(void)
 
 /*!
  *  @fn
- *  @brief	状態テーブル - 前回のゲームからの初期化
+ *  @brief	前回のゲームからの初期化
  *  @param
+ *	@reterm	int ... 0(リセット処理が終わった)
+ *	@note	Reset関数が呼ばれるタイミングは２つある
+ *			1. 別のシーンからゲーム本編に変わった時
+ *			2. ゲームオーバーになり、再度ゲーム本編に戻ってくる時
  *
  */
 int CurrentGames::Reset( void )
@@ -65,51 +70,37 @@ int CurrentGames::Reset( void )
 		nNext[ i ] = 0;
 	}
 
-	nCurTetPos.x = 0;
-	nCurTetPos.y = 0;
+	nCurTetPos.x = TET_CUR_X;
+	nCurTetPos.y = TET_CUR_Y;
 
 	//! 表示範囲
 	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
 
-	//! 
-	for (u16 i = 0; i < 25; i++) {
-		uTetSpace[ i ] = 0b1111100000000001;
-	}
-	for (u16 i = 25; i < 28; i++) {
-		uTetSpace[ i ] = 0xffff;
-	}
-
 	//! ガイドラインスタイルの初期化
-	gravity = fixTable[ 0 ];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
-	fallAccum = Fixed( 0, 0 );  //! 落下量の蓄積を初期化
+#ifdef _WIN32
+#else
+	gravity = fixTable[0];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
+	fallAccum = Fixed(0,0);  //! 落下量の蓄積を初期化
+#endif //! _WIN32
 
 	//! 最初のミノ作成
-	InitTet();
-
-	//! Test
-	{
-		uTetSpace[0] = 0b1111100000000001;
-
-		uTetSpace[9] = 0b1111111110000001;
-
-
-		uTetSpace[23] = 0b1111111111111111;
-		uTetSpace[24] = 0b1111111100000001;
-		uTetSpace[25] = 0xffff;	//! 底辺
-	}
+	InitTetSpt();
+	InitTetField();
 
 	//! 初期化完了
-	return 0;
+	nBeset = 0;
+	return nBeset;
 }
 
 
 /*!
  *  @fn
- *  @brief  状態テーブル - ゲームの初期化
+ *  @brief  スプライトの初期化
  *  @param
+ *	note	Reset関数から呼ばれる
  *
  */
-void CurrentGames::InitTet( void )
+void CurrentGames::InitTetSpt( void )
 {
 	//! 配列のリセット
 	int n = 0;
@@ -152,6 +143,37 @@ void CurrentGames::InitTet( void )
 
 /*!
  *  @fn
+ *  @brief  フィールドの初期化
+ *  @param
+ *	@note	Reset関数から呼ばれる
+ *
+ */
+void CurrentGames::InitTetField( void )
+{
+	u16 n = 0;
+	for( n = 0; n < 25; n++) {
+		uTetSpace[n] = TET_FIELD;
+	}
+	for( n = 25; n < 28; n++) {
+		uTetSpace[n] = TET_BTM;
+	}
+
+	//! Test
+	{
+		uTetSpace[0] = TET_FIELD;
+
+		uTetSpace[9] = 0b1111111110000001;
+
+
+		uTetSpace[23] = 0b1111111111111111;
+		uTetSpace[24] = 0b1111111100000001;
+		uTetSpace[25] = TET_BTM;	//! 底辺
+	}
+}
+
+
+/*!
+ *  @fn
  *  @brief  状態テーブル - テトリミノの自然落下
  *  @param  
  *
@@ -163,7 +185,6 @@ void CurrentGames::UpdateFall(void)
 //	UpdateFall_Guidelines();
 
 	//! 現在動かしているミノの状態更新
-	UpdateTet();
 	UpdateTetSpt();
 
 	//! 現在落としているテトと既に配置されているテトの衝突判定
@@ -204,7 +225,8 @@ void CurrentGames::UpdateFall_NES( void )
  */
 void CurrentGames::UpdateFall_Guidelines( void )
 {
-    //! 毎フレーム、落下量を加算
+/*
+	//! 毎フレーム、落下量を加算
     fallAccum += gravity;
 
     //! 何マス落ちる？
@@ -215,7 +237,7 @@ void CurrentGames::UpdateFall_Guidelines( void )
 
     //! 使った整数部分を消す
     fallAccum.ClearInteger();
-
+*/
 }
 
 
@@ -227,7 +249,7 @@ void CurrentGames::UpdateFall_Guidelines( void )
  */
 void CurrentGames::UpdateLineFilled(void)
 {
-	u16 uMask = 0b0000011111111110;	//! 0x07FE
+	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
 	u16 uNewData = 0x0;				//! 書き込むデータ(消去時はすべて0)
 	u16 uTargetBits = 0;			//! 盤面の10ビットだけを抽出した値
 
@@ -251,72 +273,87 @@ void CurrentGames::UpdateLineFilled(void)
 /*!
  *  @fn
  *  @brief	次のテトに変更
- *  @note   
+ *  @note   動かしているテトが既に盤面にあるテトで動かせなくなり
+ *			次のテトを準備する時に UpdateNext関数を使う
  *
  */
 void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 {
 	//! 次のテトに変更
-#if 0
+#if 1
 	nCurTetOps = tetpat[ rand() % 6 ];	//! ランダム値(0 から 6)
 #else
 	//! デバッグモード
 	nCurTetOps = tetpat[ TET_PTN ];
 #endif //!
-	nCurTetPos.x = CNTPOS_X;
-	nCurTetPos.y = VERTOUTSIDE;
+	nCurTetPos.x = TET_CUR_X; //CNTPOS_X;
+	nCurTetPos.y = TET_CUR_Y; //VERTOUTSIDE;
 	//	sptTet.nBtm[]
 	//	sptTet.nLeftX
 	//	sptTet.nRightX
-	UpdateTet();
+
+	//! ミノ(BG1側)の状態更新
+	UpdateTetSpt();
 }
 
 
 /*!
  *  @fn
- *  @brief  ミノの形状を更新する
+ *  @brief  (Spt)現在動いているミノの設定・場所
+ *	@retern	int ... 0
  *	@note	現在の形状はここの関数で作成して
- *			nBtm、nLeftX、nRightX、nBest にコピーする
+ *			形状は、uTetrimino[] と nCurTetOps.uBase から選び作成する
+ *			SPTTET構造体(nBtm、nLeftX、nRightX、nBest)にコピーする
  *
  */
-int CurrentGames::UpdateTet(void)
+int CurrentGames::UpdateTetSpt(void)
 {
-//	int nRes = -1;
+	int nRes = -1;
 	//! 現在動かしているミノの形状を更新する(回転も含む)
 	//! 初期値は、SptTet.nBtm[] すべて -1
 	int n = 0;
-	for( n = 0; n < 4; n++) {
+	for(n = 0; n < 4; n++) {
 		sptTet.nBtm[n] = -1;
 	}
 	sptTet.nLeftX  = -1;
 	sptTet.nRightX = -1;
 	sptTet.nBest   = -1;
 
-	// lpTetPtn->uBase = uBaseTet = uTetrimino[]
-//	u16 nBaseX = 80 + (nCurTetPos.x * 8);
-//	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
+	//! (Spt)スプライトの位置
+	u16 nBaseX = 80 + (nCurTetPos.x * 8);
+	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
+
 	int nX = 0;
 	int nY = 0;
-//	u16 uPosX = nBaseX;
-//	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+	u16 uPosX = nBaseX;
+	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
-//	int nSpt = 0;
+	int nSpt = 0;
 	u16 uBaseTet = nCurTetOps.uBase;
-	
-	u16 uTet = uTetrimino[uBaseTet];
-	int nValue = 0;
 
+	//	u16 uTet = uTetrimino[uBaseTet];
+	int nValue = 0;		//! -1 ... 位置列全てで空白になる可能がある
+
+	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
 	//! nBest ... 最も深い位置を見つける
-	for(nY = 0; nY < 4; nY++){
-		for(nX = 0; nX < 4; nX++){
-			//! 1. X:0からX:3 までの各深さを上から順に調べる
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			//! nBit は lpTetPtn->uBase を参照している
+			//!  nY=0 で 15,14,13,12 を参照
+			//!  nY=1 で 11,10, 9, 8 を参照
+			//!  nY=2 で  7, 6, 5, 4 を参照
+			//!  nY=3 で  3, 2, 1, 0 を参照
 			nValue = -1;
-			nBit = (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1);
-//			if( (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1) != 0 ) {
-			if( nBit != 0 ) {
-				//! 壁
+			//			nBit = (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1);
+			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			//! 1. 壁(ミノ)を見つけた
+			if(nBit != 0){
 				nValue = 1;
+				nSpt++;
+				if(nSpt > TET_SRT_MAX) {
+					break;
+				}
 			}
 
 			//! 2. 一番深い値を更新
@@ -331,19 +368,25 @@ int CurrentGames::UpdateTet(void)
 					sptTet.nBest = sptTet.nBtm[nX];
 				}
 			}
+			uPosX += 8;
 		}
+		if(nSpt == TET_SRT_MAX) {
+			break;
+		}
+		uPosY += 8;
 	}
 
 	//! 左値・右値
-	for( nX = 0; nX < 4; nX++){
-		if( sptTet.nBtm[nX] != -1 ){
+	for(nX = 0; nX < 4; nX++){
+		if(sptTet.nBtm[nX] != -1){
 			//! 列のドコかが "1" になっている
 			sptTet.nLeftX = nX;
 			break;
 		}
 	}
-	for( nX = 3; nX >= 0; nX--){
-		if(sptTet.nBtm[nX] != -1 ){
+	for(nX = 3; nX >= 0; nX--){
+//	for(nX = 0; nX < 4; nX++){
+		if(sptTet.nBtm[nX] != -1){
 			//! 列のドコかが "1" になっている
 			sptTet.nRightX = nX;
 			break;
@@ -352,55 +395,13 @@ int CurrentGames::UpdateTet(void)
 	return 0; // nRes;
 }
 
-
 /*!
  *  @fn
- *  @brief  (Spt)現在動いているミノの設定・場所
- *
- */
-void CurrentGames::UpdateTetSpt(void)
-{
-	//! (Spt)スプライトの位置
-	u16 nBaseX = 80 + (nCurTetPos.x * 8);
-	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
-
-	int nX = 0;
-	int nY = 0;
-	u16 uPosX = nBaseX;
-	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
-	int nBit = 0;
-	int nSpt = 0;
-
-	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			//! nBit は lpTetPtn->uBase を参照している
-			//!  nY=0 で 15,14,13,12 を参照
-			//!  nY=1 で 11,10, 9, 8 を参照
-			//!  nY=2 で  7, 6, 5, 4 を参照
-			//!  nY=3 で  3, 2, 1, 0 を参照
-			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if(nBit != 0){
-				nSpt++;
-				if(nSpt == TET_SRT_MAX) {
-					break;
-				}
-			}
-			uPosX += 8;
-		}
-		if(nSpt == TET_SRT_MAX) {
-			break;
-		}
-		uPosY += 8;
-	}
-}
-
-
-/*!
- *  @fn
- *  @brief  状態テーブル - ミノの衝突判定
+ *  @brief  ミノの衝突判定
  *  @param
  *	@return	
+ *	@note	操作しているミノとその下に既に盤面側ミノがあるかの判定。
+ *			ミノの左右判定はここではやらない。
  *
  */
 int CurrentGames::CheckFall(void)
@@ -680,9 +681,9 @@ void CurrentGames::KeyMainGame(void)
 	}
 
 	if(nPause == 0){
-		//! テトリミノの回転と移動の処理
+		//! ミノの回転と移動の処理
 		if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
-			UpdateTet();
+			UpdateTetSpt();
 		}
 
 		//! 
@@ -866,7 +867,9 @@ void CurrentGames::DrawTetSpt(void)
  */
 void CurrentGames::DrawPause( void )
 {
-    TBL lpTbl = {
+#ifdef _WIN32
+#else
+	TBL lpTbl = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
         .src = (u16*)font_08Map,
         .pal = 0,
@@ -884,6 +887,7 @@ void CurrentGames::DrawPause( void )
         SetTileASCII( &lpTbl, "     " );
         nPause = 0;
     }
+#endif //! _WIN32
 
 }
 

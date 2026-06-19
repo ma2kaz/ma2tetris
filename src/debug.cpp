@@ -7,9 +7,9 @@
  */
 
 
+#ifdef _WIN32
+#else
 #include <gba.h>
-
-
 
 /*!
  *  @fn
@@ -29,4 +29,4 @@ void BGx_CHAR_PALETTE( u8 n, const unsigned short *Map, u8 bank )
     }
 }
 */
-
+#endif //! _WIN32

@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *	@file   02_main_current.h
  *	@brief  Main rendering functions.
  *	@author Your Name
@@ -17,6 +17,7 @@
 #include "fixed.h"
 #endif //! _WIN32
 
+#include "common.h"
 #include "tetriminos_date.h"
 #include "debug.h"
 
@@ -55,7 +56,7 @@ class CurrentGames /*: public MainGameScene*/
 		int     nPause = 0;             //! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
 
 		//! 現在持っているミノ
-		Point   nCurTetPos = { 0, 0 };  //! (位置)
+		POINT   nCurTetPos = { 0, 0 };  //! (位置)
 		TETPTN	nCurTetOps = { 0 };		//! (形) tetriminos_date.h - tetpat を参照する
 
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
@@ -65,14 +66,14 @@ class CurrentGames /*: public MainGameScene*/
 
 		u16 uTetSpace[ 28 ] = {
 			// 0～23: 0b1111100000000001
-			0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
-			0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
-			0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
-			0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
-			0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
-			0b1111100000000001,0b1111100000000001,0b1111100000000001,0b1111100000000001,
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
 			// 24～27: 0xffff
-			0xffff,0xffff,0xffff,0xffff
+			TET_BTM,TET_BTM,TET_BTM,TET_BTM
 		};
 
 		//! 表示範囲
@@ -89,16 +90,20 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! ガイドラインスタイルで使用する変数 ------------------------------
 		//! 現在(Lv毎に設定された値)の重力
+#ifdef _WIN32
+#else
 		Fixed gravity = fixTable[ 0 ];      //! 重力テーブル(fixGravityTable)のLv.1が初期値
 
 		//! 落下量の蓄積
 		Fixed fallAccum = 0;                //! 小数点以下も含めた落下量
+#endif //! _WIN32
 
 		//! 状態テーブル
 		//!  - GameProc関数
 		int GameProc(void);
 		int Reset( void );
-		void InitTet( void );				//! 最初のミノ
+		void InitTetSpt( void );				//! 最初のミノ
+		void InitTetField(void);			//! フィールドの初期化
 
 		//! 画面にゲーム中の情報を描画する関数類
 		void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG2)を描画する関数
@@ -109,10 +114,9 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateFall(void);
 		void UpdateFall_NES(void);
 		void UpdateFall_Guidelines( void );
-		void UpdateTetSpt(void);
+		int UpdateTetSpt(void);
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
-		int UpdateTet(void);               //! 現在動かしているミノの形状を更新する(回転も含む)
 
 		//! ミノの衝突判定
 		int CheckFall(void);
