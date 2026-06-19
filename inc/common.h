@@ -116,18 +116,15 @@ typedef int32_t fixed;
 extern void print_fixed(fixed f);
 */
 
-#ifdef _WIN32
-#else
-
-#include "gba_dma.h"
-#include "gba_video.h"
-
 //! --------------------------------------------------------------------------
 #ifdef _WIN32
 
 #define RT_SIZE 28 //32
 
 #else
+#include "gba_dma.h"
+#include "gba_video.h"
+
 /*!
  *  @fn
  *  @brief  BG0,BG1,BG2,BG3のいずれかの位置を設定する関数
