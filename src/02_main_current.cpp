@@ -332,7 +332,7 @@ int CurrentGames::UpdateTetSpt(void)
 	u16 uBaseTet = nCurTetOps.uBase;
 
 	//	u16 uTet = uTetrimino[uBaseTet];
-	int nValue = 0;		//! -1 ... 位置列全てで空白になる可能がある
+	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
 
 	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
@@ -379,7 +379,7 @@ int CurrentGames::UpdateTetSpt(void)
 	//! 左値・右値
 	for(nX = 0; nX < 4; nX++){
 		if(sptTet.nBtm[nX] != -1){
-			//! 列のドコかが "1" になっている
+			//! 列の任意の場所が "nBit=1" になっている
 			sptTet.nLeftX = nX;
 			break;
 		}
@@ -387,7 +387,7 @@ int CurrentGames::UpdateTetSpt(void)
 	for(nX = 3; nX >= 0; nX--){
 //	for(nX = 0; nX < 4; nX++){
 		if(sptTet.nBtm[nX] != -1){
-			//! 列のドコかが "1" になっている
+			//! 列の任意の場所が "nBit=1" になっている
 			sptTet.nRightX = nX;
 			break;
 		}
@@ -425,7 +425,7 @@ int CurrentGames::CheckFall(void)
 	s16 nY = nCurTetPos.y;
 	u16 nBitValue = 0;
 
-	for(nBitX = 0; nBitX < 4; nBitX++){
+	for(nBitX = 0; nBitX < TET_SQUARE_SIZE_X; nBitX++){
 		//! その列にブロックがない場合はチェック不要
 		if(sptTet.nBtm[nBitX] == -1) {
 			continue;
