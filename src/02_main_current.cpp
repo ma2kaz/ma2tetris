@@ -66,8 +66,9 @@ int CurrentGames::Reset( void )
 
 	nCurTetOps = tetpat[ rand() % 6 ];
 
-	for (u16 i = 0; i < 3; i++) {
-		nNext[ i ] = 0;
+	u16 n = 0;
+	for ( n = 0; n < 3; n++) {
+		nNext[ n ] = 0;
 	}
 
 	nCurTetPos.x = TET_CUR_X;
@@ -288,9 +289,6 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 #endif //!
 	nCurTetPos.x = TET_CUR_X; //CNTPOS_X;
 	nCurTetPos.y = TET_CUR_Y; //VERTOUTSIDE;
-	//	sptTet.nBtm[]
-	//	sptTet.nLeftX
-	//	sptTet.nRightX
 
 	//! ミノ(BG1側)の状態更新
 	UpdateTetSpt();
@@ -385,7 +383,6 @@ int CurrentGames::UpdateTetSpt(void)
 		}
 	}
 	for(nX = 3; nX >= 0; nX--){
-//	for(nX = 0; nX < 4; nX++){
 		if(sptTet.nBtm[nX] != -1){
 			//! 列の任意の場所が "nBit=1" になっている
 			sptTet.nRightX = nX;
@@ -394,6 +391,8 @@ int CurrentGames::UpdateTetSpt(void)
 	}
 	return 0; // nRes;
 }
+
+
 
 /*!
  *  @fn
@@ -418,14 +417,15 @@ int CurrentGames::CheckFall(void)
 
 	s16 nAbsX = -1;
 	s16 nBitX = 0;
-//	s16 nBitY = 0;
+	s16 nBitY = 0;
 	s16 nCheckY = 0;
 
 	s16 nX = nCurTetPos.x;
 	s16 nY = nCurTetPos.y;
 	u16 nBitValue = 0;
 
-	for(nBitX = 0; nBitX < TET_SQUARE_SIZE_X; nBitX++){
+	//! X(横)判定
+	for( nBitX = 0; nBitX < TET_SQUARE_SIZE_X; nBitX++){
 		//! その列にブロックがない場合はチェック不要
 		if(sptTet.nBtm[nBitX] == -1) {
 			continue;
@@ -437,19 +437,18 @@ int CurrentGames::CheckFall(void)
 		//! 2. 1マス下を調べる
 		nCheckY = nY + sptTet.nBtm[nBitX] + 0;
 
-		//! 3. 各行の左側・右側の外側のチェック
-
+/*
 		//! 盤面の範囲外（画面外の上など）ならチェックをスキップ
 		if(nCheckY < 0 || nCheckY >= 25) {
 			continue;
 		}
-
-		//! 2. 1マス下の盤面(uTetSpace)のビットを取り出す
+*/
+		//! 4. 1マス下の盤面(uTetSpace)のビットを取り出す
 		// Bit10がX=0なので、(10 - nAbsX) 分だけ右シフトする
 		nBitValue = (uTetSpace[nCheckY] >> (10 - nAbsX)) & 0x1;
 //		SetTileASCII( &lpTblDebug, "0" );
 
-		//! 3. もし1マス下に既にブロック(または底辺 = Y:25)があれば衝突
+		//! 5. もし1マス下に既にブロック(または底辺 = Y:25)があれば衝突
 		if(nBitValue == 1){
 			//! 一つでも衝突があれば、全体として衝突とみなす
 //			SetTileASCII( &lpTblDebug, "1" );
@@ -457,8 +456,16 @@ int CurrentGames::CheckFall(void)
 		}
 	}
 
+	if(nBitValue == 0 ){
+		//! Y(縦)判定
+		//! 各行の左側・右側の外側のチェック
+		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
+			//! TODO: 各行の左側・右側のチェック
+		}
+	}
+
 	//! 4. 衝突しているかどうかの判定
-	if(nBitValue == 1){
+	if( nBitValue == 1 ){
 
 		//! ミノの移動猶予判定
 		if(CanMoveDown() == 0) {
