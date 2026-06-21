@@ -384,11 +384,34 @@ int CurrentGames::UpdateTetSpt(void)
 			break;
 		}
 	}
-	for(nX = 3; nX >= 0; nX--){
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
+		//! 行
+		sptTet.nLeft[nY] = -1;
+		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
+			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			if(nBit != 0 ){
+				sptTet.nLeft[nY] = nX;
+				break;
+			}
+		}
+	}
+
+	for(nX = (TET_SQUARE_SIZE_X - 1); nX >= 0; nX--){
 		if(sptTet.nBtm[nX] != -1){
 			//! 列の任意の場所が "nBit=1" になっている
 			sptTet.nRightX = nX;
 			break;
+		}
+	}
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
+		//! 行
+		sptTet.nRight[nY] = -1;
+		for(nX = (TET_SQUARE_SIZE_X - 1); nX >= 0; nX--){
+			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			if(nBit != 0){
+				sptTet.nRight[nY] = nX;
+				break;
+			}
 		}
 	}
 	return 0; // nRes;
