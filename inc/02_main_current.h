@@ -48,8 +48,8 @@ class CurrentGames /*: public MainGameScene*/
 		//! ゲーム本編の初期化(1 = 初期化実行 / 0 = 初期化はされて、本編を動かせる状態)
 		int		nBeset = 1;				//! ゲーム本編の初期化(初期値は"0"以外)
 
-		//!
-		int     nLv = TET_START_LV;                //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
+		//! ゲームのプレイヤーに関係する状態
+		int     nLv = TET_START_LV;     //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
 		int     nLines = 0;             //! 消したライン数(レベルアップの条件に使用する)
 		u32     nScore = 0;             //! スコア
 		int     nHold = 0;              //! ホールドしているミノの種類(0はホールドしていない状態を表す)
@@ -100,8 +100,8 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 状態テーブル
 		//!  - GameProc関数
-		int GameProc(void);
-		int Reset( void );
+		int  GameProc(void);
+		int  Reset( void );
 		void InitTetSpt( void );				//! 最初のミノ
 		void InitTetField(void);			//! フィールドの初期化
 
@@ -114,15 +114,15 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateFall(void);
 		void UpdateFall_NES(void);
 		void UpdateFall_Guidelines( void );
-		int UpdateTetSpt(void);
+		int  UpdateTetSpt(void);
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
 		//! ミノの衝突判定
-		int CheckFall(void);
+		int  CheckFall(void);
 
 		//! 衝突判定・移動猶予判定
-		int CanMoveDown(void);
+		int  CanMoveDown(void);
 
 		//! 操作関係の処理
 		void KeyHoraizon(s16 uIs);
@@ -135,10 +135,12 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 現在操作しているミノの左上(盤面にからの相対値)
 		SPTTET sptTet = {
-			{ -1, -1, -1, -1 },
-			-1,
-			-1,
-			-1                      //! nBest ... 最も底面の値
+			{ -1, -1, -1, -1 }, //! nBtm[4]   ... ミノの4ブロックのY座標(ブロックが無い場合は-1)
+			{ -1, -1, -1, -1 },	//! nLeft[4]  ... 各行の端(左側)
+			{ -1, -1, -1, -1 },	//! nRight[4] ... 各行の端(右側)
+			-1,					//! nLeftX    ... 左側の端
+			-1,					//! nRightX   ... 右側の端
+			-1					//! nBest     ... 最も底面の値
 		};
 
 };

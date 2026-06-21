@@ -62,12 +62,23 @@ typedef struct tagPOINT{
 /*!
  *  @struct     SPTTET型
  *  @brief      ミノの形を示した構造体
+ *  @note       nBtmX, nBtmX の説明例
+ *                            □□□□ nBtmY[0] = -1
+ *                            □■■□ nBtmY[1] = 1
+ *                            ■■□□ nBtmY[2] = 0
+ *              　　　　　　　□□□□ nBtmY[3] = -1
+ *              nBtmX[0 ～ 3] 2,1,1,-1        
+ *              
+ *              nBtmY[3]
+ *
  *
  */
 typedef struct tagSPTTET{
-    s8 nBtm[4];     //! ミノの4ブロックのY座標(ブロックが無い場合は-1)
-    s16 nLeftX;
-    s16 nRightX;
+    s8 nBtm[4];     //! ミノの4ブロックの列(Y座標) ... (ブロックが無い場合は-1)
+    s8 nLeft[4];    //! 各行の端(左側)
+    s8 nRight[4];   //! 各行の端(右側)
+    s16 nLeftX;     //! nEgLeftX  ... 左側の端
+    s16 nRightX;    //! nEgRightX ... 右側の端
     s16 nBest;      //! nBest ... 最も底面の値(-1 or 0,1,2,3)
 } SPTTET, *LPSPTTET;
 

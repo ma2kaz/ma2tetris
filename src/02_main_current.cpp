@@ -311,7 +311,9 @@ int CurrentGames::UpdateTetSpt(void)
 	//! 初期値は、SptTet.nBtm[] すべて -1
 	int n = 0;
 	for(n = 0; n < 4; n++) {
-		sptTet.nBtm[n] = -1;
+		sptTet.nBtm[n]   = -1;
+		sptTet.nLeft[n]  = -1;
+		sptTet.nRight[n] = -1;
 	}
 	sptTet.nLeftX  = -1;
 	sptTet.nRightX = -1;
@@ -343,15 +345,15 @@ int CurrentGames::UpdateTetSpt(void)
 			//!  nY=2 で  7, 6, 5, 4 を参照
 			//!  nY=3 で  3, 2, 1, 0 を参照
 			nValue = -1;
-			//			nBit = (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1);
+//			nBit = (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1);
 			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			//! 1. 壁(ミノ)を見つけた
 			if(nBit != 0){
 				nValue = 1;
-				nSpt++;
-				if(nSpt > TET_SRT_MAX) {
+				if(nSpt == TET_SRT_MAX) {
 					break;
 				}
+				nSpt++;
 			}
 
 			//! 2. 一番深い値を更新
@@ -460,7 +462,6 @@ int CurrentGames::CheckFall(void)
 		//! Y(縦)判定
 		//! 各行の左側・右側の外側のチェック
 		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
-			//! TODO: 各行の左側・右側のチェック
 		}
 	}
 
@@ -623,61 +624,61 @@ void CurrentGames::KeyMainGame(void)
 #ifdef _WIN32
 	u16 key = 0xFFFF; // 初期化
 
-	OutputDebugString(_T("* "));
+//	OutputDebugString(_T("* "));
 	if(GetAsyncKeyState(',') < 0) {
 		//! Aボタン
 		key &= ~(1 << 0);
-		OutputDebugString(_T("A"));
+//			OutputDebugString(_T("A"));
 	}
 	if(GetAsyncKeyState('.') < 0) {
 		//! Bボタン
 		key &= ~(1 << 1);
-		OutputDebugString(_T("B"));
+//			OutputDebugString(_T("B"));
 	}
 
 	if(GetAsyncKeyState(VK_SPACE) < 0) {
 		//! SELECT
 		key &= ~(1 << 2);
-		OutputDebugString(_T("<Sel>"));
+//			OutputDebugString(_T("<Sel>"));
 	}
 	if(GetAsyncKeyState(VK_RETURN) < 0) {
 		//! START
 		key &= ~(1 << 3);
-		OutputDebugString(_T("<Start>"));
+//		OutputDebugString(_T("<Start>"));
 	}
 
 	if(GetAsyncKeyState(VK_RIGHT) < 0) {
 		//! 右方向キー
 		key &= ~(1 << 4);
-		OutputDebugString(_T("→"));
+//		OutputDebugString(_T("→"));
 	}
 	if(GetAsyncKeyState(VK_LEFT) < 0) {
 		//! 左方向キー
 		key &= ~(1 << 5);
-		OutputDebugString(_T("←"));
+//		OutputDebugString(_T("←"));
 	}
 	if(GetAsyncKeyState(VK_UP) < 0) {
 		//! 上方向キー
 		key &= ~(1 << 6);
-		OutputDebugString(_T("↑"));
+//		OutputDebugString(_T("↑"));
 	}
 	if(GetAsyncKeyState(VK_DOWN) < 0) {
 		//! 下方向キー
 		key &= ~(1 << 7);
-		OutputDebugString(_T("↓"));
+//		OutputDebugString(_T("↓"));
 	}
 
 	if(GetAsyncKeyState('O') < 0) {
 		//! Rボタン
 		key &= ~(1 << 8);
-		OutputDebugString(_T("R"));
+//		OutputDebugString(_T("R"));
 	}
 	if(GetAsyncKeyState('P') < 0) {
 		//! Lボタン	
 		key &= ~(1 << 9);
-		OutputDebugString(_T("L"));
+//		OutputDebugString(_T("L"));
 	}
-	OutputDebugString(_T("\n"));
+//	OutputDebugString(_T("\n"));
 
 	uKeyDowns = key;
 	uKeyDowns = ~uKeyDowns;
