@@ -51,7 +51,7 @@ int CurrentGames::GameProc(void)
  *  @fn
  *  @brief	前回のゲームからの初期化
  *  @param
- *	@reterm	int ... 0(リセット処理が終わった)
+ *	@return	int ... 0(リセット処理が終わった)
  *	@note	Reset関数が呼ばれるタイミングは２つある
  *			1. 別のシーンからゲーム本編に変わった時
  *			2. ゲームオーバーになり、再度ゲーム本編に戻ってくる時
@@ -98,7 +98,7 @@ int CurrentGames::Reset( void )
  *  @fn
  *  @brief  スプライトの初期化
  *  @param
- *	note	Reset関数から呼ばれる
+ *	@note	Reset関数から呼ばれる
  *
  */
 void CurrentGames::InitTetSpt( void )
@@ -106,10 +106,13 @@ void CurrentGames::InitTetSpt( void )
 	//! 配列のリセット
 	int n = 0;
 	for( n = 0; n < 4; n++ ) {
-		sptTet.nBtm[ n ] = -1;
+		sptTet.nBtm[ n ]   = -1;
+		sptTet.nLeft[ n ]  = -1;
+		sptTet.nRight[ n ] = -1;
 	}
-	sptTet.nLeftX = -1;
+	sptTet.nLeftX  = -1;
 	sptTet.nRightX = -1;
+	sptTet.nBest   = -1;
 
 	u16 nOps = nCurTetOps.uBase;
 	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
@@ -129,10 +132,10 @@ void CurrentGames::InitTetSpt( void )
 				}
 				sptTet.nBtm[ nX ] = nY; // 底辺位置を記録
 				
-				nSpt++;
 				if( nSpt == TET_SRT_MAX ) {
 					break;
 				}
+				nSpt++;
 			}
 		}
 		if( nSpt == TET_SRT_MAX ) {
@@ -298,7 +301,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 /*!
  *  @fn
  *  @brief  (Spt)現在動いているミノの設定・場所
- *	@retern	int ... 0
+ *	@return	int ... 0
  *	@note	現在の形状はここの関数で作成して
  *			形状は、uTetrimino[] と nCurTetOps.uBase から選び作成する
  *			SPTTET構造体(nBtm、nLeftX、nRightX、nBest)にコピーする
@@ -306,7 +309,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
  */
 int CurrentGames::UpdateTetSpt(void)
 {
-	int nRes = -1;
+//	int nRes = -1;
 	//! 現在動かしているミノの形状を更新する(回転も含む)
 	//! 初期値は、SptTet.nBtm[] すべて -1
 	int n = 0;
@@ -329,9 +332,8 @@ int CurrentGames::UpdateTetSpt(void)
 	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
 	int nSpt = 0;
-	u16 uBaseTet = nCurTetOps.uBase;
-
-	//	u16 uTet = uTetrimino[uBaseTet];
+//	u16 uBaseTet = nCurTetOps.uBase;
+//	u16 uTet = uTetrimino[uBaseTet];
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
 
 	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
@@ -377,7 +379,7 @@ int CurrentGames::UpdateTetSpt(void)
 	}
 
 	//! 左値・右値
-	for(nX = 0; nX < 4; nX++){
+	for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++){
 		if(sptTet.nBtm[nX] != -1){
 			//! 列の任意の場所が "nBit=1" になっている
 			sptTet.nLeftX = nX;
@@ -617,6 +619,12 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 }
 
 
+/*!
+ *  @fn
+ *  @brief  キーの操作 - メイン
+ *	@note	GameProc関数から呼ばれる
+ *
+ */
 void CurrentGames::KeyMainGame(void)
 {
 #if 0
@@ -640,7 +648,7 @@ void CurrentGames::KeyMainGame(void)
 	SetTileASCII(&TblDbg,strKey);
 #endif //! DEBUG
 
-	//! 現在持っているテトリミノ
+	//! 現在持っているミノ
 //	u16 uCurTet = nCurTetOps;
 
 	//! ゲーム中・一時停止の切り替え
@@ -738,7 +746,7 @@ void CurrentGames::KeyMainGame(void)
 		}
 		if(uKeyDowns & (KEY_RIGHT/*16*/)){
 			KeyHoraizon( KEY_RIGHT);	//! 右に移動
-			//			KeyHoraizon( uKeyDowns );	//! 左・右に移動
+//			KeyHoraizon( uKeyDowns );	//! 左・右に移動
 		}
 
 		if(uKeyDowns & KEY_DOWN){
@@ -753,7 +761,7 @@ void CurrentGames::KeyMainGame(void)
 
 /*!
  *  @fn
- *  @brief  画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
+ *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
  *
  */
 void CurrentGames::DrawTet(void)
