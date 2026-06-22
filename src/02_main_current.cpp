@@ -113,35 +113,6 @@ void CurrentGames::InitTetSpt( void )
 	sptTet.nLeftX  = -1;
 	sptTet.nRightX = -1;
 	sptTet.nBest   = -1;
-
-	u16 nOps = nCurTetOps.uBase;
-	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
-	int nSpt = 0;
-	int nY = 0;
-	int nX = 0;
-	int nBit = 0;
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if( nBit != 0 ){
-				if( sptTet.nLeftX == -1 || nX < sptTet.nLeftX ){
-					sptTet.nLeftX = nX;
-				}
-				if( sptTet.nRightX == -1 || nX > sptTet.nRightX ){
-					sptTet.nRightX = nX;
-				}
-				sptTet.nBtm[ nX ] = nY; // 底辺位置を記録
-				
-				if( nSpt == TET_SRT_MAX ) {
-					break;
-				}
-				nSpt++;
-			}
-		}
-		if( nSpt == TET_SRT_MAX ) {
-			break;
-		}
-	}
 }
 
 
