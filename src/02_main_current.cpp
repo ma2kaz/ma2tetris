@@ -281,18 +281,6 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 int CurrentGames::UpdateTetSpt(void)
 {
 //	int nRes = -1;
-	//! 現在動かしているミノの形状を更新する(回転も含む)
-	//! 初期値は、SptTet.nBtm[] すべて -1
-	int n = 0;
-	for(n = 0; n < 4; n++) {
-		sptTet.nBtm[n]   = -1;
-		sptTet.nLeft[n]  = -1;
-		sptTet.nRight[n] = -1;
-	}
-	sptTet.nLeftX  = -1;
-	sptTet.nRightX = -1;
-	sptTet.nBest   = -1;
-
 	//! (Spt)スプライトの位置
 	u16 nBaseX = 80 + (nCurTetPos.x * 8);
 	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
