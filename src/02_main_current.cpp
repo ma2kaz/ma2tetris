@@ -403,10 +403,10 @@ int CurrentGames::CheckFall(void)
 	//! これに対して currentGames.uTetSpace が絶対値なる
 	//! SptTet.nBtm は 各列の最低位置
 	//! 例)
-	//!              □□□□
-	//!              □■■□
-	//!              ■■□□
-	//!              □□□□
+	//!               □□□□
+	//!               □■■□
+	//!               ■■□□
+	//!               □□□□
 	//! SptTet.nBtm : 2,2,1,-1
 
 	s16 nAbsX = -1;
