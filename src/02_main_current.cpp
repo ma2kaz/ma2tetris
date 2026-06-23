@@ -453,10 +453,27 @@ int CurrentGames::CheckFall(void)
 	if(nBitValue == 0 ){
 		//! Y(縦)判定
 		//! 各行の左側・右側の外側のチェック
-		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
-			//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
-			//! uTetSpace[] と nCurTetPos と sptTet を使う
+		//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
+		//! uTetSpace[] と nCurTetPos と sptTet を使う
+/*
+		s16 n;
+		s16 nSideL, nSideR;
+
+		nSideL = 0;
+		for( n = 0; n < TET_SQUARE_SIZE_Y; n++){
+			if( (sptTet.nLeft[n] != -1) ){
+				nSideL = sptTet.nLeft[n];
+			}
 		}
+		nSideR = TET_SQUARE_SIZE_Y - 1;
+
+
+
+		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
+			nCurTetPos.x - sptTet.nLeft[nBitY];
+			nCurTetPos.y + nBitY;
+		}
+*/
 	}
 
 	//! 4. 衝突しているかどうかの判定
