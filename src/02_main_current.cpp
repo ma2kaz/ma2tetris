@@ -589,7 +589,8 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 					nCurTetPos.x--;
 				}
 				else {
-					//! これ以上左にいくと実際のミノが壁にめり込む（移動させない）
+					//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
+					//!			 移動させない(判定は4行すべて行う)
 				}
 			}
 
@@ -600,7 +601,8 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 					nCurTetPos.x++;
 				}
 				else {
-					//! これ以上右にいくと実際のミノが壁にめり込む（移動させない）
+					//! ★ TODO: これ以上右にいくと実際のミノが壁にめり込む
+					//!			 移動させない(判定は4行すべて行う)
 				}
 			}
 		}
