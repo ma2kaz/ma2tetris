@@ -113,35 +113,6 @@ void CurrentGames::InitTetSpt( void )
 	sptTet.nLeftX  = -1;
 	sptTet.nRightX = -1;
 	sptTet.nBest   = -1;
-
-	u16 nOps = nCurTetOps.uBase;
-	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
-	int nSpt = 0;
-	int nY = 0;
-	int nX = 0;
-	int nBit = 0;
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if( nBit != 0 ){
-				if( sptTet.nLeftX == -1 || nX < sptTet.nLeftX ){
-					sptTet.nLeftX = nX;
-				}
-				if( sptTet.nRightX == -1 || nX > sptTet.nRightX ){
-					sptTet.nRightX = nX;
-				}
-				sptTet.nBtm[ nX ] = nY; // 底辺位置を記録
-				
-				if( nSpt == TET_SRT_MAX ) {
-					break;
-				}
-				nSpt++;
-			}
-		}
-		if( nSpt == TET_SRT_MAX ) {
-			break;
-		}
-	}
 }
 
 
@@ -310,17 +281,6 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 int CurrentGames::UpdateTetSpt(void)
 {
 //	int nRes = -1;
-	//! 現在動かしているミノの形状を更新する(回転も含む)
-	//! 初期値は、SptTet.nBtm[] すべて -1
-	int n = 0;
-	for(n = 0; n < 4; n++) {
-		sptTet.nBtm[n]   = -1;
-		sptTet.nLeft[n]  = -1;
-		sptTet.nRight[n] = -1;
-	}
-	sptTet.nLeftX  = -1;
-	sptTet.nRightX = -1;
-	sptTet.nBest   = -1;
 
 	//! (Spt)スプライトの位置
 	u16 nBaseX = 80 + (nCurTetPos.x * 8);
@@ -332,8 +292,6 @@ int CurrentGames::UpdateTetSpt(void)
 	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
 	int nSpt = 0;
-//	u16 uBaseTet = nCurTetOps.uBase;
-//	u16 uTet = uTetrimino[uBaseTet];
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
 
 	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
@@ -347,11 +305,20 @@ int CurrentGames::UpdateTetSpt(void)
 			//!  nY=2 で  7, 6, 5, 4 を参照
 			//!  nY=3 で  3, 2, 1, 0 を参照
 			nValue = -1;
-//			nBit = (uTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX) & 0x1);
 			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			//! 1. 壁(ミノ)を見つけた
 			if(nBit != 0){
 				nValue = 1;
+
+				//! 左側
+				if(sptTet.nLeftX == -1 || nX < sptTet.nLeftX){
+					sptTet.nLeftX = nX;
+				}
+				//! 右側
+				if(sptTet.nRightX == -1 || nX > sptTet.nRightX){
+					sptTet.nRightX = nX;
+				}
+
 				if(nSpt == TET_SRT_MAX) {
 					break;
 				}
@@ -487,6 +454,8 @@ int CurrentGames::CheckFall(void)
 		//! Y(縦)判定
 		//! 各行の左側・右側の外側のチェック
 		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
+			//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
+			//! uTetSpace[] と nCurTetPos と sptTet を使う
 		}
 	}
 
@@ -766,7 +735,7 @@ void CurrentGames::KeyMainGame(void)
  */
 void CurrentGames::DrawTet(void)
 {
-	//! テトリミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
+	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
 
 	//! [変数のルール]
 	//!  - 0: 空き, 1: 塗りつぶし(壁も含む)
@@ -797,8 +766,8 @@ void CurrentGames::DrawTet(void)
     lpTblTet.dstY = 0;
 #endif //! _WIN32
 
-	//! テトリミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
-	u16 nX,nY;
+	//! ミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
+	u16 nX, nY;
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
@@ -827,7 +796,7 @@ void CurrentGames::DrawTet(void)
 
 /*!
  *  @fn
- *  @brief  テトリミノを描画する関数 - 動いているテトリミノはスプライトで書く
+ *  @brief  ミノを描画する関数 - 動いているミノはスプライトで書く
  *
  */
 void CurrentGames::DrawTetSpt(void)
@@ -838,7 +807,7 @@ void CurrentGames::DrawTetSpt(void)
     oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
 #endif //! _WIN32
 
-    //! 各テトリミノの番号
+    //! 各ミノの番号
     //! oamRngTet.start == 12
     //! Grey(ホールド後) +0-3
     //! I ... +4-7
@@ -851,16 +820,13 @@ void CurrentGames::DrawTetSpt(void)
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! テトリミノの基準X座標(左側X:0 →  9:右側X)
-    u16 nBaseX = 80 + ( nCurTetPos.x                * 8);
+    u16 nBaseX = 80 + (nCurTetPos.x * 8);
     //! テトリミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
-    u16 nBaseY =      ((nCurTetPos.y - VERTOUTSIDE) * 8);
-//    u16 nBaseY =      ((currentGames.nCurTetPos.y - 2) * 8);
+    u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
+//	u16 nBaseY = ((nCurTetPos.y - 2) * 8);
 
 	u16 nPosX = nBaseX;
     u16 nPosY = nBaseY;         		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
-
-//	u16 nOps = nCurTetOps;		//! tetpat[ nOps ] を参照する
-//	u16 uBaseTet = uTetrimino[ tetpat[ nOps ].uBase ];
 
 	//! nCurTetOps = tetpat[8] を参照
 	u16 uBaseTet = nCurTetOps.uBase;
@@ -879,17 +845,17 @@ void CurrentGames::DrawTetSpt(void)
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPosX = nBaseX;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			nBit = (uBaseTet >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			if( nBit != 0 ){
 #ifdef _WIN32
 #else
 				SetOAM_Disable( nColor + nSpt, SPT_VISIBLE );
 				SetOAM_Move( nColor + nSpt, nPosX, nPosY );
 #endif //! _WIN@!
-				nSpt++;
 				if( nSpt == TET_SRT_MAX ) {
 					break;
 				}
+				nSpt++;
 			}
 			nPosX += 8;
 		}
