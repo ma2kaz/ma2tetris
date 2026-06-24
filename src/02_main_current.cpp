@@ -518,12 +518,12 @@ int CurrentGames::CanMoveDown( void )
         y = block[ n ].y;
         newY = y + 1;
 
-        // ① 画面外チェック
+        // 1. 画面外チェック
         if (newY >= FIELD_HEIGHT) {
             return 0;
         }
 
-        // ② フィールド衝突チェック
+        // 2. フィールド衝突チェック
         if (field[newY][x] != EMPTY) {
             return 0;
         }
@@ -540,7 +540,7 @@ int CurrentGames::CanMoveDown( void )
  *  @param  uIsRight ... ゼロ以外(true) / ゼロ(false)
  *
  */
-void CurrentGames::KeyHoraizon(s16 uIsLR)
+void CurrentGames::KeyHorizon(s16 uIsLR)
 {
 	//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
 	//! ARR(Auto Repeat Rate) ... DAS後の移動速度
@@ -584,14 +584,7 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 		if(uShouldMove == 1){
 			if(nDir == KEY_LEFT) {
 				nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
-				if(nNextL >= 0) {
-					//! 実際のミノをまだ左に移動させることができる
-					nCurTetPos.x--;
-				}
-				else {
-					//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
-					//!			 移動させない(判定は4行すべて行う)
-				}
+				KeyCheckingNext_Left();
 			}
 
 			if(nDir == KEY_RIGHT) {
@@ -606,6 +599,33 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 				}
 			}
 		}
+	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  左右キーを操作した時の処理
+ *	@note	KeyHorizon関数から呼ばれる
+ *
+ */
+void CurrentGames::KeyCheckingNext(s16 uIsLR )
+{
+	int nNextL = 0;
+
+	if(uIsLR == KEY_LEFT) {
+		if(nNextL >= 0) {
+			//! 実際のミノをまだ左に移動させることができる
+			nCurTetPos.x--;
+		}
+		else {
+			//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
+			//!			 移動させない(判定は4行すべて行う)
+			nCurTetPos.x -= 1;
+			sptTet.nLeft[0];
+		}
+	}
+	else if(uIsLR == KEY_RIGHT) {
 	}
 }
 
@@ -733,10 +753,10 @@ void CurrentGames::KeyMainGame(void)
 		
 		if(uKeyDowns & KEY_LEFT/*32*/ ){
 			//! KEY_RIGHT | KEY_LEFT  ... -1
-			KeyHoraizon( KEY_LEFT);	//! 左に移動
+			KeyHorizon( KEY_LEFT);	//! 左に移動
 		}
 		if(uKeyDowns & (KEY_RIGHT/*16*/)){
-			KeyHoraizon( KEY_RIGHT);	//! 右に移動
+			KeyHorizon( KEY_RIGHT);	//! 右に移動
 //			KeyHoraizon( uKeyDowns );	//! 左・右に移動
 		}
 
