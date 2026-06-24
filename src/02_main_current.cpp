@@ -26,7 +26,7 @@
 int CurrentGames::GameProc(void)
 {
 	int nRes = 0;
-	if( nBeset != 0 ){
+	if( nReset != 0 ){
 		nRes = Reset();
 	}
 	else {
@@ -89,8 +89,8 @@ int CurrentGames::Reset( void )
 	InitTetField();
 
 	//! 初期化完了
-	nBeset = 0;
-	return nBeset;
+	nReset = 0;
+	return nReset;
 }
 
 
@@ -289,7 +289,7 @@ int CurrentGames::UpdateTetSpt(void)
 	int nX = 0;
 	int nY = 0;
 	u16 uPosX = nBaseX;
-	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+	u16 uPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
 	int nSpt = 0;
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
@@ -455,11 +455,11 @@ int CurrentGames::CheckFall(void)
 		//! 各行の左側・右側の外側のチェック
 		//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
 		//! uTetSpace[] と nCurTetPos と sptTet を使う
-/*
+
 		//! (メモ)有効範囲を設定するという考え方で進める
 		s16 n;
 		s16 nSideL, nSideR;
-
+/*
 		nSideL = 0;
 		for( n = 0; n < TET_SQUARE_SIZE_Y; n++){
 			if( (sptTet.nLeft[n] != -1) ){
@@ -467,9 +467,11 @@ int CurrentGames::CheckFall(void)
 			}
 		}
 		nSideR = TET_SQUARE_SIZE_Y - 1;
+*/
 
 
 
+/*
 		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
 			nCurTetPos.x - sptTet.nLeft[nBitY];
 			nCurTetPos.y + nBitY;

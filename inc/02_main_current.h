@@ -46,7 +46,7 @@ class CurrentGames /*: public MainGameScene*/
 		CurrentGames() = default;
 
 		//! ゲーム本編の初期化(1 = 初期化実行 / 0 = 初期化はされて、本編を動かせる状態)
-		int		nBeset = 1;				//! ゲーム本編の初期化(初期値は"0"以外)
+		int		nReset = 1;				//! ゲーム本編の初期化(初期値は"0"以外)
 
 		//! ゲームのプレイヤーに関係する状態
 		int     nLv = TET_START_LV;     //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
