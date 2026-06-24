@@ -456,6 +456,7 @@ int CurrentGames::CheckFall(void)
 		//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
 		//! uTetSpace[] と nCurTetPos と sptTet を使う
 /*
+		//! (メモ)有効範囲を設定するという考え方で進める
 		s16 n;
 		s16 nSideL, nSideR;
 
