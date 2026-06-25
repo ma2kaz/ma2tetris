@@ -453,11 +453,10 @@ int CurrentGames::CheckFall(void)
 	if(nBitValue == 0 ){
 		//! Y(縦)判定
 		//! 各行の左側・右側の外側のチェック
-<<<<<<< HEAD
 		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
 			//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
 			//! uTetSpace[] と nCurTetPos と sptTet を使う
-=======
+		}
 		//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
 		//! uTetSpace[] と nCurTetPos と sptTet を使う
 /*
@@ -511,7 +510,7 @@ int CurrentGames::CheckFall(void)
  *
  */
 int CurrentGames::CanMoveDown( void )
-{{
+{
 /*
     int n = 0;
     int x = 0;
