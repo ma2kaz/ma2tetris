@@ -630,7 +630,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 		}
 	}
 	else if(uIsLR == KEY_RIGHT) {
-
+		//
 	}
 }
 
