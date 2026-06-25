@@ -589,7 +589,7 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 		if(uShouldMove == 1){
 			if(nDir == KEY_LEFT) {
 				nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
-				KeyCheckingNext_Left();
+				KeyCheckingNext(KEY_LEFT);
 			}
 
 			if(nDir == KEY_RIGHT) {
