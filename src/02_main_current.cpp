@@ -26,7 +26,7 @@
 int CurrentGames::GameProc(void)
 {
 	int nRes = 0;
-	if( nBeset != 0 ){
+	if( nReset != 0 ){
 		nRes = Reset();
 	}
 	else {
@@ -89,8 +89,8 @@ int CurrentGames::Reset( void )
 	InitTetField();
 
 	//! 初期化完了
-	nBeset = 0;
-	return nBeset;
+	nReset = 0;
+	return nReset;
 }
 
 
@@ -289,7 +289,7 @@ int CurrentGames::UpdateTetSpt(void)
 	int nX = 0;
 	int nY = 0;
 	u16 uPosX = nBaseX;
-	u16 uPosY = nBaseY;		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+	u16 uPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 	int nBit = 0;
 	int nSpt = 0;
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
@@ -453,14 +453,18 @@ int CurrentGames::CheckFall(void)
 	if(nBitValue == 0 ){
 		//! Y(縦)判定
 		//! 各行の左側・右側の外側のチェック
+<<<<<<< HEAD
 		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
 			//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
 			//! uTetSpace[] と nCurTetPos と sptTet を使う
+=======
+		//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
+		//! uTetSpace[] と nCurTetPos と sptTet を使う
 /*
 		//! (メモ)有効範囲を設定するという考え方で進める
 		s16 n;
 		s16 nSideL, nSideR;
-
+/*
 		nSideL = 0;
 		for( n = 0; n < TET_SQUARE_SIZE_Y; n++){
 			if( (sptTet.nLeft[n] != -1) ){
@@ -468,9 +472,11 @@ int CurrentGames::CheckFall(void)
 			}
 		}
 		nSideR = TET_SQUARE_SIZE_Y - 1;
+*/
 
 
 
+/*
 		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
 			nCurTetPos.x - sptTet.nLeft[nBitY];
 			nCurTetPos.y + nBitY;
@@ -517,12 +523,12 @@ int CurrentGames::CanMoveDown( void )
         y = block[ n ].y;
         newY = y + 1;
 
-        // ① 画面外チェック
+        // 1. 画面外チェック
         if (newY >= FIELD_HEIGHT) {
             return 0;
         }
 
-        // ② フィールド衝突チェック
+        // 2. フィールド衝突チェック
         if (field[newY][x] != EMPTY) {
             return 0;
         }
@@ -539,7 +545,7 @@ int CurrentGames::CanMoveDown( void )
  *  @param  uIsRight ... ゼロ以外(true) / ゼロ(false)
  *
  */
-void CurrentGames::KeyHoraizon(s16 uIsLR)
+void CurrentGames::KeyHorizon(s16 uIsLR)
 {
 	//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
 	//! ARR(Auto Repeat Rate) ... DAS後の移動速度
@@ -583,13 +589,7 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 		if(uShouldMove == 1){
 			if(nDir == KEY_LEFT) {
 				nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
-				if(nNextL >= 0) {
-					//! 実際のミノをまだ左に移動させることができる
-					nCurTetPos.x--;
-				}
-				else {
-					//! これ以上左にいくと実際のミノが壁にめり込む（移動させない）
-				}
+				KeyCheckingNext_Left();
 			}
 
 			if(nDir == KEY_RIGHT) {
@@ -599,10 +599,38 @@ void CurrentGames::KeyHoraizon(s16 uIsLR)
 					nCurTetPos.x++;
 				}
 				else {
-					//! これ以上右にいくと実際のミノが壁にめり込む（移動させない）
+					//! ★ TODO: これ以上右にいくと実際のミノが壁にめり込む
+					//!			 移動させない(判定は4行すべて行う)
 				}
 			}
 		}
+	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  左右キーを操作した時の処理
+ *	@note	KeyHorizon関数から呼ばれる
+ *
+ */
+void CurrentGames::KeyCheckingNext(s16 uIsLR )
+{
+	int nNextL = 0;
+
+	if(uIsLR == KEY_LEFT) {
+		if(nNextL >= 0) {
+			//! 実際のミノをまだ左に移動させることができる
+			nCurTetPos.x--;
+		}
+		else {
+			//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
+			//!			 移動させない(判定は4行すべて行う)
+			nCurTetPos.x -= 1;
+			sptTet.nLeft[0];
+		}
+	}
+	else if(uIsLR == KEY_RIGHT) {
 	}
 }
 
@@ -730,10 +758,10 @@ void CurrentGames::KeyMainGame(void)
 		
 		if(uKeyDowns & KEY_LEFT/*32*/ ){
 			//! KEY_RIGHT | KEY_LEFT  ... -1
-			KeyHoraizon( KEY_LEFT);	//! 左に移動
+			KeyHorizon( KEY_LEFT);	//! 左に移動
 		}
 		if(uKeyDowns & (KEY_RIGHT/*16*/)){
-			KeyHoraizon( KEY_RIGHT);	//! 右に移動
+			KeyHorizon( KEY_RIGHT);	//! 右に移動
 //			KeyHoraizon( uKeyDowns );	//! 左・右に移動
 		}
 
