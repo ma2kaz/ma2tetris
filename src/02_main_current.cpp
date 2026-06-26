@@ -88,6 +88,8 @@ int CurrentGames::Reset( void )
 	InitTetSpt();
 	InitTetField();
 
+//	UpdateTetSpt();
+
 	//! 初期化完了
 	nReset = 0;
 	return nReset;
@@ -137,7 +139,7 @@ void CurrentGames::InitTetField( void )
 	{
 		uTetSpace[0] = TET_FIELD;
 
-		uTetSpace[9] = 0b1111111110000001;
+		uTetSpace[9] = 0b1111111001100001;
 
 
 		uTetSpace[23] = 0b1111111111111111;
@@ -336,8 +338,9 @@ int CurrentGames::UpdateTetSpt(void)
 				if(sptTet.nBtm[nX] > sptTet.nBest){
 					sptTet.nBest = sptTet.nBtm[nX];
 				}
+//				uPosX += 8;
 			}
-			uPosX += 8;
+			
 		}
 		if(nSpt == TET_SRT_MAX) {
 			break;
@@ -383,9 +386,23 @@ int CurrentGames::UpdateTetSpt(void)
 			}
 		}
 	}
+/*
+	int nL = 0;
+	for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+		if( nX == -1 ){
+			continue;
+		}
+		else {
+			if(sptTet.nLeft[nX] > sptTet.nLeftX){
+				sptTet.nLeftX = sptTet.nBtm[nX];
+			}
+		}
+	}
+//	nCurTetDiff.x = sptTet.nLeftX;
+//	nCurTetPos.x = - sptTet.nLeftX;
+*/
 	return 0; // nRes;
 }
-
 
 
 /*!
@@ -493,8 +510,11 @@ int CurrentGames::CheckFall(void)
 			//! 盤面側(BG1)にテトを書き込む
 			UpdateLineFilled();
 
+			//! KeyCheckingNextの開発に邪魔
+#if 0
 			//! 次のテトに変更
 			UpdateNext();
+#endif //! 一時的の無効
 		}
 		else {
 			//! 移動猶予がある場合は、テトを動かす事ができる
@@ -593,14 +613,7 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 
 			if(nDir == KEY_RIGHT) {
 				nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
-				if(nNextR <= 9) {
-					//! 実際のミノをまだ右に移動させることができる
-					nCurTetPos.x++;
-				}
-				else {
-					//! ★ TODO: これ以上右にいくと実際のミノが壁にめり込む
-					//!			 移動させない(判定は4行すべて行う)
-				}
+				KeyCheckingNext(KEY_RIGHT);
 			}
 		}
 	}
@@ -616,11 +629,14 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 void CurrentGames::KeyCheckingNext(s16 uIsLR )
 {
 	int nNextL = 0;
+	int nNextR = 0;
 	int nY = 0;
 	s16 nBaseY = 0;
 
+	nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
+	nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
 	if(uIsLR == KEY_LEFT) {
-/*
+
 		if(nNextL >= 0) {
 			//! 実際のミノをまだ左に移動させることができる
 			nCurTetPos.x--;
@@ -628,13 +644,13 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 		else {
 			//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
 			//!			 移動させない(判定は4行すべて行う)
-			nCurTetPos.x -= 1;
-			sptTet.nLeft[0];
+//			nCurTetPos.x -= 1;
+//			sptTet.nLeft[0];
 		}
-*/
 
 
 
+/*
 		nBaseY = nCurTetPos.y;
 //		uTetSpace[nBaseY];
 		for( nY = 0; nY < TET_SQUARE_SIZE_X; nY++){
@@ -653,9 +669,18 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 
 			nBaseY++;
 		}
+*/
 	}
 	else if(uIsLR == KEY_RIGHT) {
 		// ★
+		if(nNextR <= 9) {
+			//! 実際のミノをまだ右に移動させることができる
+			nCurTetPos.x++;
+		}
+		else {
+			//! ★ TODO: これ以上右にいくと実際のミノが壁にめり込む
+			//!			 移動させない(判定は4行すべて行う)
+		}
 	}
 }
 
@@ -791,10 +816,10 @@ void CurrentGames::KeyMainGame(void)
 		}
 
 		if(uKeyDowns & KEY_DOWN){
-			// 速く落とす
+			//! ソフトドロップ(速く落とす)
 		}
 		if(uKeyDowns & KEY_UP){
-			// 一瞬で落とす
+			//! ハードドロップ(一瞬で落とす)
 		}
 	}
 }
@@ -817,8 +842,8 @@ void CurrentGames::DrawTet(void)
 	//!    画面に表示される範囲は、Y:5-24である
 	//!  - テトリミノが揃ったラインを消すときは、上の行を下に落とす
 	//!    そのため、6行目から25行目までは動的に位置が変わる
-	//!  - currentGames.uTetSpace[ 25 ] は移動しない
-	//!  - currentGames.uTetSpace は、
+	//!  - uTetSpace[ 25 ] は移動しない
+	//!  - uTetSpace は、
 	//!	   左端がBit15になる(Bit11以下は壁)
 	//!    右端がBit0になる
 	//!  例)

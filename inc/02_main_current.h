@@ -57,6 +57,7 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 現在持っているミノ
 		POINT   nCurTetPos = { 0, 0 };  //! (位置)
+		POINT	nCurTetDiff	= { 0, 0 };
 		TETPTN	nCurTetOps = { 0 };		//! (形) tetriminos_date.h - tetpat を参照する
 
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
