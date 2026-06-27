@@ -656,6 +656,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 		for( nY = 0; nY < TET_SQUARE_SIZE_X; nY++){
 //			nBaseY;
 //			nCurTetPos.y + nY;
+
 			if(nNextL >= 0) {
 				//! 実際のミノをまだ左に移動させることができる
 				nCurTetPos.x--;		//! 壁との判定
