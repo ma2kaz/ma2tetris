@@ -115,6 +115,7 @@ void CurrentGames::InitTetSpt( void )
 {
 	//! 配列のリセット
 	int n = 0;
+
 	for( n = 0; n < 4; n++ ) {
 		sptTet.nBtm[ n ]   = -1;
 		sptTet.nLeft[ n ]  = -1;
@@ -419,11 +420,16 @@ int CurrentGames::UpdateTetSpt(void)
 //	nCurTetDiff.x = sptTet.nLeftX;
 //	nCurTetPos.x = - sptTet.nLeftX;
 */
+#if 0
 	sptTet.nBaseX = sptTet.nLeftX;
 //	sptTet.nBaseY;
 	sptTet.nEnabledX = sptTet.nRightX - (sptTet.nLeftX - 1);
 //	sptTet.nEnabledY;
 
+	//! 全くノミが無い行・列の分を排除した位置
+	nCurTetPos.x = -(sptTet.nBaseX);
+//	nCurTetPos.y = sptTet.nBaseY;
+#endif //! 
 	return 0; // nRes;
 }
 
@@ -653,6 +659,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 {
 	int nNextL = 0;
 	int nNextR = 0;
+	int nX = 0;
 	int nY = 0;
 	s16 nBaseY = 0;
 
@@ -669,6 +676,11 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 			//!			 移動させない(判定は4行すべて行う)
 //			nCurTetPos.x -= 1;
 //			sptTet.nLeft[0];
+			for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
+				if( sptTet.nBtm[nX] != -1 ) {
+					nCurTetPos.x + nX;
+				}
+			}
 		}
 
 
