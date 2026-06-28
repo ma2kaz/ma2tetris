@@ -657,6 +657,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 //			nBaseY;
 //			nCurTetPos.y + nY;
 
+
 			if(nNextL >= 0) {
 				//! 実際のミノをまだ左に移動させることができる
 				nCurTetPos.x--;		//! 壁との判定
