@@ -23,7 +23,7 @@ extern "C" {
 #endif //! _WIN32
 
 
-//! (資料)各テトリミノの起動位置についての定義
+//! (資料)各ミノの起動位置についての定義
 //! https://harddrop.com/wiki/SRS
 //! I - 0,1,2.3 / 水色
 //! O - 4 / 黄、
@@ -34,7 +34,7 @@ extern "C" {
 //! T - 17,18,19,20 / 紫
 
 
-//! 各テトリミノの基本形状データの定義(uTetrimino配列のインデックス)
+//! 各ミノの基本形状データの定義(uTetrimino配列のインデックス)
 #define T_I_BASE           0    //! I - 0,1,2,3
 #define T_O_BASE           4    //! O - 4
 #define T_S_BASE           5    //! S - 5,6
@@ -44,11 +44,11 @@ extern "C" {
 #define T_T_BASE          17    //! T - 17,18,19,20
 #define T_END             21    //! 終端
 
-//! テトリミノの表示サイズ
+//! ミノの表示サイズ
 #define T_DOT              8
 
 
-//! 各テトリミノの回転形状データ数
+//! 各ミノの回転形状データ数
 #define T_I_ROTATE_NUM     4
 #define T_O_ROTATE_NUM     1
 #define T_S_ROTATE_NUM     2

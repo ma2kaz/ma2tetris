@@ -917,14 +917,14 @@ void CurrentGames::DrawTetSpt(void)
     //! T ... +28-31
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
-    //! テトリミノの基準X座標(左側X:0 →  9:右側X)
+    //! ミノの基準X座標(左側X:0 →  9:右側X)
     u16 nBaseX = 80 + (nCurTetPos.x * 8);
-    //! テトリミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
+    //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
     u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
 //	u16 nBaseY = ((nCurTetPos.y - 2) * 8);
 
 	u16 nPosX = nBaseX;
-    u16 nPosY = nBaseY;         		//! テトリミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+    u16 nPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 
 	//! nCurTetOps = tetpat[8] を参照
 	u16 uBaseTet = nCurTetOps.uBase;
@@ -934,7 +934,7 @@ void CurrentGames::DrawTetSpt(void)
 #endif //! _WIN32
 
 	//! OAMへの配置だけに専念する
-    //! テトリミノの形(X:4/Y:4)で書く
+    //! ミノの形(X:4/Y:4)で書く
 	int nX = 0;
 	int nY = 0;
 	int nBit = 0;
