@@ -77,6 +77,10 @@ typedef struct tagSPTTET{
     s16 nLeftX;     //! nEgLeftX  ... 左側の端
     s16 nRightX;    //! nEgRightX ... 右側の端
     s16 nBest;      //! nBest ... 最も底面の値(-1 or 0,1,2,3)
+    s16 nBaseX;     //! nBaseX ... 有効範囲X(ミノの形に関係無い)
+    s16 nBaseY;     //! nBaseY ... 有効範囲Y(ミノの形に関係無い)
+    s16 nEnabledX;  //! nEnabledX ... 有効範囲XのnBaseXからのサイズ
+    s16 nEnabledY;  //! nEnabledY ... 有効範囲XのnBaseYからのサイズ
 } SPTTET, *LPSPTTET;
 
 

@@ -35,8 +35,16 @@ int CurrentGames::GameProc(void)
 
 		//! ゲーム動いている時だけ UpdateFall() を呼び出す
 		if(nPause == 0){
-			//! 自然落下
+			//! 自然落下の処理(UpdateFall関数)では以下の処理を呼んでいる
 			UpdateFall();
+			//!  - 落下タイプ(NES or Guidelines)
+			//!		UpdateFall_*関数
+			//!
+			//!  - 現在動かしているミノの状態更新
+			//!		UpdateTetSpt関数
+			//!
+			//!  - 現在落としているテトと既に配置されているテトの衝突判定
+			//!		CheckFall関数
 		}
 
 		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
@@ -112,9 +120,13 @@ void CurrentGames::InitTetSpt( void )
 		sptTet.nLeft[ n ]  = -1;
 		sptTet.nRight[ n ] = -1;
 	}
-	sptTet.nLeftX  = -1;
-	sptTet.nRightX = -1;
-	sptTet.nBest   = -1;
+	sptTet.nLeftX    = -1;
+	sptTet.nRightX   = -1;
+	sptTet.nBest     = -1;
+	sptTet.nBaseX    = -1;
+	sptTet.nBaseY    = -1;
+	sptTet.nEnabledX = -1;
+	sptTet.nEnabledY = -1;
 }
 
 
@@ -299,6 +311,8 @@ int CurrentGames::UpdateTetSpt(void)
 	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
 	//! nBest ... 最も深い位置を見つける
+	
+	sptTet.nBaseY = -1;
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			//! nBit は lpTetPtn->uBase を参照している
@@ -311,6 +325,9 @@ int CurrentGames::UpdateTetSpt(void)
 			//! 1. 壁(ミノ)を見つけた
 			if(nBit != 0){
 				nValue = 1;
+				if( sptTet.nBaseY == -1 ) {
+					sptTet.nBaseY = nY;
+				}
 
 				//! 左側
 				if(sptTet.nLeftX == -1 || nX < sptTet.nLeftX){
@@ -337,6 +354,7 @@ int CurrentGames::UpdateTetSpt(void)
 				sptTet.nBtm[nX] = nY;
 				if(sptTet.nBtm[nX] > sptTet.nBest){
 					sptTet.nBest = sptTet.nBtm[nX];
+					sptTet.nEnabledY = (sptTet.nBtm[nX] + 1) - sptTet.nBaseY;
 				}
 //				uPosX += 8;
 			}
@@ -401,6 +419,11 @@ int CurrentGames::UpdateTetSpt(void)
 //	nCurTetDiff.x = sptTet.nLeftX;
 //	nCurTetPos.x = - sptTet.nLeftX;
 */
+	sptTet.nBaseX = sptTet.nLeftX;
+//	sptTet.nBaseY;
+	sptTet.nEnabledX = sptTet.nRightX - (sptTet.nLeftX - 1);
+//	sptTet.nEnabledY;
+
 	return 0; // nRes;
 }
 
