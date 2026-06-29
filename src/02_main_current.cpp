@@ -666,21 +666,22 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
 	nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
 	if(uIsLR == KEY_LEFT) {
+		//! 今操作しているミノの左側を調べる
+		for(nX = sptTet.nBaseX; nX < sptTet.nEnabledX;nX++) {
+//			if(sptTet.nBtm[nX] != -1) {
+				nCurTetPos.x + nX;
+//			}
+		}
 
 		if(nNextL >= 0) {
 			//! 実際のミノをまだ左に移動させることができる
 			nCurTetPos.x--;
 		}
 		else {
-			//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
-			//!			 移動させない(判定は4行すべて行う)
+			//! 左側の壁際にいるため移動できない
 //			nCurTetPos.x -= 1;
 //			sptTet.nLeft[0];
-			for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
-				if( sptTet.nBtm[nX] != -1 ) {
-					nCurTetPos.x + nX;
-				}
-			}
+			
 		}
 
 
