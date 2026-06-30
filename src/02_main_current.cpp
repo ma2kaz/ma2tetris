@@ -667,7 +667,9 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
 	if(uIsLR == KEY_LEFT) {
 		//! 今操作しているミノの左側を調べる
-		for(nX = sptTet.nBaseX; nX < sptTet.nEnabledX;nX++) {
+		nCurTetPos.x;
+		//!	sptTet.nBaseX or sptTet.nLeftX
+		for(nX = sptTet.nLeftX; nX < sptTet.nRightX;nX++) {
 //			if(sptTet.nBtm[nX] != -1) {
 				nCurTetPos.x + nX;
 //			}
