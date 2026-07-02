@@ -657,14 +657,19 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
  */
 void CurrentGames::KeyCheckingNext(s16 uIsLR )
 {
-	int nNextL = 0;
-	int nNextR = 0;
+	int nNextL[4] = {0};
+	int nNextR[4] = {0};
 	int nX = 0;
 	int nY = 0;
+	int n = 0;
 	s16 nBaseY = 0;
 
-	nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
-	nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
+	for( n = 0; n < 4; n++) {
+//		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeftX;
+//		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRightX;
+		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeft[n];
+		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRight[n];
+	}
 	if(uIsLR == KEY_LEFT) {
 		//! 今操作しているミノの左側を調べる
 		nCurTetPos.x;
@@ -675,6 +680,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 //			}
 		}
 
+/*
 		if(nNextL >= 0) {
 			//! 実際のミノをまだ左に移動させることができる
 			nCurTetPos.x--;
@@ -685,7 +691,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 //			sptTet.nLeft[0];
 			
 		}
-
+*/
 
 
 /*
@@ -712,6 +718,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 */
 	}
 	else if(uIsLR == KEY_RIGHT) {
+/*
 		// ★
 		if(nNextR <= 9) {
 			//! 実際のミノをまだ右に移動させることができる
@@ -721,6 +728,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 			//! ★ TODO: これ以上右にいくと実際のミノが壁にめり込む
 			//!			 移動させない(判定は4行すべて行う)
 		}
+*/
 	}
 }
 
