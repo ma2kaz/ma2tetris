@@ -17,6 +17,38 @@
 #include "02_main_current.h"
 #endif //! _WIN32
 
+
+//! Test
+extern const u16 uTetrimino[TET_ALL_PATTERNS];
+
+typedef struct {
+	u8 c00 : 1;
+	u8 c01 : 1;
+	u8 c02 : 1;
+	u8 c03 : 1;
+	u8 c04 : 1;
+	u8 c05 : 1;
+	u8 c06 : 1;
+	u8 c07 : 1;
+
+	u8 c08 : 1;
+	u8 c09 : 1;
+	u8 c10 : 1;
+	u8 c11 : 1;
+	u8 c12 : 1;
+	u8 c13 : 1;
+	u8 c14 : 1;
+	u8 c15 : 1;
+
+} BITTET, *PBITTET;
+
+//const u16 *nTet;
+
+//const u16 nTet;
+//const u16 *nTet = &uTetrimino[0];
+const PBITTET*nTet = (const PBITTET*)&uTetrimino[0];
+
+
 /*!
  *  @fn
  *  @brief  状態テーブル - ゲーム中の処理
@@ -672,13 +704,13 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	}
 	if(uIsLR == KEY_LEFT) {
 		//! 今操作しているミノの左側を調べる
-		nCurTetPos.x;
 		//!	sptTet.nBaseX or sptTet.nLeftX
 		for(nX = sptTet.nLeftX; nX < sptTet.nRightX;nX++) {
-//			if(sptTet.nBtm[nX] != -1) {
+			if(sptTet.nBtm[nX] != -1) {
 				nCurTetPos.x + nX;
-//			}
+			}
 		}
+		nCurTetPos.x = nCurTetPos.x;
 
 /*
 		if(nNextL >= 0) {
