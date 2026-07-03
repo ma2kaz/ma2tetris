@@ -17,7 +17,7 @@
 
 //! 0b0000000000000000 -> 2進数表記
 //! - 時計回り
-const u16 uTetrimino[ TET_ALL_PATTERNS ] = {
+const u16 uTetShp[ TET_ALL_PATTERNS ] = {
     //! I - 0,1,2,3
     {
 		//! □□□□ : 0b0000 = 0x0(16進数) / 最上位ビット

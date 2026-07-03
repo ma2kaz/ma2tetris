@@ -70,6 +70,7 @@ typedef struct tagPOINT{
  *               nBtm[0 ～ 3] 2,1,1,-1        
  *
  */
+/*
 typedef struct tagSPTTET{
     s8 nBtm[4];     //! ミノの4ブロックの列(Y座標) ... (ブロックが無い場合は-1)
     s8 nLeft[4];    //! 各行の端(左側)
@@ -82,6 +83,28 @@ typedef struct tagSPTTET{
     s16 nEnabledX;  //! nEnabledX ... 有効範囲XのnBaseXからのサイズ
     s16 nEnabledY;  //! nEnabledY ... 有効範囲XのnBaseYからのサイズ
 } SPTTET, *LPSPTTET;
+*/
+typedef struct tagSPTTET{
+    u16 uX0_0 : 1;
+    u16 uX0_1 : 1;
+    u16 uX0_2 : 1;
+    u16 uX0_3 : 1;
+
+    u16 uX1_0 : 1;
+    u16 uX1_1 : 1;
+    u16 uX1_2 : 1;
+    u16 uX1_3 : 1;
+
+    u16 uX2_0 : 1;
+    u16 uX2_1 : 1;
+    u16 uX2_2 : 1;
+    u16 uX2_3 : 1;
+
+    u16 uX3_0 : 1;
+    u16 uX3_1 : 1;
+    u16 uX3_2 : 1;
+    u16 uX3_3 : 1;
+} SPTTET,*PSPTTET;
 
 
 

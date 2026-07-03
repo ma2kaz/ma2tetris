@@ -18,35 +18,7 @@
 #endif //! _WIN32
 
 
-//! Test
-extern const u16 uTetrimino[TET_ALL_PATTERNS];
-
-typedef struct {
-	u8 c00 : 1;
-	u8 c01 : 1;
-	u8 c02 : 1;
-	u8 c03 : 1;
-	u8 c04 : 1;
-	u8 c05 : 1;
-	u8 c06 : 1;
-	u8 c07 : 1;
-
-	u8 c08 : 1;
-	u8 c09 : 1;
-	u8 c10 : 1;
-	u8 c11 : 1;
-	u8 c12 : 1;
-	u8 c13 : 1;
-	u8 c14 : 1;
-	u8 c15 : 1;
-
-} BITTET, *PBITTET;
-
-//const u16 *nTet;
-
-//const u16 nTet;
-//const u16 *nTet = &uTetrimino[0];
-const PBITTET*nTet = (const PBITTET*)&uTetrimino[0];
+//const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 
 
 /*!
@@ -148,6 +120,9 @@ void CurrentGames::InitTetSpt( void )
 	//! 配列のリセット
 	int n = 0;
 
+#if 1
+	sptTet.uX0_0;
+#else
 	for( n = 0; n < 4; n++ ) {
 		sptTet.nBtm[ n ]   = -1;
 		sptTet.nLeft[ n ]  = -1;
@@ -160,6 +135,7 @@ void CurrentGames::InitTetSpt( void )
 	sptTet.nBaseY    = -1;
 	sptTet.nEnabledX = -1;
 	sptTet.nEnabledY = -1;
+#endif
 }
 
 
@@ -321,7 +297,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
  *  @brief  (Spt)現在動いているミノの設定・場所
  *	@return	int ... 0
  *	@note	現在の形状はここの関数で作成して
- *			形状は、uTetrimino[] と nCurTetOps.uBase から選び作成する
+ *			形状は、uTetShp[] と nCurTetOps.uBase から選び作成する
  *			SPTTET構造体(nBtm、nLeftX、nRightX、nBest)にコピーする
  *
  */
@@ -341,10 +317,13 @@ int CurrentGames::UpdateTetSpt(void)
 	int nSpt = 0;
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
 
-	//! ミノの形を uTetrimino[nCurTetOps.uBase] から形成する
+	//! ミノの形を uTetShp[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
 	//! nBest ... 最も深い位置を見つける
 	
+#if 1
+	sptTet.uX0_0 = sptTet.uX0_0;
+#else
 	sptTet.nBaseY = -1;
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
@@ -354,7 +333,7 @@ int CurrentGames::UpdateTetSpt(void)
 			//!  nY=2 で  7, 6, 5, 4 を参照
 			//!  nY=3 で  3, 2, 1, 0 を参照
 			nValue = -1;
-			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			//! 1. 壁(ミノ)を見つけた
 			if(nBit != 0){
 				nValue = 1;
@@ -411,7 +390,7 @@ int CurrentGames::UpdateTetSpt(void)
 		//! 行
 		sptTet.nLeft[nY] = -1;
 		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
-			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			if(nBit != 0 ){
 				sptTet.nLeft[nY] = nX;
 				break;
@@ -430,13 +409,15 @@ int CurrentGames::UpdateTetSpt(void)
 		//! 行
 		sptTet.nRight[nY] = -1;
 		for(nX = (TET_SQUARE_SIZE_X - 1); nX >= 0; nX--){
-			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			if(nBit != 0){
 				sptTet.nRight[nY] = nX;
 				break;
 			}
 		}
 	}
+#endif
+
 /*
 	int nL = 0;
 	for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
@@ -496,6 +477,9 @@ int CurrentGames::CheckFall(void)
 	s16 nY = nCurTetPos.y;
 	u16 nBitValue = 0;
 
+#if 1
+	sptTet.uX0_0;
+#else
 	//! X(横)判定
 	for( nBitX = 0; nBitX < TET_SQUARE_SIZE_X; nBitX++){
 		//! その列にブロックがない場合はチェック不要
@@ -527,6 +511,7 @@ int CurrentGames::CheckFall(void)
 			break;
 		}
 	}
+#endif
 
 	if(nBitValue == 0 ){
 		//! Y(縦)判定
@@ -663,6 +648,9 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 		}
 	}
 #endif //! _WIN32
+#if 1
+	sptTet.uX0_0;
+#else
 	if(uKeys != 0){
 		//! 移動フラグが立っていたら座標を更新
 		int nNextL, nNextR;
@@ -678,6 +666,7 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 			}
 		}
 	}
+#endif
 }
 
 
@@ -696,6 +685,9 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	int n = 0;
 	s16 nBaseY = 0;
 
+#if 1
+	sptTet.uX0_0;
+#else
 	for( n = 0; n < 4; n++) {
 //		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeftX;
 //		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRightX;
@@ -762,6 +754,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 		}
 */
 	}
+#endif
 }
 
 
@@ -1022,7 +1015,7 @@ void CurrentGames::DrawTetSpt(void)
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPosX = nBaseX;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			nBit = (uTetrimino[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
+			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
 			if( nBit != 0 ){
 #ifdef _WIN32
 #else

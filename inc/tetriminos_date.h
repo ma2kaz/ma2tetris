@@ -34,7 +34,7 @@ extern "C" {
 //! T - 17,18,19,20 / 紫
 
 
-//! 各ミノの基本形状データの定義(uTetrimino配列のインデックス)
+//! 各ミノの基本形状データの定義(uTetShp配列のインデックス)
 #define T_I_BASE           0    //! I - 0,1,2,3
 #define T_O_BASE           4    //! O - 4
 #define T_S_BASE           5    //! S - 5,6
@@ -95,7 +95,7 @@ extern "C" {
 #define TET_LEVEL_MIN           1
 #define TET_LEVEL_MAX           20
 
-extern const u16 uTetrimino[ TET_ALL_PATTERNS ];
+extern const u16 uTetShp[ TET_ALL_PATTERNS ];
 #ifdef _WIN32
 #else
 extern const u16 uFall_table[ TET_LEVEL_MAX + 1 ];
