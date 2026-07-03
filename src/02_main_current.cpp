@@ -19,8 +19,10 @@
 
 
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
+extern const TETPTN tetpat[ 8 ];
 
 
+//! --------------------------------------------------------------------------
 /*!
  *  @fn
  *  @brief  状態テーブル - ゲーム中の処理
@@ -293,6 +295,67 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 
 
 /*!
+ *	@fn
+ *  @brief  TetShp関数 - ミノの形状パターンを返す関数
+ *  @param	uPtn ... 形状パターン(uPtn)
+ *	@param	uRot ... 回転index(0～3)
+ *	@return	const u16 uTetShp ...
+ *	@note	uPtn ... 0から6(0=I型、1=O型、2=S型、3=Z型、4=J型、5=L型、6=T型)
+ *			uRot ... I型の場合、0から3
+ *					 O型の場合、0のみ(複数のパターンが無い)
+ *					 S型の場合、0から1(縦・横のみ)
+ *					 Z型の場合、0から1(縦・横のみ)
+ *					 J型の場合、0から3
+ *					 L型の場合、0から3
+ *					 T型の場合、0から3
+ *
+ */
+const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
+{
+	u16 uRetIdx = 0;
+
+	//! ミノの形状パターン
+	u16 uBaseIdx = tetpat[uIdx].uBase;
+
+	//! 回転
+	u16 uRotIdx = (tetpat[uIdx].uPtn) % uRot;
+/*
+	u16 uX;
+	u16 uY;
+
+	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
+		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
+			//! nY=0 で 15,14,13,12 を参照
+			//! nY=1 で 11,10, 9, 8 を参照
+			//! nY=2 で  7, 6, 5, 4 を参照
+			//! nY=3 で  3, 2, 1, 0 を参照
+			(uTetShp[uIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1;
+		}
+	}
+
+	sptTet.uX0_0 = 0;
+	sptTet.uX0_1 = 0;
+	sptTet.uX0_2 = 0;
+	sptTet.uX0_3 = 0;
+	sptTet.uX1_0 = 0;
+	sptTet.uX1_1 = 0;
+	sptTet.uX1_2 = 0;
+	sptTet.uX1_3 = 0;
+	sptTet.uX2_0 = 0;
+	sptTet.uX2_1 = 0;
+	sptTet.uX2_2 = 0;
+	sptTet.uX2_3 = 0;
+	sptTet.uX3_0 = 0;
+	sptTet.uX3_1 = 0;
+	sptTet.uX3_2 = 0;
+	sptTet.uX3_3 = 0;
+*/
+	return &uTetShp[uIdx];
+}
+
+
+
+/*!
  *  @fn
  *  @brief  (Spt)現在動いているミノの設定・場所
  *	@return	int ... 0
@@ -305,7 +368,7 @@ int CurrentGames::UpdateTetSpt(void)
 {
 //	int nRes = -1;
 
-	//! (Spt)スプライトの位置
+	//! (Spt)スプライトの位置(4x4の左上)
 	u16 nBaseX = 80 + (nCurTetPos.x * 8);
 	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
 
@@ -317,13 +380,19 @@ int CurrentGames::UpdateTetSpt(void)
 	int nSpt = 0;
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
 
+#if 1
+//const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
+
+	const u16* pIdx = TetShape(0, 1);
+
+
+	uTetShp[nCurTetOps.uBase];
+	sptTet.uX0_0 = sptTet.uX0_0;
+#else
 	//! ミノの形を uTetShp[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
 	//! nBest ... 最も深い位置を見つける
-	
-#if 1
-	sptTet.uX0_0 = sptTet.uX0_0;
-#else
+
 	sptTet.nBaseY = -1;
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
