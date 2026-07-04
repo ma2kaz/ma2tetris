@@ -48,25 +48,7 @@ extern "C" {
 #define T_DOT              8
 
 
-//! 各ミノの回転形状データ数
-#define T_I_ROTATE_NUM     4
-#define T_O_ROTATE_NUM     1
-#define T_S_ROTATE_NUM     2
-#define T_Z_ROTATE_NUM     2
-#define T_J_ROTATE_NUM     4
-#define T_L_ROTATE_NUM     4
-#define T_T_ROTATE_NUM     4
-
-
 #define TET_ALL_PATTERNS        22
-
-#define TET_PATTERNS_I          4
-#define TET_PATTERNS_O          1
-#define TET_PATTERNS_S          2
-#define TET_PATTERNS_Z          2
-#define TET_PATTERNS_J          4
-#define TET_PATTERNS_L          4
-#define TET_PATTERNS_T          4
 
 #define TET_BASE_I              0
 #define TET_BASE_O              4
@@ -75,6 +57,15 @@ extern "C" {
 #define TET_BASE_J              9
 #define TET_BASE_L              13
 #define TET_BASE_T              17
+
+//! 各ミノの回転形状データ数
+#define TET_ROTATE_NUM_I        4
+#define TET_ROTATE_NUM_O        1
+#define TET_ROTATE_NUM_S        2
+#define TET_ROTATE_NUM_Z        2
+#define TET_ROTATE_NUM_J        4
+#define TET_ROTATE_NUM_L        4
+#define TET_ROTATE_NUM_T        4
 
 #define TET_COLOR_I             0
 #define TET_COLOR_O             1
@@ -108,18 +99,18 @@ extern const s16 uGravitrTable[TET_LEVEL_MAX + 1];
 
 typedef struct tagTETPTN{
     u16 uBase;
-    u16 uPtn;
+    u16 uRot;
     u16 uColor;
 } TETPTN, *LPTETPTN;
 
 const TETPTN tetpat[ 8 ] = {
-    { TET_BASE_I, TET_PATTERNS_I, TET_COLOR_I },
-    { TET_BASE_O, TET_PATTERNS_O, TET_COLOR_O },
-    { TET_BASE_S, TET_PATTERNS_S, TET_COLOR_S },
-    { TET_BASE_Z, TET_PATTERNS_Z, TET_COLOR_Z },
-    { TET_BASE_J, TET_PATTERNS_J, TET_COLOR_J },
-    { TET_BASE_L, TET_PATTERNS_L, TET_COLOR_L },
-    { TET_BASE_T, TET_PATTERNS_T, TET_COLOR_T },
+    { TET_BASE_I, TET_ROTATE_NUM_I, TET_COLOR_I },
+    { TET_BASE_O, TET_ROTATE_NUM_O, TET_COLOR_O },
+    { TET_BASE_S, TET_ROTATE_NUM_S, TET_COLOR_S },
+    { TET_BASE_Z, TET_ROTATE_NUM_Z, TET_COLOR_Z },
+    { TET_BASE_J, TET_ROTATE_NUM_J, TET_COLOR_J },
+    { TET_BASE_L, TET_ROTATE_NUM_L, TET_COLOR_L },
+    { TET_BASE_T, TET_ROTATE_NUM_T, TET_COLOR_T },
 };
 
 

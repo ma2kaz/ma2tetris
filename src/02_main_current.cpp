@@ -8,7 +8,9 @@
 
 
 #ifdef _WIN32
+#include <windows.h>
 #include <tchar.h>
+//#include <debugapi.h>
 #include "02_main_current.h"
 #else
 #include "ma2tetris.h"
@@ -317,11 +319,15 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[uIdx].uBase;
 
-	//! 回転
-	u16 uRotIdx = (tetpat[uIdx].uPtn) % uRot;
-/*
+	//! 回転(指定値がオーバーしていた時の処理も行う)
+	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
+
+#ifdef _WIN32
+	uTetShp[uBaseIdx + uRotIdx];
+
 	u16 uX;
 	u16 uY;
+	u16 uBit;
 
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
@@ -329,10 +335,17 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
 			//! nY=1 で 11,10, 9, 8 を参照
 			//! nY=2 で  7, 6, 5, 4 を参照
 			//! nY=3 で  3, 2, 1, 0 を参照
-			(uTetShp[uIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1;
+			uBit = (uTetShp[uIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1;
+			if( uBit == 0 ){
+				OutputDebugString(_T("□"));			}
+			else {
+				OutputDebugString(_T("■"));
+			}
 		}
+		OutputDebugString(_T("\n"));
 	}
 
+/*
 	sptTet.uX0_0 = 0;
 	sptTet.uX0_1 = 0;
 	sptTet.uX0_2 = 0;
@@ -350,7 +363,8 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
 	sptTet.uX3_2 = 0;
 	sptTet.uX3_3 = 0;
 */
-	return &uTetShp[uIdx];
+#endif
+	return &uTetShp[uBaseIdx + uRotIdx];
 }
 
 
@@ -383,7 +397,7 @@ int CurrentGames::UpdateTetSpt(void)
 #if 1
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 
-	const u16* pIdx = TetShape(0, 1);
+	const u16* pIdx = TetShape(1, 1);
 
 
 	uTetShp[nCurTetOps.uBase];
