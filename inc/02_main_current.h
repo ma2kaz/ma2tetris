@@ -57,7 +57,8 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 現在持っているミノ
 		POINT   nCurTetPos = { 0, 0 };  //! (位置)
-		TETPTN	nCurTetOps = { 0 };		//! (形) tetriminos_date.h - tetpat を参照する
+//		TETPTN	nCurTetOps = { 0 };		//! (形) tetriminos_date.h - tetpat を参照する
+		const u16* pCurTetOps = NULL;
 
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
 		int nNext[ 3 ] = {
@@ -118,7 +119,8 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
-		const u16* TetShape(u8 uIdx,u8 uRot);
+		const u16* TetShape(u8 uIdx,u8 uRot,u8 uColor);
+		void TetLine(void);
 
 		//! ミノの衝突判定
 		int  CheckFall(void);
@@ -137,6 +139,7 @@ class CurrentGames /*: public MainGameScene*/
 		u16 uKeyHelds;
 
 		//! 現在操作しているミノの左上(盤面にからの相対値)
+		u16 uSptTet[4];
 		SPTTET sptTet = {
 			//! X0_0, X0_1, X0_2, X0_3, 
 			//! X1_0, X1_1, X1_2, X1_3, 

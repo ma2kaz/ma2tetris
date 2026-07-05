@@ -80,9 +80,15 @@ int CurrentGames::Reset( void )
 	nScore = 0;
 	nHold = 0;
 
-	nCurTetOps = tetpat[ rand() % 6 ];
+	int n = 0;
+#if 0
+	n = rand() % 6;
+#else
+	//! デバッグモード
+	n = 2;
+#endif //!
+	TetShape(n,0,0);
 
-	u16 n = 0;
 	for ( n = 0; n < 3; n++) {
 		nNext[ n ] = 0;
 	}
@@ -282,12 +288,15 @@ void CurrentGames::UpdateLineFilled(void)
 void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 {
 	//! 次のテトに変更
-#if 1
-	nCurTetOps = tetpat[ rand() % 6 ];	//! ランダム値(0 から 6)
+	u16 n = 0;
+#if 0
+	n = rand() % 6;
 #else
 	//! デバッグモード
-	nCurTetOps = tetpat[ TET_PTN ];
+	n = 2;
 #endif //!
+	pCurTetOps = TetShape(n,0,0);
+
 	nCurTetPos.x = TET_CUR_X; //CNTPOS_X;
 	nCurTetPos.y = TET_CUR_Y; //VERTOUTSIDE;
 
@@ -299,10 +308,10 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 /*!
  *	@fn
  *  @brief  TetShp関数 - ミノの形状パターンを返す関数
- *  @param	uPtn ... 形状パターン(uPtn)
+ *  @param	uIdx ... 形状パターン(uIdx)
  *	@param	uRot ... 回転index(0～3)
  *	@return	const u16 uTetShp ...
- *	@note	uPtn ... 0から6(0=I型、1=O型、2=S型、3=Z型、4=J型、5=L型、6=T型)
+ *	@note	uIdx ... 0から6(0=I型、1=O型、2=S型、3=Z型、4=J型、5=L型、6=T型)
  *			uRot ... I型の場合、0から3
  *					 O型の場合、0のみ(複数のパターンが無い)
  *					 S型の場合、0から1(縦・横のみ)
@@ -312,7 +321,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
  *					 T型の場合、0から3
  *
  */
-const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
+const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
 {
 	u16 uRetIdx = 0;
 
@@ -327,7 +336,6 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
 
 	u16 uX;
 	u16 uY;
-	u16 uBit;
 
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
@@ -335,15 +343,17 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
 			//! nY=1 で 11,10, 9, 8 を参照
 			//! nY=2 で  7, 6, 5, 4 を参照
 			//! nY=3 で  3, 2, 1, 0 を参照
-			uBit = (uTetShp[uIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1;
-			if( uBit == 0 ){
-				OutputDebugString(_T("□"));			}
-			else {
+			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
+				//! 
 				OutputDebugString(_T("■"));
+			}
+			else {
+				OutputDebugString(_T("□"));
 			}
 		}
 		OutputDebugString(_T("\n"));
 	}
+	OutputDebugString(_T("---\n"));
 
 /*
 	sptTet.uX0_0 = 0;
@@ -368,13 +378,32 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot)
 }
 
 
+/*!
+ *  @fn
+ *  @brief  TetLine関数(結果は、uSptTet[] に格納される)
+ *	@return	const u16* ... 現在動いているミノ(左上が原点)
+ *	@note	現在の形状。
+ *			u16の16ビットから、4x4の配列に
+ *
+ */
+void CurrentGames::TetLine(void)
+{
+	int nX = 0;
+	int nY = 0;
+
+	//! 動くミノの基準位置(左上)
+	for(nX = 0; nX < 4; nX++) {
+		uSptTet[nX] = nCurTetPos.x + (((*pCurTetOps >> (15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1);
+	}
+}
+
 
 /*!
  *  @fn
  *  @brief  (Spt)現在動いているミノの設定・場所
  *	@return	int ... 0
  *	@note	現在の形状はここの関数で作成して
- *			形状は、uTetShp[] と nCurTetOps.uBase から選び作成する
+ *			形状は、uTetShp[] から直接選ぶ
  *			SPTTET構造体(nBtm、nLeftX、nRightX、nBest)にコピーする
  *
  */
@@ -396,12 +425,8 @@ int CurrentGames::UpdateTetSpt(void)
 
 #if 1
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
-
-	const u16* pIdx = TetShape(1, 1);
-
-
-	uTetShp[nCurTetOps.uBase];
-	sptTet.uX0_0 = sptTet.uX0_0;
+//	const u16* pCurTetOps = TetShape(1, 1, 0);
+//	pCurTetOps = TetShape(1,1,0);
 #else
 	//! ミノの形を uTetShp[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
@@ -731,25 +756,21 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 		}
 	}
 #endif //! _WIN32
-#if 1
-	sptTet.uX0_0;
-#else
 	if(uKeys != 0){
 		//! 移動フラグが立っていたら座標を更新
 		int nNextL, nNextR;
 		if(uShouldMove == 1){
 			if(nDir == KEY_LEFT) {
-				nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
+//				nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
 				KeyCheckingNext(KEY_LEFT);
 			}
 
 			if(nDir == KEY_RIGHT) {
-				nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
+//				nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
 				KeyCheckingNext(KEY_RIGHT);
 			}
 		}
 	}
-#endif
 }
 
 
@@ -769,7 +790,14 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	s16 nBaseY = 0;
 
 #if 1
-	sptTet.uX0_0;
+	u16 uSptTet[4] = {0};
+//	sptTet.uX0_0;
+//	pCurTetOps = pCurTetOps;
+
+	//! uTetSpace[] と nCurTetPos を使って
+	//! 左右の移動が可能かどうかを判定する
+	TetLine();
+
 #else
 	for( n = 0; n < 4; n++) {
 //		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeftX;
@@ -1082,12 +1110,12 @@ void CurrentGames::DrawTetSpt(void)
     u16 nPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 
 	//! nCurTetOps = tetpat[8] を参照
-	u16 uBaseTet = nCurTetOps.uBase;
+//	u16 uBaseTet = nCurTetOps.uBase;
 #ifdef _WIN32
 #else
 	u16 nColor = oamRngTet.start + (4 * tetpat[ nCurTetOps.uColor ].uColor);
 #endif //! _WIN32
-
+/*
 	//! OAMへの配置だけに専念する
     //! ミノの形(X:4/Y:4)で書く
 	int nX = 0;
@@ -1115,6 +1143,7 @@ void CurrentGames::DrawTetSpt(void)
 		if( nSpt == TET_SRT_MAX ) break;
 		nPosY += 8;
 	}
+*/
 }
 
 
