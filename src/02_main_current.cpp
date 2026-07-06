@@ -336,8 +336,10 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
 
 	u16 uX;
 	u16 uY;
+	u16 uBit[4] = {1,2,4,8};
 
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
+		uSptTet[uY] = 0;
 		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
 			//! nY=0 で 15,14,13,12 を参照
 			//! nY=1 で 11,10, 9, 8 を参照
@@ -346,6 +348,7 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
 			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
 				//! 
 				OutputDebugString(_T("■"));
+				uSptTet[uY] += uBit[uX];
 			}
 			else {
 				OutputDebugString(_T("□"));
@@ -391,10 +394,12 @@ void CurrentGames::TetLine(void)
 	int nX = 0;
 	int nY = 0;
 
+	nCurTetPos.y;
 	//! 動くミノの基準位置(左上)
-	for(nX = 0; nX < 4; nX++) {
-		uSptTet[nX] = nCurTetPos.x + (((*pCurTetOps >> (15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1);
+	if((-4 > nCurTetPos.x) || (nCurTetPos.x < 14)) {
+		nX = nX;
 	}
+
 }
 
 
@@ -427,6 +432,9 @@ int CurrentGames::UpdateTetSpt(void)
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 //	const u16* pCurTetOps = TetShape(1, 1, 0);
 //	pCurTetOps = TetShape(1,1,0);
+
+
+//	uTetSpace[]
 #else
 	//! ミノの形を uTetShp[nCurTetOps.uBase] から形成する
 	//! nBtm  ... X:0 から X:3 までの深い位置
@@ -782,21 +790,47 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
  */
 void CurrentGames::KeyCheckingNext(s16 uIsLR )
 {
-	int nNextL[4] = {0};
-	int nNextR[4] = {0};
+	int n = 0;
 	int nX = 0;
 	int nY = 0;
-	int n = 0;
+	int nNextL[4] = {0};
+	int nNextR[4] = {0};
 	s16 nBaseY = 0;
 
 #if 1
-	u16 uSptTet[4] = {0};
+//	u16 uSptTet[4] = {0};
 //	sptTet.uX0_0;
 //	pCurTetOps = pCurTetOps;
 
 	//! uTetSpace[] と nCurTetPos を使って
 	//! 左右の移動が可能かどうかを判定する
-	TetLine();
+//	TetLine();
+
+	nCurTetPos.y;
+	//! 動くミノの基準位置(左上)
+	//! 処理の流れ
+	//! 1, BG1側の盤面の状態を取得する
+	//! 2. 壁との判定を行う
+	//! 3. 左右の移動が可能かどうかを判定する
+
+/*
+	for(n = 0; n < 4; n++) {
+		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeft[n];
+		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRight[n];
+	}
+*/
+	if(uIsLR == KEY_LEFT) {
+		//! 左側
+		if(-4 < nCurTetPos.x) {
+			nCurTetPos.x--;
+		}
+	}
+	else if(uIsLR == KEY_RIGHT) {
+		//! 右側
+		if(nCurTetPos.x < 9) {
+			nCurTetPos.x++;
+		}
+	}
 
 #else
 	for( n = 0; n < 4; n++) {
