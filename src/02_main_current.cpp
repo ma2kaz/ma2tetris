@@ -786,9 +786,9 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
  *	@note	KeyHorizon関数から呼ばれる
  *
  */
-void CurrentGames::KeyCheckingNext(s16 uIsLR )
+void CurrentGames::KeyCheckingNext(s16 uIsLR)
 {
-	int n = 0;
+	int nShf = 0;
 	int nX = 0;
 	int nY = 0;
 	int nHit = 0;
@@ -811,19 +811,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	if(uIsLR == KEY_LEFT) {
 		//! 左側
 		//! BG1側とSPT側の衝突判定
-		for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-			for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-				//! マスク値(0b0000011111111110 / 0x0x07FE)
-				uMask = 0b0000011111111110;
-				uSpc = uTetSpace[nCurTetPos.y + nY] & uMask;
-				nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX - 1));
-				if(nHit != 0) {
-					//! 衝突している
-					OutputDebugString(_T("<< !!\n"));
-					break;
-				}
-			}
-		}
+		nShf -= 1;
 		if(-4 < nCurTetPos.x) {
 			nCurTetPos.x--;
 		}
@@ -831,23 +819,44 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	else if(uIsLR == KEY_RIGHT) {
 		//! 右側
 		//! BG1側とSPT側の衝突判定
-		for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-			for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-				//! マスク値(0b0000011111111110 / 0x0x07FE)
-				uMask = 0b0000011111111110;
-				uSpc = uTetSpace[nCurTetPos.y + nY] & uMask;
-				nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX + 1));
-				if(nHit != 0) {
-					//! 衝突している
-					OutputDebugString(_T("   !! >>\n"));
-					break;
-				}
-			}
-		}
+		nShf += 1;
+
 		if(nCurTetPos.x < 9) {
 			nCurTetPos.x++;
 		}
 	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  左右キーを操作した時の処理(共通処理)
+ *	@note	KeyCheckingNext関数から呼ばれる(共通処理)
+ *
+ */
+int CurrentGames::KeyCheckingDirection(s16 uIsLR)
+{
+	int nX = 0;
+	int nY = 0;
+	int nHit = 0;
+	u16 uMask = 0;
+	u16 uSpc = 0;
+	s16 nBaseY = 0;
+
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			//! マスク値(0b0000011111111110 / 0x0x07FE)
+			uMask = 0b0000011111111110;
+			uSpc = uTetSpace[nCurTetPos.y + nY] & uMask;
+			nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX + uIsLR));
+			if(nHit != 0) {
+				//! 衝突している
+				OutputDebugString(_T("nHit!!\n"));
+				break;
+			}
+		}
+	}
+	return nHit;
 }
 
 
