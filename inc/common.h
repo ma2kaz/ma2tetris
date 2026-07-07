@@ -104,6 +104,7 @@ typedef struct tagSPTTET{
     u16 uX3_1 : 1;
     u16 uX3_2 : 1;
     u16 uX3_3 : 1;
+
 } SPTTET,*PSPTTET;
 
 

@@ -148,7 +148,6 @@ class CurrentGames /*: public MainGameScene*/
 			0b0000000000000000
 
 		};
-
 };
 
 

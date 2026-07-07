@@ -347,16 +347,16 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
 			//! nY=3 で  3, 2, 1, 0 を参照
 			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
 				//! 
-				OutputDebugString(_T("■"));
+//				OutputDebugString(_T("■"));
 				uSptTet[uY] += uBit[uX];
 			}
 			else {
-				OutputDebugString(_T("□"));
+//				OutputDebugString(_T("□"));
 			}
 		}
-		OutputDebugString(_T("\n"));
+//		OutputDebugString(_T("\n"));
 	}
-	OutputDebugString(_T("---\n"));
+//	OutputDebugString(_T("---\n"));
 
 /*
 	sptTet.uX0_0 = 0;
@@ -769,12 +769,10 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 		int nNextL, nNextR;
 		if(uShouldMove == 1){
 			if(nDir == KEY_LEFT) {
-//				nNextL = (nCurTetPos.x - 1) + sptTet.nLeftX;
 				KeyCheckingNext(KEY_LEFT);
 			}
 
 			if(nDir == KEY_RIGHT) {
-//				nNextR = (nCurTetPos.x + 1) + sptTet.nRightX;
 				KeyCheckingNext(KEY_RIGHT);
 			}
 		}
@@ -793,14 +791,10 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	int n = 0;
 	int nX = 0;
 	int nY = 0;
-	int nNextL[4] = {0};
-	int nNextR[4] = {0};
+	int nHit = 0;
+	u16 uMask = 0;
+	u16 uSpc = 0;
 	s16 nBaseY = 0;
-
-#if 1
-//	u16 uSptTet[4] = {0};
-//	sptTet.uX0_0;
-//	pCurTetOps = pCurTetOps;
 
 	//! uTetSpace[] と nCurTetPos を使って
 	//! 左右の移動が可能かどうかを判定する
@@ -809,97 +803,51 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR )
 	nCurTetPos.y;
 	//! 動くミノの基準位置(左上)
 	//! 処理の流れ
-	//! 1, BG1側の盤面の状態を取得する
-	//! 2. 壁との判定を行う
-	//! 3. 左右の移動が可能かどうかを判定する
+	//! 1. pCurTetOps(u16) から 4列ごと形に変換する
+	//! 2, BG1側の盤面の状態を取得する
+	//! 3. 壁との判定を行う
+	//! 4. 左右の移動が可能かどうかを判定する
 
-/*
-	for(n = 0; n < 4; n++) {
-		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeft[n];
-		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRight[n];
-	}
-*/
 	if(uIsLR == KEY_LEFT) {
 		//! 左側
+		//! BG1側とSPT側の衝突判定
+		for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+			for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+				//! マスク値(0b0000011111111110 / 0x0x07FE)
+				uMask = 0b0000011111111110;
+				uSpc = uTetSpace[nCurTetPos.y + nY] & uMask;
+				nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX - 1));
+				if(nHit != 0) {
+					//! 衝突している
+					OutputDebugString(_T("<< !!\n"));
+					break;
+				}
+			}
+		}
 		if(-4 < nCurTetPos.x) {
 			nCurTetPos.x--;
 		}
 	}
 	else if(uIsLR == KEY_RIGHT) {
 		//! 右側
+		//! BG1側とSPT側の衝突判定
+		for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+			for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+				//! マスク値(0b0000011111111110 / 0x0x07FE)
+				uMask = 0b0000011111111110;
+				uSpc = uTetSpace[nCurTetPos.y + nY] & uMask;
+				nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX + 1));
+				if(nHit != 0) {
+					//! 衝突している
+					OutputDebugString(_T("   !! >>\n"));
+					break;
+				}
+			}
+		}
 		if(nCurTetPos.x < 9) {
 			nCurTetPos.x++;
 		}
 	}
-
-#else
-	for( n = 0; n < 4; n++) {
-//		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeftX;
-//		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRightX;
-		nNextL[n] = (nCurTetPos.x - 1) + sptTet.nLeft[n];
-		nNextR[n] = (nCurTetPos.x + 1) + sptTet.nRight[n];
-	}
-	if(uIsLR == KEY_LEFT) {
-		//! 今操作しているミノの左側を調べる
-		//!	sptTet.nBaseX or sptTet.nLeftX
-		for(nX = sptTet.nLeftX; nX < sptTet.nRightX;nX++) {
-			if(sptTet.nBtm[nX] != -1) {
-				nCurTetPos.x + nX;
-			}
-		}
-		nCurTetPos.x = nCurTetPos.x;
-
-/*
-		if(nNextL >= 0) {
-			//! 実際のミノをまだ左に移動させることができる
-			nCurTetPos.x--;
-		}
-		else {
-			//! 左側の壁際にいるため移動できない
-//			nCurTetPos.x -= 1;
-//			sptTet.nLeft[0];
-			
-		}
-*/
-
-
-/*
-		nBaseY = nCurTetPos.y;
-//		uTetSpace[nBaseY];
-		for( nY = 0; nY < TET_SQUARE_SIZE_X; nY++){
-//			nBaseY;
-//			nCurTetPos.y + nY;
-
-
-			if(nNextL >= 0) {
-				//! 実際のミノをまだ左に移動させることができる
-				nCurTetPos.x--;		//! 壁との判定
-			}
-			else {
-				//! ★ TODO: これ以上左にいくと実際のミノが壁にめり込む
-				//!			 移動させない(判定は4行すべて行う)
-				nCurTetPos.x -= 1;
-				sptTet.nLeft[nY];
-			}
-
-			nBaseY++;
-		}
-*/
-	}
-	else if(uIsLR == KEY_RIGHT) {
-/*
-		// ★
-		if(nNextR <= 9) {
-			//! 実際のミノをまだ右に移動させることができる
-			nCurTetPos.x++;
-		}
-		else {
-			//! ★ TODO: これ以上右にいくと実際のミノが壁にめり込む
-			//!			 移動させない(判定は4行すべて行う)
-		}
-*/
-	}
-#endif
 }
 
 
