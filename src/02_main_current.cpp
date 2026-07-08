@@ -432,7 +432,9 @@ int CurrentGames::UpdateTetSpt(void)
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 //	const u16* pCurTetOps = TetShape(1, 1, 0);
 //	pCurTetOps = TetShape(1,1,0);
-
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+	}
+	MoveChecking(NULL,NULL);
 
 //	uTetSpace[]
 #else
@@ -788,7 +790,7 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
  */
 void CurrentGames::KeyCheckingNext(s16 uIsLR)
 {
-	int nShf = 0;
+	s16 nShf = 0;
 	int nX = 0;
 	int nY = 0;
 	int nHit = 0;
@@ -812,6 +814,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 		//! 左側
 		//! BG1側とSPT側の衝突判定
 		nShf -= 1;
+		MoveChecking(&nShf,NULL);
 		if(-4 < nCurTetPos.x) {
 			nCurTetPos.x--;
 		}
@@ -820,7 +823,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 		//! 右側
 		//! BG1側とSPT側の衝突判定
 		nShf += 1;
-
+		MoveChecking(&nShf,NULL);
 		if(nCurTetPos.x < 9) {
 			nCurTetPos.x++;
 		}
@@ -831,29 +834,34 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 /*!
  *  @fn
  *  @brief  左右キーを操作した時の処理(共通処理)
- *	@note	KeyCheckingNext関数から呼ばれる(共通処理)
- *	↓ポインタ（アドレス）を受け取る関数にする
- *	xxx(s16 *uIsLR)
-	{
-		int temp;
-	    temp = *uIsLR;
-	}
+ *	@param  uIsLR ... 左右の方向(左=-1、右=1)
+ *	@param  uBottom ... 下方向のチェック(0=下方向のチェックなし、1=下方向のチェックあり)
+ *	@return	int ... 衝突しているかどうか(0=衝突なし、1=衝突あり)
+ *	@note	KeyCheckingNext関数・xxx関数から呼ばれる(共通処理)
  *
  */
-int CurrentGames::KeyCheckingDirection(s16 uIsLR)
+int CurrentGames::MoveChecking(s16* puIsLR,s16* puBottom)
 {
 	int nX = 0;
 	int nY = 0;
 	int nHit = 0;
 	u16 uMask = 0;
 	u16 uSpc = 0;
-	s16 nBaseY = 0;
+
+	s16 uIsLR = 0;
+	if(puIsLR != 0){
+		uIsLR = *puIsLR;
+	}
+	s16 uBottom = 0;
+	if(puBottom != 0){
+		uBottom = *puBottom;
+	}
 
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			//! マスク値(0b0000011111111110 / 0x0x07FE)
 			uMask = 0b0000011111111110;
-			uSpc = uTetSpace[nCurTetPos.y + nY] & uMask;
+			uSpc = uTetSpace[nCurTetPos.y + nY + uBottom] & uMask;
 			nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX + uIsLR));
 			if(nHit != 0) {
 				//! 衝突している

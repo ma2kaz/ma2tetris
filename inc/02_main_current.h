@@ -131,7 +131,7 @@ class CurrentGames /*: public MainGameScene*/
 		//! 操作関係の処理
 		void KeyHorizon(s16 uIs);
 		void KeyCheckingNext(s16 uIs);
-		int  KeyCheckingDirection(s16 uIsLR);
+		int  MoveChecking(s16* uIsLR,s16* uBottom);
 		void KeyMainGame(void);
 
 		//! 操作関係の処理
