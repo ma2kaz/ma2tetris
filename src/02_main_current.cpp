@@ -832,6 +832,12 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
  *  @fn
  *  @brief  左右キーを操作した時の処理(共通処理)
  *	@note	KeyCheckingNext関数から呼ばれる(共通処理)
+ *	↓ポインタ（アドレス）を受け取る関数にする
+ *	xxx(s16 *uIsLR)
+	{
+		int temp;
+	    temp = *uIsLR;
+	}
  *
  */
 int CurrentGames::KeyCheckingDirection(s16 uIsLR)
