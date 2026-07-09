@@ -8,6 +8,7 @@
 
 
 #ifdef _WIN32
+#define _CRT_SECURE_NO_WARNINGS
 #include <windows.h>
 #include <tchar.h>
 //#include <debugapi.h>
@@ -432,9 +433,16 @@ int CurrentGames::UpdateTetSpt(void)
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 //	const u16* pCurTetOps = TetShape(1, 1, 0);
 //	pCurTetOps = TetShape(1,1,0);
+
+	s16 nMove = nCurTetPos.y + 1;
+	int nHit = 0;
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		nHit = MoveChecking(nCurTetPos.x,nCurTetPos.y + 1);
+		if(nHit != 0){
+			break;
+		}
+		nMove++;
 	}
-	MoveChecking(NULL,NULL);
 
 //	uTetSpace[]
 #else
@@ -813,8 +821,9 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 	if(uIsLR == KEY_LEFT) {
 		//! 左側
 		//! BG1側とSPT側の衝突判定
-		nShf -= 1;
-		MoveChecking(&nShf,NULL);
+		nShf = nCurTetPos.x - 1;
+//		nShf -= 1;
+		MoveChecking(nShf,nCurTetPos.y);
 		if(-4 < nCurTetPos.x) {
 			nCurTetPos.x--;
 		}
@@ -822,8 +831,9 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 	else if(uIsLR == KEY_RIGHT) {
 		//! 右側
 		//! BG1側とSPT側の衝突判定
-		nShf += 1;
-		MoveChecking(&nShf,NULL);
+		nShf = nCurTetPos.x + 1;
+//		nShf += 1;
+		MoveChecking(nShf,nCurTetPos.y);
 		if(nCurTetPos.x < 9) {
 			nCurTetPos.x++;
 		}
@@ -840,37 +850,43 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
  *	@note	KeyCheckingNext関数・xxx関数から呼ばれる(共通処理)
  *
  */
-int CurrentGames::MoveChecking(s16* puIsLR,s16* puBottom)
+int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 {
 	int nX = 0;
 	int nY = 0;
-	int nHit = 0;
+	int nRet = 0;
+	int nHitX = 0;
+	int nHitY = 0;
 	u16 uMask = 0;
 	u16 uSpc = 0;
+	TCHAR buffer[256];
 
-	s16 uIsLR = 0;
-	if(puIsLR != 0){
-		uIsLR = *puIsLR;
-	}
-	s16 uBottom = 0;
-	if(puBottom != 0){
-		uBottom = *puBottom;
-	}
-
+	uMask = 0b0000011111111110;
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		_stprintf(buffer,_T("Y %d("),nHitX);
+		OutputDebugString(buffer);
+		//! 
+		uSptTet[nY];
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			//! マスク値(0b0000011111111110 / 0x0x07FE)
-			uMask = 0b0000011111111110;
 			uSpc = uTetSpace[nCurTetPos.y + nY + uBottom] & uMask;
-			nHit = uSpc & (nCurTetPos.x << (10 + 1 - nX + uIsLR));
-			if(nHit != 0) {
+			nHitX = uSpc & (nCurTetPos.x << (10 + 1 - nX + uIsLR));
+			nHitY = nCurTetPos.y + nY + uBottom;
+			if( (nHitX != 0)&&(nHitY != 0)) {
 				//! 衝突している
-				OutputDebugString(_T("nHit!!\n"));
+				nRet = 1;
+				_stprintf(buffer,_T("nHit!!:X %d,Y %d\n"),nHitX,nHitY);
+				OutputDebugString(buffer);
 				break;
 			}
+			else {
+				_stprintf(buffer,_T("X %d,"),nHitX);
+				OutputDebugString(buffer);
+			}
 		}
+		OutputDebugString(_T(")\n---\n"));
 	}
-	return nHit;
+	return nRet;
 }
 
 
