@@ -863,7 +863,7 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 
 	uMask = 0b0000011111111110;
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		_stprintf(buffer,_T("Y %d("),nHitX);
+		_stprintf(buffer,_T("Y %d("),nHitY);
 		OutputDebugString(buffer);
 		//! 
 		uSptTet[nY];
