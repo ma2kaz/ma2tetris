@@ -415,6 +415,39 @@ void CurrentGames::TetLine(void)
  */
 int CurrentGames::UpdateTetSpt(void)
 {
+	//! (Spt)スプライトの位置(4x4の左上)
+	u16 nBaseX = 80 + (nCurTetPos.x * 8);
+	u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
+
+	int nX = 0;
+	int nY = 0;
+	u16 uPosX = nBaseX;
+	u16 uPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+	int nBit = 0;
+	int nSpt = 0;
+	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
+
+	// --- 衝突チェック修正部分 ---
+	// 左右の移動は「0」（なし）、下のチェックは「1」（現在の位置から1マス下）を指定します
+	int nHit = MoveChecking(0,1);
+
+	TCHAR buffer[256];
+	if(nHit != 0) {
+		_stprintf(buffer,_T("UpdateTetSpt: 下に衝突しました！ (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
+		OutputDebugString(buffer);
+
+		// TODO: ここにミノをステージ(uTetSpace)に固定する処理などを記述する
+	}
+	else {
+		_stprintf(buffer,_T("UpdateTetSpt: 下は空いています (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
+		OutputDebugString(buffer);
+	}
+	// ----------------------------
+
+	return 0;
+}
+/*
+{
 //	int nRes = -1;
 
 	//! (Spt)スプライトの位置(4x4の左上)
@@ -429,15 +462,18 @@ int CurrentGames::UpdateTetSpt(void)
 	int nSpt = 0;
 	int nValue = -1;		//! -1 ... 位置列全てで空白になる可能がある
 
-#if 1
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 //	const u16* pCurTetOps = TetShape(1, 1, 0);
 //	pCurTetOps = TetShape(1,1,0);
 
 	s16 nMove = nCurTetPos.y + 1;
 	int nHit = 0;
+
+	TCHAR buffer[256];
+	_stprintf(buffer,_T("UpdateTetSpt:X %d / Y %d\n"),nCurTetPos.x,nCurTetPos.y + 1);
+	OutputDebugString(buffer);
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		nHit = MoveChecking(nCurTetPos.x,nCurTetPos.y + 1);
+		nHit = MoveChecking(0,nCurTetPos.y + nMove + 1);
 		if(nHit != 0){
 			break;
 		}
@@ -445,132 +481,10 @@ int CurrentGames::UpdateTetSpt(void)
 	}
 
 //	uTetSpace[]
-#else
-	//! ミノの形を uTetShp[nCurTetOps.uBase] から形成する
-	//! nBtm  ... X:0 から X:3 までの深い位置
-	//! nBest ... 最も深い位置を見つける
 
-	sptTet.nBaseY = -1;
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			//! nBit は lpTetPtn->uBase を参照している
-			//!  nY=0 で 15,14,13,12 を参照
-			//!  nY=1 で 11,10, 9, 8 を参照
-			//!  nY=2 で  7, 6, 5, 4 を参照
-			//!  nY=3 で  3, 2, 1, 0 を参照
-			nValue = -1;
-			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			//! 1. 壁(ミノ)を見つけた
-			if(nBit != 0){
-				nValue = 1;
-				if( sptTet.nBaseY == -1 ) {
-					sptTet.nBaseY = nY;
-				}
-
-				//! 左側
-				if(sptTet.nLeftX == -1 || nX < sptTet.nLeftX){
-					sptTet.nLeftX = nX;
-				}
-				//! 右側
-				if(sptTet.nRightX == -1 || nX > sptTet.nRightX){
-					sptTet.nRightX = nX;
-				}
-
-				if(nSpt == TET_SRT_MAX) {
-					break;
-				}
-				nSpt++;
-			}
-
-			//! 2. 一番深い値を更新
-			if(nValue == -1) {
-				//! 0から3まで空白
-				continue;
-			}
-			else {
-				//! 0から3までのうち、最も下にあるマスを見つける
-				sptTet.nBtm[nX] = nY;
-				if(sptTet.nBtm[nX] > sptTet.nBest){
-					sptTet.nBest = sptTet.nBtm[nX];
-					sptTet.nEnabledY = (sptTet.nBtm[nX] + 1) - sptTet.nBaseY;
-				}
-//				uPosX += 8;
-			}
-			
-		}
-		if(nSpt == TET_SRT_MAX) {
-			break;
-		}
-		uPosY += 8;
-	}
-
-	//! 左値・右値
-	for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++){
-		if(sptTet.nBtm[nX] != -1){
-			//! 列の任意の場所が "nBit=1" になっている
-			sptTet.nLeftX = nX;
-			break;
-		}
-	}
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
-		//! 行
-		sptTet.nLeft[nY] = -1;
-		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
-			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if(nBit != 0 ){
-				sptTet.nLeft[nY] = nX;
-				break;
-			}
-		}
-	}
-
-	for(nX = (TET_SQUARE_SIZE_X - 1); nX >= 0; nX--){
-		if(sptTet.nBtm[nX] != -1){
-			//! 列の任意の場所が "nBit=1" になっている
-			sptTet.nRightX = nX;
-			break;
-		}
-	}
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
-		//! 行
-		sptTet.nRight[nY] = -1;
-		for(nX = (TET_SQUARE_SIZE_X - 1); nX >= 0; nX--){
-			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if(nBit != 0){
-				sptTet.nRight[nY] = nX;
-				break;
-			}
-		}
-	}
-#endif
-
-/*
-	int nL = 0;
-	for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-		if( nX == -1 ){
-			continue;
-		}
-		else {
-			if(sptTet.nLeft[nX] > sptTet.nLeftX){
-				sptTet.nLeftX = sptTet.nBtm[nX];
-			}
-		}
-	}
-//	nCurTetDiff.x = sptTet.nLeftX;
-//	nCurTetPos.x = - sptTet.nLeftX;
-*/
-#if 0
-	sptTet.nBaseX = sptTet.nLeftX;
-//	sptTet.nBaseY;
-	sptTet.nEnabledX = sptTet.nRightX - (sptTet.nLeftX - 1);
-//	sptTet.nEnabledY;
-
-	//! 全くノミが無い行・列の分を排除した位置
-	nCurTetPos.x = -(sptTet.nBaseX);
-//	nCurTetPos.y = sptTet.nBaseY;
-#endif //! 
 	return 0; // nRes;
 }
+*/
 
 
 /*!
@@ -852,43 +766,84 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
  */
 int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 {
+	// 移動先の座標
+	int nNextX = nCurTetPos.x + uIsLR;
+	int nNextY = nCurTetPos.y + uBottom;
+	TCHAR buffer[256];
+
+	for(int nY = 0; nY < 4; nY++) {
+		u16 uMinoLine = uSptTet[nY];
+		if(uMinoLine == 0) continue; // 空行は飛ばす
+
+		// 4ビットのミノデータを、ステージの横幅（X座標）に合わせてシフトする
+		// ※ステージの「壁」の位置や座標の基準によって、ここの数字（11や8など）を調整します
+		u16 uMovedMino = uMinoLine << (11 - (nNextX + 3));
+
+		// ステージの該当行と重なっているか一発判定
+		if((uMovedMino & uTetSpace[nNextY + nY]) != 0) {
+			_stprintf(buffer,_T(">>nHit!!\n"));
+			OutputDebugString(buffer);
+			return 1; // 衝突！
+		}
+	}
+	return 0;
+}
+/*
+{
 	int nX = 0;
 	int nY = 0;
 	int nRet = 0;
+	int nHit = 0;
 	int nHitX = 0;
 	int nHitY = 0;
 	u16 uMask = 0;
 	u16 uSpc = 0;
 	TCHAR buffer[256];
+	u16 nLine = 0;
 
 	uMask = 0b0000011111111110;
+
+	_stprintf(buffer,_T("MoveChecking: X %d / Y %d\n"),nCurTetPos.x,nCurTetPos.y);
+	OutputDebugString(buffer);
+
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		_stprintf(buffer,_T("Y %d("),nHitY);
-		OutputDebugString(buffer);
 		//! 
+		_stprintf(buffer,_T("X: "));
+		OutputDebugString(buffer);
 		uSptTet[nY];
+		nHitY = uBottom + nY;
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			//! マスク値(0b0000011111111110 / 0x0x07FE)
-			uSpc = uTetSpace[nCurTetPos.y + nY + uBottom] & uMask;
-			nHitX = uSpc & (nCurTetPos.x << (10 + 1 - nX + uIsLR));
-			nHitY = nCurTetPos.y + nY + uBottom;
+			uSpc = uTetSpace[nCurTetPos.y + nY + uBottom] & uMask; //! Y(列)
+//			nLine = (nCurTetPos.x << (10 + 1 - nX + uIsLR)); //! X
+			nLine = (nCurTetPos.x + nX + uIsLR); //! X
+//			nHitX = uTetSpace[1 + nCurTetPos.x >> (10 - nX + uIsLR)] & 1;
+//			nHitX = uTetSpace[nCurTetPos.y + nY + uBottom] & 1;
+			nHitX = (uSpc >> ((10 + 1) - nX + uIsLR)) & 1;
+			_stprintf(buffer,_T("(%d)"),nLine);
+			OutputDebugString(buffer);
+
 			if( (nHitX != 0)&&(nHitY != 0)) {
 				//! 衝突している
 				nRet = 1;
-				_stprintf(buffer,_T("nHit!!:X %d,Y %d\n"),nHitX,nHitY);
+				_stprintf(buffer,_T("nHit!!:X %d / \n"),nHitX);
 				OutputDebugString(buffer);
 				break;
 			}
 			else {
-				_stprintf(buffer,_T("X %d,"),nHitX);
+				_stprintf(buffer,_T("%d "),nHitX);
 				OutputDebugString(buffer);
 			}
 		}
-		OutputDebugString(_T(")\n---\n"));
+		_stprintf(buffer,_T("/ Y %d"),nHitY);
+		OutputDebugString(buffer);
+
+//		OutputDebugString(_T("\n---\n"));
+		OutputDebugString(_T("\n"));
 	}
 	return nRet;
 }
-
+*/
 
 /*!
  *  @fn
