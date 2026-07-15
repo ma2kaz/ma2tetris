@@ -130,23 +130,6 @@ void CurrentGames::InitTetSpt( void )
 {
 	//! 配列のリセット
 	int n = 0;
-
-#if 1
-	sptTet.uX0_0;
-#else
-	for( n = 0; n < 4; n++ ) {
-		sptTet.nBtm[ n ]   = -1;
-		sptTet.nLeft[ n ]  = -1;
-		sptTet.nRight[ n ] = -1;
-	}
-	sptTet.nLeftX    = -1;
-	sptTet.nRightX   = -1;
-	sptTet.nBest     = -1;
-	sptTet.nBaseX    = -1;
-	sptTet.nBaseY    = -1;
-	sptTet.nEnabledX = -1;
-	sptTet.nEnabledY = -1;
-#endif
 }
 
 
@@ -170,6 +153,11 @@ void CurrentGames::InitTetField( void )
 	//! Test
 	{
 		uTetSpace[0] = TET_FIELD;
+		uTetSpace[1] = TET_FIELD;
+		uTetSpace[2] = TET_FIELD;
+		uTetSpace[3] = TET_FIELD;
+		uTetSpace[4] = 0b1111100000110001;
+		uTetSpace[5] = 0b1111110000110001;
 
 		uTetSpace[6] = 0b1111100000100001;
 		uTetSpace[7] = 0b1111100000100001;
@@ -177,7 +165,7 @@ void CurrentGames::InitTetField( void )
 		uTetSpace[9] = 0b1111111001100001;
 
 
-		uTetSpace[23] = 0b1111111111111111;
+		uTetSpace[23] = 0b1111111111111011;
 		uTetSpace[24] = 0b1111111100000001;
 		uTetSpace[25] = TET_BTM;	//! 底辺
 	}
@@ -192,15 +180,22 @@ void CurrentGames::InitTetField( void )
  */
 void CurrentGames::UpdateFall(void)
 {
-	//! 落下可能 -  落下タイプ(NES or Guidelines)
+	//! 落下可能 - 落下タイプ(NES or Guidelines)
 	UpdateFall_NES();
 //	UpdateFall_Guidelines();
 
 	//! 現在動かしているミノの状態更新
-	UpdateTetSpt();
+	int nChk = 0;
+	nChk = UpdateTetSpt();
 
 	//! 現在落としているテトと既に配置されているテトの衝突判定
-	CheckFall();
+	if(nChk != 0){
+		CheckFall();
+	}
+	else {
+		//! 衝突していない場合は、盤面に書き込まない
+//		UpdateFall_NES();
+	}
 }
 
 
@@ -340,7 +335,8 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
 
 	u16 uX;
 	u16 uY;
-	u16 uBit[4] = {1,2,4,8};
+//	u16 uBit[4] = {1,2,4,8};
+	u16 uBit[4] = {8,4,2,1};
 
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		uSptTet[uY] = 0;
@@ -362,24 +358,6 @@ const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
 	}
 //	OutputDebugString(_T("---\n"));
 
-/*
-	sptTet.uX0_0 = 0;
-	sptTet.uX0_1 = 0;
-	sptTet.uX0_2 = 0;
-	sptTet.uX0_3 = 0;
-	sptTet.uX1_0 = 0;
-	sptTet.uX1_1 = 0;
-	sptTet.uX1_2 = 0;
-	sptTet.uX1_3 = 0;
-	sptTet.uX2_0 = 0;
-	sptTet.uX2_1 = 0;
-	sptTet.uX2_2 = 0;
-	sptTet.uX2_3 = 0;
-	sptTet.uX3_0 = 0;
-	sptTet.uX3_1 = 0;
-	sptTet.uX3_2 = 0;
-	sptTet.uX3_3 = 0;
-*/
 #endif
 	return &uTetShp[uBaseIdx + uRotIdx];
 }
@@ -418,15 +396,14 @@ void CurrentGames::TetLine(void)
 int CurrentGames::UpdateTetSpt(void)
 {
 	//! (Spt)スプライトの位置(4x4の左上)
-	//! 左右の移動は「0」（なし）、下のチェックは「1」（現在の位置から1マス下）を指定します
+	//! 左右の移動は「0」(なし)、下のチェックは「1」（現在の位置から1マス下）を指定します
 	int nHit = MoveChecking(0,1);
 
 	TCHAR buffer[256];
 	if(nHit != 0) {
 		_stprintf(buffer,_T("UpdateTetSpt: 下に衝突しました！ (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
 		OutputDebugString(buffer);
-
-		// TODO: ここにミノをステージ(uTetSpace)に固定する処理などを記述する
+		return 1;
 	}
 	else {
 		_stprintf(buffer,_T("UpdateTetSpt: 下は空いています (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
@@ -447,113 +424,21 @@ int CurrentGames::UpdateTetSpt(void)
  */
 int CurrentGames::CheckFall(void)
 {
-	//! nCurTetPos.x は、相対値(今操作しているミノの左上)
-	//! これに対して currentGames.uTetSpace が絶対値なる
-	//! SptTet.nBtm は 各列の最低位置
-	//! 例)
-	//!               □□□□
-	//!               □■■□
-	//!               ■■□□
-	//!               □□□□
-	//! SptTet.nBtm : 2,2,1,-1
+	//! ミノの移動猶予判定
+	if(CanMoveDown() == 0) {
+		//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
 
-	s16 nAbsX = -1;
-	s16 nBitX = 0;
-	s16 nBitY = 0;
-	s16 nCheckY = 0;
+		//! 盤面側(BG1)にテトを書き込む
+		UpdateLineFilled();
 
-	s16 nX = nCurTetPos.x;
-	s16 nY = nCurTetPos.y;
-	u16 nBitValue = 0;
-
-#if 1
-	sptTet.uX0_0;
-#else
-	//! X(横)判定
-	for( nBitX = 0; nBitX < TET_SQUARE_SIZE_X; nBitX++){
-		//! その列にブロックがない場合はチェック不要
-		if(sptTet.nBtm[nBitX] == -1) {
-			continue;
-		}
-
-		//! 1. 操作中ミノの各列の「底」にあたる絶対座標を計算
-		nAbsX = nX + nBitX;
-
-		//! 2. 1マス下を調べる
-		nCheckY = nY + sptTet.nBtm[nBitX] + 0;
-
-/*
-		//! 盤面の範囲外（画面外の上など）ならチェックをスキップ
-		if(nCheckY < 0 || nCheckY >= 25) {
-			continue;
-		}
-*/
-		//! 4. 1マス下の盤面(uTetSpace)のビットを取り出す
-		// Bit10がX=0なので、(10 - nAbsX) 分だけ右シフトする
-		nBitValue = (uTetSpace[nCheckY] >> (10 - nAbsX)) & 0x1;
-//		SetTileASCII( &lpTblDebug, "0" );
-
-		//! 5. もし1マス下に既にブロック(または底辺 = Y:25)があれば衝突
-		if(nBitValue == 1){
-			//! 一つでも衝突があれば、全体として衝突とみなす
-//			SetTileASCII( &lpTblDebug, "1" );
-			break;
-		}
-	}
-#endif
-
-	if(nBitValue == 0 ){
-		//! Y(縦)判定
-		//! 各行の左側・右側の外側のチェック
-		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
-			//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
-			//! uTetSpace[] と nCurTetPos と sptTet を使う
-		}
-		//! ★ TODO: Sptの各行の外側(左・右両方)をチェック
-		//! uTetSpace[] と nCurTetPos と sptTet を使う
-/*
-		//! (メモ)有効範囲を設定するという考え方で進める
-		s16 n;
-		s16 nSideL, nSideR;
-/*
-		nSideL = 0;
-		for( n = 0; n < TET_SQUARE_SIZE_Y; n++){
-			if( (sptTet.nLeft[n] != -1) ){
-				nSideL = sptTet.nLeft[n];
-			}
-		}
-		nSideR = TET_SQUARE_SIZE_Y - 1;
-*/
-
-
-
-/*
-		for(nBitY = 0; nBitY < TET_SQUARE_SIZE_Y; nBitY++){
-			nCurTetPos.x - sptTet.nLeft[nBitY];
-			nCurTetPos.y + nBitY;
-		}
-*/
-	}
-
-	//! 4. 衝突しているかどうかの判定
-	if( nBitValue == 1 ){
-
-		//! ミノの移動猶予判定
-		if(CanMoveDown() == 0) {
-			//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
-
-			//! 盤面側(BG1)にテトを書き込む
-			UpdateLineFilled();
-
-			//! KeyCheckingNextの開発に邪魔
+		//! KeyCheckingNextの開発に邪魔
 #if 0
-			//! 次のテトに変更
-			UpdateNext();
+		//! 次のテトに変更
+		UpdateNext();
 #endif //! 一時的の無効
-		}
-		else {
-			//! 移動猶予がある場合は、テトを動かす事ができる
-		}
+	}
+	else {
+		//! 移動猶予がある場合は、テトを動かす事ができる
 	}
 	return 0;
 }
@@ -686,7 +571,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 		//! BG1側とSPT側の衝突判定
 		nShf = nCurTetPos.x - 1;
 //		nShf -= 1;
-		MoveChecking(nShf,nCurTetPos.y);
+		MoveChecking(nShf,0);
 		if(-4 < nCurTetPos.x) {
 			nCurTetPos.x--;
 		}
@@ -696,7 +581,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 		//! BG1側とSPT側の衝突判定
 		nShf = nCurTetPos.x + 1;
 //		nShf += 1;
-		MoveChecking(nShf,nCurTetPos.y);
+		MoveChecking(nShf,0);
 		if(nCurTetPos.x < 9) {
 			nCurTetPos.x++;
 		}
@@ -714,12 +599,42 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
  *
  */
 int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
+/*
+{
+	int nY = 0;
+	int nNextX = nCurTetPos.x + uIsLR;
+	int nNextY = nCurTetPos.y + uBottom;
+	u16 uTetLine = 0;
+	u16 uTetMoved = 0;
+	TCHAR buffer[256];
+
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		uTetLine = uSptTet[nY];
+		if(uTetLine == 0) {
+			// 空行は飛ばす
+			continue;
+		}
+
+		// 【修正ポイント】nCheck（-3）を無くし、ミノの左端をステージのX座標(nNextX)にピッタリ合わせます
+		// ※ もしこれでもズレる場合は、「11」の部分を「10」や「12」に微調整してください。
+		uTetMoved = uTetLine << ((10 + 1) - nNextX);
+
+		// ステージの該当行と重なっているか一発判定（どれか1ビットでも被れば0以外になる）
+		if((uTetMoved & uTetSpace[nNextY + nY]) != 0) {
+			_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
+			OutputDebugString(buffer);
+			return 1;	//! 1マスでも重なれば衝突！
+		}
+	}
+	return 0;	//! どこも衝突なし
+}
+*/
 {
 	// 移動先の座標
 	int nY = 0;
 	int nNextX = nCurTetPos.x + uIsLR;
 	int nNextY = nCurTetPos.y + uBottom;
-	int nCheck = TET_SQUARE_SIZE_Y - 1;		//! 0から3までの4行をチェックする
+	int nCheck = TET_SQUARE_SIZE_Y; // - 1;		//! 0から3までの4行をチェックする
 	u16 uTetLine = 0;
 	u16 uTetMoved = 0;
 	TCHAR buffer[256];
@@ -733,7 +648,7 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 
 		// 4ビットのミノデータを、ステージの横幅（X座標）に合わせてシフトする
 		// ※ステージの「壁」の位置や座標の基準によって、ここの数字（11や8など）を調整します
-		uTetMoved = uTetLine << ((10 + 1) - (nNextX + nCheck));
+		uTetMoved = uTetLine >> ((10 + 1) - nNextX);
 		// ステージの該当行と重なっているか一発判定
 		if((uTetMoved & uTetSpace[nNextY + nY]) != 0) {
 			_stprintf(buffer,_T(">>nHit!!\n"));
@@ -845,10 +760,11 @@ void CurrentGames::KeyMainGame(void)
 		DrawPause();
 	}
 
+	s16 nRes = 0;
 	if(nPause == 0){
 		//! ミノの回転と移動の処理
 		if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
-			UpdateTetSpt();
+			nRes = UpdateTetSpt();
 		}
 
 		//! 
