@@ -181,8 +181,11 @@ void CurrentGames::InitTetField( void )
 void CurrentGames::UpdateFall(void)
 {
 	//! 落下可能 - 落下タイプ(NES or Guidelines)
+#ifdef _DEBUG
+#else
 	UpdateFall_NES();
 //	UpdateFall_Guidelines();
+#endif //! _DEBUG
 
 	//! 現在動かしているミノの状態更新
 	int nChk = 0;
@@ -723,21 +726,37 @@ void CurrentGames::KeyMainGame(void)
 		//! 右方向キー
 		key &= ~(1 << 4);
 //		OutputDebugString(_T("→"));
+#ifdef _DEBUG
+		OutputDebugString(_T("VK_RIGHT\n"));
+		nCurTetPos.y++;
+#endif //! _DEBUG
 	}
 	if(GetAsyncKeyState(VK_LEFT) < 0) {
 		//! 左方向キー
 		key &= ~(1 << 5);
 //		OutputDebugString(_T("←"));
+#ifdef _DEBUG
+		OutputDebugString(_T("VK_LEFT\n"));
+		nCurTetPos.y--;
+#endif //! _DEBUG
 	}
 	if(GetAsyncKeyState(VK_UP) < 0) {
 		//! 上方向キー
 		key &= ~(1 << 6);
 //		OutputDebugString(_T("↑"));
+#ifdef _DEBUG
+		OutputDebugString(_T("VK_UP\n"));
+		nCurTetPos.x--;
+#endif //! _DEBUG
 	}
 	if(GetAsyncKeyState(VK_DOWN) < 0) {
 		//! 下方向キー
 		key &= ~(1 << 7);
 //		OutputDebugString(_T("↓"));
+#ifdef _DEBUG
+		nCurTetPos.x--;
+#endif //! _DEBUG
+		OutputDebugString(_T("VK_DOWN\n"));
 	}
 
 	if(GetAsyncKeyState('O') < 0) {
@@ -751,6 +770,20 @@ void CurrentGames::KeyMainGame(void)
 //		OutputDebugString(_T("L"));
 	}
 //	OutputDebugString(_T("\n"));
+
+	//! デバッグ用
+	if(GetAsyncKeyState(VK_UP) < 0) {
+		OutputDebugString(_T("VK_UP\n"));
+	}
+	if(GetAsyncKeyState(VK_DOWN) < 0) {
+		OutputDebugString(_T("VK_DOWN\n"));
+	}
+	if(GetAsyncKeyState(VK_LEFT) < 0) {
+		OutputDebugString(_T("VK_LEFT\n"));
+	}
+	if(GetAsyncKeyState(VK_RIGHT) < 0) {
+		OutputDebugString(_T("VK_RIGHT\n"));
+	}
 
 	uKeyDowns = key;
 	uKeyDowns = ~uKeyDowns;
