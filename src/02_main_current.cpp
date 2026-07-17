@@ -405,12 +405,12 @@ int CurrentGames::UpdateTetSpt(void)
 	TCHAR buffer[256];
 	if(nHit != 0) {
 		_stprintf(buffer,_T("UpdateTetSpt: 下に衝突しました！ (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
-		OutputDebugString(buffer);
+//		OutputDebugString(buffer);
 		return 1;
 	}
 	else {
 		_stprintf(buffer,_T("UpdateTetSpt: 下は空いています (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
-		OutputDebugString(buffer);
+//		OutputDebugString(buffer);
 	}
 	return 0;
 }
@@ -572,8 +572,8 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 	if(uIsLR == KEY_LEFT) {
 		//! 左側
 		//! BG1側とSPT側の衝突判定
-		nShf = nCurTetPos.x - 1;
-//		nShf -= 1;
+//		nShf = nCurTetPos.x - 1;
+		nShf -= 1;
 		MoveChecking(nShf,0);
 		if(-4 < nCurTetPos.x) {
 			nCurTetPos.x--;
@@ -582,8 +582,8 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 	else if(uIsLR == KEY_RIGHT) {
 		//! 右側
 		//! BG1側とSPT側の衝突判定
-		nShf = nCurTetPos.x + 1;
-//		nShf += 1;
+//		nShf = nCurTetPos.x + 1;
+		nShf += 1;
 		MoveChecking(nShf,0);
 		if(nCurTetPos.x < 9) {
 			nCurTetPos.x++;
@@ -602,64 +602,60 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
  *
  */
 int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
-/*
 {
+	int nX = 0;
 	int nY = 0;
-	int nNextX = nCurTetPos.x + uIsLR;
-	int nNextY = nCurTetPos.y + uBottom;
+	u16 nBaseX = 0;
+	u16 nBaseY = 0;
+	int nNextX = nCurTetPos.x; // + uIsLR;
+	int nNextY = nCurTetPos.y; // + uBottom;
+	int uTetBit[4] = {
+		8,4,2,1
+	};
 	u16 uTetLine = 0;
 	u16 uTetMoved = 0;
+	u16 uMask = 0;
 	TCHAR buffer[256];
 
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		uTetLine = uSptTet[nY];
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		uTetLine = uSptTet[nY];		//! 1行毎データ(4ビット)
 		if(uTetLine == 0) {
-			// 空行は飛ばす
+			//! 空行は飛ばす
 			continue;
 		}
 
-		// 【修正ポイント】nCheck（-3）を無くし、ミノの左端をステージのX座標(nNextX)にピッタリ合わせます
-		// ※ もしこれでもズレる場合は、「11」の部分を「10」や「12」に微調整してください。
-		uTetMoved = uTetLine << ((10 + 1) - nNextX);
+		nBaseX = 10 - nCurTetPos.x;	//! 左端からの位置を計算(0～9)
+		//! 
+		uTetMoved = nBaseX + 1;		//! 1マスは右側の壁
+		//uTetMoved = nCurTetPos.x + (10 + 1) - nNextX);
+		//uTetMoved = nCurTetPos.x << ((10 + 1) - nNextX);
 
-		// ステージの該当行と重なっているか一発判定（どれか1ビットでも被れば0以外になる）
-		if((uTetMoved & uTetSpace[nNextY + nY]) != 0) {
+//		uTetLine[3]
+		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			uMask = uTetLine & uTetBit[nX];
+			if(uMask != 0) {
+
+				//! ★衝突判定(途中)
+				nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
+
+				if( (nNextX + nX) ) {
+					_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
+					OutputDebugString(buffer);
+					return 1;
+				}
+			}
+		}
+/*
+		//! ステージの該当行と重なっているか一発判定（どれか1ビットでも被れば0以外になる）
+//		if((uTetMoved & uTetSpace[nNextY + nY]) != 0) {
+		if((uSptTet[nY] & uTetSpace[nNextY + nY]) != 0) {
 			_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
 			OutputDebugString(buffer);
 			return 1;	//! 1マスでも重なれば衝突！
 		}
-	}
-	return 0;	//! どこも衝突なし
-}
 */
-{
-	// 移動先の座標
-	int nY = 0;
-	int nNextX = nCurTetPos.x + uIsLR;
-	int nNextY = nCurTetPos.y + uBottom;
-	int nCheck = TET_SQUARE_SIZE_Y; // - 1;		//! 0から3までの4行をチェックする
-	u16 uTetLine = 0;
-	u16 uTetMoved = 0;
-	TCHAR buffer[256];
-
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		uTetLine = uSptTet[nY];
-		if(uTetLine == 0) {
-			// 空行は飛ばす
-			continue;
-		}
-
-		// 4ビットのミノデータを、ステージの横幅（X座標）に合わせてシフトする
-		// ※ステージの「壁」の位置や座標の基準によって、ここの数字（11や8など）を調整します
-		uTetMoved = uTetLine >> ((10 + 1) - nNextX);
-		// ステージの該当行と重なっているか一発判定
-		if((uTetMoved & uTetSpace[nNextY + nY]) != 0) {
-			_stprintf(buffer,_T(">>nHit!!\n"));
-			OutputDebugString(buffer);
-			return 1;	//! 衝突！
-		}
 	}
-	return 0;	//! 衝突なし
+	return 0; //! 衝突なし
 }
 
 
@@ -669,6 +665,7 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
  *	@note	GameProc関数から呼ばれる
  *
  */
+int nCount = 0;
 void CurrentGames::KeyMainGame(void)
 {
 #if 0
@@ -722,41 +719,47 @@ void CurrentGames::KeyMainGame(void)
 //		OutputDebugString(_T("<Start>"));
 	}
 
-	if(GetAsyncKeyState(VK_RIGHT) < 0) {
-		//! 右方向キー
-		key &= ~(1 << 4);
+	if( nCount == 0){
+		if(GetAsyncKeyState(VK_RIGHT) < 0) {
+			//! 右方向キー
+			key &= ~(1 << 4);
 //		OutputDebugString(_T("→"));
 #ifdef _DEBUG
-		OutputDebugString(_T("VK_RIGHT\n"));
-		nCurTetPos.y++;
+//			OutputDebugString(_T("VK_RIGHT\n"));
+			nCurTetPos.x++;
 #endif //! _DEBUG
-	}
-	if(GetAsyncKeyState(VK_LEFT) < 0) {
-		//! 左方向キー
-		key &= ~(1 << 5);
+		}
+		if(GetAsyncKeyState(VK_LEFT) < 0) {
+			//! 左方向キー
+			key &= ~(1 << 5);
 //		OutputDebugString(_T("←"));
 #ifdef _DEBUG
-		OutputDebugString(_T("VK_LEFT\n"));
-		nCurTetPos.y--;
+//			OutputDebugString(_T("VK_LEFT\n"));
+			nCurTetPos.x--;
 #endif //! _DEBUG
-	}
-	if(GetAsyncKeyState(VK_UP) < 0) {
-		//! 上方向キー
-		key &= ~(1 << 6);
-//		OutputDebugString(_T("↑"));
+		}
+		if(GetAsyncKeyState(VK_UP) < 0) {
+			//! 上方向キー
+			key &= ~(1 << 6);
+//			OutputDebugString(_T("↑"));
 #ifdef _DEBUG
-		OutputDebugString(_T("VK_UP\n"));
-		nCurTetPos.x--;
+//			OutputDebugString(_T("VK_UP\n"));
+			nCurTetPos.y--;
 #endif //! _DEBUG
-	}
-	if(GetAsyncKeyState(VK_DOWN) < 0) {
-		//! 下方向キー
-		key &= ~(1 << 7);
-//		OutputDebugString(_T("↓"));
+		}
+		if(GetAsyncKeyState(VK_DOWN) < 0) {
+			//! 下方向キー
+			key &= ~(1 << 7);
+//			OutputDebugString(_T("↓"));
 #ifdef _DEBUG
-		nCurTetPos.x--;
+//			OutputDebugString(_T("VK_DOWN\n"));
+			nCurTetPos.y++;
 #endif //! _DEBUG
-		OutputDebugString(_T("VK_DOWN\n"));
+		}
+	}
+	nCount++;
+	if (nCount > 7) {
+		nCount = 0;
 	}
 
 	if(GetAsyncKeyState('O') < 0) {
@@ -770,20 +773,6 @@ void CurrentGames::KeyMainGame(void)
 //		OutputDebugString(_T("L"));
 	}
 //	OutputDebugString(_T("\n"));
-
-	//! デバッグ用
-	if(GetAsyncKeyState(VK_UP) < 0) {
-		OutputDebugString(_T("VK_UP\n"));
-	}
-	if(GetAsyncKeyState(VK_DOWN) < 0) {
-		OutputDebugString(_T("VK_DOWN\n"));
-	}
-	if(GetAsyncKeyState(VK_LEFT) < 0) {
-		OutputDebugString(_T("VK_LEFT\n"));
-	}
-	if(GetAsyncKeyState(VK_RIGHT) < 0) {
-		OutputDebugString(_T("VK_RIGHT\n"));
-	}
 
 	uKeyDowns = key;
 	uKeyDowns = ~uKeyDowns;
