@@ -631,6 +631,9 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 		//uTetMoved = nCurTetPos.x << ((10 + 1) - nNextX);
 
 //		uTetLine[3]
+		//! ここで対象の行・列の盤面を取得する
+		//! そのデータを左側(nCurTetPos.x)から確認する
+		nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uMask = uTetLine & uTetBit[nX];
 			if(uMask != 0) {
