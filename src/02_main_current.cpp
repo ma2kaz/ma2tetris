@@ -722,43 +722,47 @@ void CurrentGames::KeyMainGame(void)
 	if( nCount == 0){
 		if(GetAsyncKeyState(VK_RIGHT) < 0) {
 			//! 右方向キー
-			key &= ~(1 << 4);
-//		OutputDebugString(_T("→"));
+//			OutputDebugString(_T("→"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_RIGHT\n"));
 			nCurTetPos.x++;
+#else
+			key &= ~(1 << 4);
 #endif //! _DEBUG
 		}
 		if(GetAsyncKeyState(VK_LEFT) < 0) {
 			//! 左方向キー
-			key &= ~(1 << 5);
-//		OutputDebugString(_T("←"));
+//			OutputDebugString(_T("←"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_LEFT\n"));
 			nCurTetPos.x--;
+#else
+			key &= ~(1 << 5);
 #endif //! _DEBUG
 		}
 		if(GetAsyncKeyState(VK_UP) < 0) {
 			//! 上方向キー
-			key &= ~(1 << 6);
 //			OutputDebugString(_T("↑"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_UP\n"));
 			nCurTetPos.y--;
+#else
+			key &= ~(1 << 6);
 #endif //! _DEBUG
 		}
 		if(GetAsyncKeyState(VK_DOWN) < 0) {
 			//! 下方向キー
-			key &= ~(1 << 7);
 //			OutputDebugString(_T("↓"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_DOWN\n"));
 			nCurTetPos.y++;
+#else
+			key &= ~(1 << 7);
 #endif //! _DEBUG
 		}
 	}
 	nCount++;
-	if (nCount > 7) {
+	if (nCount > 3) {
 		nCount = 0;
 	}
 
