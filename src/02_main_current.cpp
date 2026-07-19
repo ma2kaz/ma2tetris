@@ -143,32 +143,32 @@ void CurrentGames::InitTetSpt( void )
 void CurrentGames::InitTetField( void )
 {
 	u16 n = 0;
-	for( n = 0; n < 25; n++) {
-		uTetSpace[n] = TET_FIELD;
-	}
-	for( n = 25; n < 28; n++) {
-		uTetSpace[n] = TET_BTM;
-	}
 
+	for(n = 0; n < 25; n++) {
+		uTetSpace.SetTetSpace( n, 0 );
+	}
+	for(n = 25; n < 28; n++) {
+		uTetSpace.SetTetSpace( n, 0xffff );
+	}
 	//! Test
 	{
-		uTetSpace[0] = TET_FIELD;
-		uTetSpace[1] = TET_FIELD;
-		uTetSpace[2] = TET_FIELD;
-		uTetSpace[3] = TET_FIELD;
-		uTetSpace[4] = 0b1111100000110001;
-		uTetSpace[5] = 0b1111110000110001;
+		uTetSpace.SetTetSpace(0, 0);
+		uTetSpace.SetTetSpace(1, 0);
+		uTetSpace.SetTetSpace(2, 0);
+		uTetSpace.SetTetSpace(3, 0);
+		uTetSpace.SetTetSpace(4, 0b0000011000);
+		uTetSpace.SetTetSpace(5, 0b1000011000);
 
-		uTetSpace[6] = 0b1111100000100001;
-		uTetSpace[7] = 0b1111100000100001;
-		uTetSpace[8] = 0b1111110000100001;
-		uTetSpace[9] = 0b1111111001100001;
+		uTetSpace.SetTetSpace(6, 0b0000010000);
+		uTetSpace.SetTetSpace(7, 0b0000010000);
+		uTetSpace.SetTetSpace(8, 0b1000010000);
+		uTetSpace.SetTetSpace(9, 0b1100110000);
 
-
-		uTetSpace[23] = 0b1111111111111011;
-		uTetSpace[24] = 0b1111111100000001;
-		uTetSpace[25] = TET_BTM;	//! 底辺
+		uTetSpace.SetTetSpace(23, 0b1111111101);
+		uTetSpace.SetTetSpace(24, 0b1110000000);
+		uTetSpace.SetTetSpace(25, 0xffff);	//! 底辺
 	}
+
 }
 
 
@@ -266,13 +266,15 @@ void CurrentGames::UpdateLineFilled(void)
 	s16 nLine = 0;
 	for(nLine = 24; nLine >= 0; nLine--){
 		//! 1. 元のデータを壊さずに、盤面の10ビットだけを抽出する
-		uTargetBits = uTetSpace[nLine] & uMask;
+//		uTargetBits = uTetSpace[nLine] & uMask;
+		uTargetBits = uTetSpace.uTetSpace[nLine];
 
 		//! 2. 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
 		if(uTargetBits == uMask){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
-			uTetSpace[nLine] = (uTetSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
+//			uTetSpace[nLine] = (uTetSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
+			uTetSpace.uTetSpace[nLine] = (uTetSpace.uTetSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
 
 			// TODO: ここにスコア加算や、上の行を下に落とす処理を入れる
 		}
@@ -402,14 +404,14 @@ int CurrentGames::UpdateTetSpt(void)
 	//! 左右の移動は「0」(なし)、下のチェックは「1」（現在の位置から1マス下）を指定します
 	int nHit = MoveChecking(0,1);
 
-	TCHAR buffer[256];
+//	TCHAR buffer[256];
 	if(nHit != 0) {
-		_stprintf(buffer,_T("UpdateTetSpt: 下に衝突しました！ (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
+//		_stprintf(buffer,_T("UpdateTetSpt: 下に衝突しました！ (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
 //		OutputDebugString(buffer);
 		return 1;
 	}
 	else {
-		_stprintf(buffer,_T("UpdateTetSpt: 下は空いています (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
+//		_stprintf(buffer,_T("UpdateTetSpt: 下は空いています (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
 //		OutputDebugString(buffer);
 	}
 	return 0;
@@ -615,7 +617,7 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 	u16 uTetLine = 0;
 	u16 uTetMoved = 0;
 	u16 uMask = 0;
-	TCHAR buffer[256];
+//	TCHAR buffer[256];
 
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		uTetLine = uSptTet[nY];		//! 1行毎データ(4ビット)
@@ -633,17 +635,19 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 //		uTetLine[3]
 		//! ここで対象の行・列の盤面を取得する
 		//! そのデータを左側(nCurTetPos.x)から確認する
-		nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
+//		nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
+		nBaseY = uTetSpace.uTetSpace[nCurTetPos.y - nY];
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uMask = uTetLine & uTetBit[nX];
 			if(uMask != 0) {
 
 				//! ★衝突判定(途中)
-				nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
+//				nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
+				nBaseY = uTetSpace.uTetSpace[nCurTetPos.y - nY];
 
 				if( (nNextX + nX) ) {
-					_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
-					OutputDebugString(buffer);
+//					_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
+//					OutputDebugString(buffer);
 					return 1;
 				}
 			}
@@ -873,8 +877,9 @@ void CurrentGames::DrawTet(void)
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
-			if((uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
-				//! 塗りつぶしのタイルを配置する
+//			if((uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+			if((uTetSpace.uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+					//! 塗りつぶしのタイルを配置する
 
 			}
 			else {
@@ -882,7 +887,8 @@ void CurrentGames::DrawTet(void)
 
 			}
 #else
-			if((uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+//			if((uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+			if((uTetSpace.uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
 				//! 塗りつぶしのタイルを配置する
 				SetOneTile(&lpTblTet,nX,nY,2);
 			}
@@ -934,8 +940,9 @@ void CurrentGames::DrawTetSpt(void)
 //	u16 uBaseTet = nCurTetOps.uBase;
 #ifdef _WIN32
 #else
-	u16 nColor = oamRngTet.start + (4 * tetpat[ nCurTetOps.uColor ].uColor);
-#endif //! _WIN32
+//	u16 nColor = oamRngTet.start + (4 * tetpat[ nCurTetOps.uColor ].uColor);
+//	pCurTetOps;
+#endif //! _WIN/32
 /*
 	//! OAMへの配置だけに専念する
     //! ミノの形(X:4/Y:4)で書く

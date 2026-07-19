@@ -1,6 +1,6 @@
 ﻿/*!
  *	@file   debug.h
- *	@brief  debug source file.
+ *	@brief  debug Header file.
  *	@author Your Name
  *  @date   2026/04/03
  *

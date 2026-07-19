@@ -19,6 +19,7 @@
 
 #include "common.h"
 #include "tetriminos_date.h"
+#include "tetspace.h"
 #include "debug.h"
 
 #if ENABLED_NODE
@@ -65,6 +66,7 @@ class CurrentGames /*: public MainGameScene*/
 			0
 		};
 
+#if 0
 		u16 uTetSpace[ 28 ] = {
 			// 0～23: 0b1111100000000001
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,
@@ -76,6 +78,18 @@ class CurrentGames /*: public MainGameScene*/
 			// 24～27: 0xffff
 			TET_BTM,TET_BTM,TET_BTM,TET_BTM
 		};
+#else
+		TETSPACE uTetSpace = {
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
+			TET_BTM, TET_BTM, TET_BTM, TET_BTM
+		};
+		// uTetSpace.uTetSpace[0] = TET_FIELD;
+#endif
 
 		//! 表示範囲
 		u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)

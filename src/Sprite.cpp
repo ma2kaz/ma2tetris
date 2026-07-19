@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *  @file   Sprite.cpp
  *  @brief  Sprite management functions.
  *  @author Your Name

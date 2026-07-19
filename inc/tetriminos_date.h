@@ -1,6 +1,6 @@
 ﻿/*!
  *  @file   tetriminos_date.h
- *	@brief  tetriminos_date source file.
+ *	@brief  tetriminos_date Header file.
  *	@author ma2
  *  @date   2026-01-30
  *
@@ -96,6 +96,8 @@ extern const u16 uFall_table[ TET_LEVEL_MAX + 1 ];
 extern const Fixed fixTable[ TET_LEVEL_MAX + 1 ];
 #endif //! _WIN32
 extern const s16 uGravitrTable[TET_LEVEL_MAX + 1];
+
+
 
 typedef struct tagTETPTN{
     u16 uBase;
