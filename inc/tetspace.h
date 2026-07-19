@@ -37,9 +37,10 @@ typedef struct tarTETSPACE
 	u16 uTetSpace[28];
 
 	//! メンバ関数
+	void Initialization(void);
 	u16 GetTetSpace(u16 nCol,u16 uPosX) const;
 	void SetTetSpace(u16 nCol,u16 uValue);
-
+	void SetCurTetPos(u16 nCol,u16 uPosX,u16 uValue);
 
 
 } TETSPACE;
