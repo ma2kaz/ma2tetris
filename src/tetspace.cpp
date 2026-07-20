@@ -15,6 +15,7 @@
 #include "fixed.h"
 #endif //! _WIN32
 #include "tetspace.h"
+#include "common.h"
 
 
  /*!
@@ -88,5 +89,18 @@ void TETSPACE::SetCurTetPos(u16 nCol,u16 uPosX, u16 uValue)
         }
     }
 }
+
+
+//! -----------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
 
 

@@ -56,14 +56,15 @@ class CurrentGames /*: public MainGameScene*/
 		int     nHold = 0;              //! ホールドしているミノの種類(0はホールドしていない状態を表す)
 		int     nPause = 0;             //! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
 
-		//! 現在持っているミノ
-		POINT   nCurTetPos = { 0, 0 };  //! (位置)
-//		TETPTN	nCurTetOps = { 0 };		//! (形) tetriminos_date.h - tetpat を参照する
-		const u16* pCurTetOps = NULL;
-
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
-		int nNext[ 3 ] = {
+		int nNext[3] = {
 			0
+		};
+
+		//! 現在持っているミノ
+		TETCUR	uCurTetPos = {
+			{0,0},
+			NULL
 		};
 
 		TETSPACE uTetSpace = {
