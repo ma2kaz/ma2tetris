@@ -639,6 +639,10 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 			if(uMask != 0) {
 
 				//! ★衝突判定(途中)
+				//! ここでは、
+				//!  - uTetSpace と
+				//!  - nCurTetPos.x, nCurTetPos.y の中の
+				//!    「ビットが立っている」部分との衝突判定を行う
 				uBit = uTetSpace.GetTetSpace(nCurTetPos.y,nCurTetPos.x + nX);
 
 				if(uBit != 0) {
