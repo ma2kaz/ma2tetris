@@ -19,6 +19,7 @@
 #include "02_main_game.h"
 #include "02_main_current.h"
 #endif //! _WIN32
+#include "tetspace.h"
 
 
 //const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
