@@ -267,14 +267,12 @@ void CurrentGames::UpdateLineFilled(void)
 	s16 nLine = 0;
 	for(nLine = 24; nLine >= 0; nLine--){
 		//! 1. 元のデータを壊さずに、盤面の10ビットだけを抽出する
-//		uTargetBits = uTetSpace[nLine] & uMask;
 		uTargetBits = uTetSpace.uTetSpace[nLine];
 
 		//! 2. 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
 		if(uTargetBits == uMask){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
-//			uTetSpace[nLine] = (uTetSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
 			uTetSpace.uTetSpace[nLine] = (uTetSpace.uTetSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
 
 			// TODO: ここにスコア加算や、上の行を下に落とす処理を入れる
@@ -617,6 +615,7 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 	};
 	u16 uTetLine = 0;
 	u16 uTetMoved = 0;
+	u16 uBit = 0;
 	u16 uMask = 0;
 //	TCHAR buffer[256];
 
@@ -633,20 +632,16 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 		//uTetMoved = nCurTetPos.x + (10 + 1) - nNextX);
 		//uTetMoved = nCurTetPos.x << ((10 + 1) - nNextX);
 
-//		uTetLine[3]
 		//! ここで対象の行・列の盤面を取得する
 		//! そのデータを左側(nCurTetPos.x)から確認する
-//		nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
-		nBaseY = uTetSpace.uTetSpace[nCurTetPos.y - nY];
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uMask = uTetLine & uTetBit[nX];
 			if(uMask != 0) {
 
 				//! ★衝突判定(途中)
-//				nBaseY = uTetSpace[10 + 1 - nCurTetPos.y - nY];
-				nBaseY = uTetSpace.uTetSpace[nCurTetPos.y - nY];
+				uBit = uTetSpace.GetTetSpace(nCurTetPos.y,nCurTetPos.x + nX);
 
-				if( (nNextX + nX) ) {
+				if(uBit != 0) {
 //					_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
 //					OutputDebugString(buffer);
 					return 1;
