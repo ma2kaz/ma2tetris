@@ -14,8 +14,8 @@
 #include "ma2tetris.h"
 #include "fixed.h"
 #endif //! _WIN32
-#include "tetspace.h"
 #include "common.h"
+#include "tetspace.h"
 
 
  /*!
@@ -28,10 +28,10 @@ void TETSPACE::Initialization(void)
 	u16 n = 0;
 	for(n = 0; n < 28; n++){
 		if(n < 24){
-			uTetSpace[n] = TET_FIELD;
+			uSpace[n] = TET_FIELD;
 		}
 		else{
-			uTetSpace[n] = TET_BTM;
+			uSpace[n] = TET_BTM;
 		}
 	}
 }
@@ -43,11 +43,27 @@ void TETSPACE::Initialization(void)
  *  @param  nCol ... 盤面の列番号(0-27)
  *  @param  uPosX ... 取得したい位置のX座標(0-9)
  *	@return u16 ... 取得した値
+ *	@note	2進数での盤面に対応した処理
  *
  */
-u16 TETSPACE::GetTetSpace(u16 nCol,u16 uPosX) const
+u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 {
-	return uTetSpace[nCol] >> (uPosX - (10 + 1));
+	return uSpace[nCol] >> ((uPosX - (10 + 1)) & 0x1);
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ミノの盤面・底辺の特定の値を取得する
+ *  @param  nCol ... 盤面の列番号(0-27)
+ *  @param  uPosX ... 取得したい位置のX座標(0-9)
+ *	@return u16 ... 取得した値
+ *	@note	WindowsなどBMPでの盤面に対応した処理
+ *
+ */
+u16 TETSPACE::GetTetSpaceGUI(u16 nCol,u16 uPosX) const
+{
+	return uSpace[nCol] >> ((10 - uPosX) & 0x1);
 }
 
 
@@ -60,7 +76,7 @@ u16 TETSPACE::GetTetSpace(u16 nCol,u16 uPosX) const
  */
 void TETSPACE::SetTetSpace(u16 nCol, u16 uValue)
 {
-	uTetSpace[nCol] = (uTetSpace[nCol] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+	uSpace[nCol] = (uSpace[nCol] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 }
 
 
@@ -81,19 +97,80 @@ void TETSPACE::SetCurTetPos(u16 nCol,u16 uPosX, u16 uValue)
     if( (uTargetBit & TET_FIELD_MASK) != 0 ){
         if(uValue == 0) {
             // 対象ビットを強制的に0にする
-            uTetSpace[nCol] &= ~uTargetBit;
+            uSpace[nCol] &= ~uTargetBit;
         }
         else {
             // 対象ビットを強制的に1にする
-            uTetSpace[nCol] |= uTargetBit;
+            uSpace[nCol] |= uTargetBit;
         }
     }
 }
 
 
 //! -----------------------------------------------------------------
+s16 TETCUR::GetPosX(void)
+{
+	return nPos.x;
+}
 
 
+/*!
+ *	@fn
+ *  @brief  (旧TetShp関数) - ミノの形状パターンを返す関数
+ *  @param	uIdx ... 形状パターン(uIdx)
+ *	@param	uRot ... 回転index(0～3)
+ *	@return	const u16 uTetShp ...
+ *	@note	uIdx ... 0から6(0=I型、1=O型、2=S型、3=Z型、4=J型、5=L型、6=T型)
+ *			uRot ... I型の場合、0から3
+ *					 O型の場合、0のみ(複数のパターンが無い)
+ *					 S型の場合、0から1(縦・横のみ)
+ *					 Z型の場合、0から1(縦・横のみ)
+ *					 J型の場合、0から3
+ *					 L型の場合、0から3
+ *					 T型の場合、0から3
+ *
+ */
+const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
+{
+	u16 uRetIdx = 0;
+
+	//! ミノの形状パターン
+	u16 uBaseIdx = tetpat[uIdx].uBase;
+
+	//! 回転(指定値がオーバーしていた時の処理も行う)
+	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
+
+#ifdef _WIN32
+	uTetShp[uBaseIdx + uRotIdx];
+
+	u16 uX;
+	u16 uY;
+	//	u16 uBit[4] = {1,2,4,8};
+	u16 uBit[4] = {8,4,2,1};
+
+	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
+		uSptTet[uY] = 0;
+		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
+			//! nY=0 で 15,14,13,12 を参照
+			//! nY=1 で 11,10, 9, 8 を参照
+			//! nY=2 で  7, 6, 5, 4 を参照
+			//! nY=3 で  3, 2, 1, 0 を参照
+			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
+				//! 
+//				OutputDebugString(_T("■"));
+				uSptTet[uY] += uBit[uX];
+			}
+			else {
+				//				OutputDebugString(_T("□"));
+			}
+		}
+		//		OutputDebugString(_T("\n"));
+	}
+	//	OutputDebugString(_T("---\n"));
+
+#endif
+	return &uTetShp[uBaseIdx + uRotIdx];
+}
 
 
 

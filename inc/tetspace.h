@@ -36,11 +36,12 @@ typedef struct tagTETSPACE
 	//! メンバ変数
 	//!  0 - 23: 盤面として使う(0b1111100000000001)
 	//!  24 - 27: 底辺(0xffff)
-	u16 uTetSpace[28];
+	u16 uSpace[28];
 
 	//! メンバ関数
 	void Initialization(void);
-	u16  GetTetSpace(u16 nCol,u16 uPosX) const;
+	u16  GetTetSpaceBit(u16 nCol,u16 uPosX) const;
+	u16  GetTetSpaceGUI(u16 nCol,u16 uPosX) const;
 	void SetTetSpace(u16 nCol,u16 uValue);
 	void SetCurTetPos(u16 nCol,u16 uPosX,u16 uValue);
 
@@ -60,8 +61,16 @@ typedef struct tagTETSPACE
  */
 typedef struct tegTETCUR
 {
-	POINT   nCurTetPos;		//! (位置) X:0 - 9 / Y:0 - 24
-	const u16* pCurTetOps;	//! (形) tetriminos_date.h - tetpat を参照する
+	//! メンバ変数
+	POINT		nPos;		//! (位置) X:0 - 9 / Y:0 - 24
+	const u16*	pOps;		//! (形) tetriminos_date.h - tetpat を参照する(TetShape関数を使用)
+	u16			uSptTet[4];
+
+	//! メンバ関数
+	s16 GetPosX(void);
+	const u16* SetOps(u8 uIdx,u8 uRot,u8 uColor);
+
+
 } TETCUR;
 
 

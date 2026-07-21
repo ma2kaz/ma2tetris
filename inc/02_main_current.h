@@ -62,7 +62,7 @@ class CurrentGames /*: public MainGameScene*/
 		};
 
 		//! 現在持っているミノ
-		TETCUR	uCurTetPos = {
+		TETCUR	uCurTet = {
 			{0,0},
 			NULL
 		};
@@ -140,7 +140,6 @@ class CurrentGames /*: public MainGameScene*/
 		u16 uKeyHelds;
 
 		//! 現在操作しているミノの左上(盤面にからの相対値)
-		u16 uSptTet[4];
 		SPTTET sptTet = {
 			//! X0_0, X0_1, X0_2, X0_3, 
 			//! X1_0, X1_1, X1_2, X1_3, 

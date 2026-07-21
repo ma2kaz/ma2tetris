@@ -89,14 +89,14 @@ int CurrentGames::Reset( void )
 	//! デバッグモード
 	n = 2;
 #endif //!
-	TetShape(n,0,0);
+	uCurTet.SetOps(n,0,0);
 
 	for ( n = 0; n < 3; n++) {
 		nNext[ n ] = 0;
 	}
 
-	nCurTetPos.x = TET_CUR_X;
-	nCurTetPos.y = TET_CUR_Y;
+	uCurTet.nPos.x = TET_CUR_X;
+	uCurTet.nPos.y = TET_CUR_Y;
 
 	//! 表示範囲
 	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
@@ -218,7 +218,7 @@ void CurrentGames::UpdateFall_NES( void )
     uFallCount--;
     if( uFallCount <= 0 ){
         //! 落下速度が0のとき、一段落下させる
-        nCurTetPos.y++;
+		uCurTet.nPos.y++;
 
         //! 次のフレームのために、落下カウンタをリセットする
         uFallCount = uGravitrTable[ nLv ];
@@ -267,13 +267,15 @@ void CurrentGames::UpdateLineFilled(void)
 	s16 nLine = 0;
 	for(nLine = 24; nLine >= 0; nLine--){
 		//! 1. 元のデータを壊さずに、盤面の10ビットだけを抽出する
-		uTargetBits = uTetSpace.uTetSpace[nLine];
+		uTargetBits = uTetSpace.uSpace[nLine];
 
 		//! 2. 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
 		if(uTargetBits == uMask){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
-			uTetSpace.uTetSpace[nLine] = (uTetSpace.uTetSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
+//			uTetSpace.uSpace[nLine] = (uTetSpace.uSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
+			uTetSpace.SetTetSpace(nLine,uNewData);
+
 
 			// TODO: ここにスコア加算や、上の行を下に落とす処理を入れる
 		}
@@ -298,72 +300,14 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//! デバッグモード
 	n = 2;
 #endif //!
-	pCurTetOps = TetShape(n,0,0);
+	uCurTet.pOps = uCurTet.SetOps(n,0,0);
+	//	const u16* uCurTet.SetOps(u8 uIdx,u8 uRot,u8 uColor);
 
-	nCurTetPos.x = TET_CUR_X; //CNTPOS_X;
-	nCurTetPos.y = TET_CUR_Y; //VERTOUTSIDE;
+	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
+	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
 
 	//! ミノ(BG1側)の状態更新
 	UpdateTetSpt();
-}
-
-
-/*!
- *	@fn
- *  @brief  TetShp関数 - ミノの形状パターンを返す関数
- *  @param	uIdx ... 形状パターン(uIdx)
- *	@param	uRot ... 回転index(0～3)
- *	@return	const u16 uTetShp ...
- *	@note	uIdx ... 0から6(0=I型、1=O型、2=S型、3=Z型、4=J型、5=L型、6=T型)
- *			uRot ... I型の場合、0から3
- *					 O型の場合、0のみ(複数のパターンが無い)
- *					 S型の場合、0から1(縦・横のみ)
- *					 Z型の場合、0から1(縦・横のみ)
- *					 J型の場合、0から3
- *					 L型の場合、0から3
- *					 T型の場合、0から3
- *
- */
-const u16* CurrentGames::TetShape(u8 uIdx,u8 uRot,u8 uColor)
-{
-	u16 uRetIdx = 0;
-
-	//! ミノの形状パターン
-	u16 uBaseIdx = tetpat[uIdx].uBase;
-
-	//! 回転(指定値がオーバーしていた時の処理も行う)
-	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
-
-#ifdef _WIN32
-	uTetShp[uBaseIdx + uRotIdx];
-
-	u16 uX;
-	u16 uY;
-//	u16 uBit[4] = {1,2,4,8};
-	u16 uBit[4] = {8,4,2,1};
-
-	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
-		uSptTet[uY] = 0;
-		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
-			//! nY=0 で 15,14,13,12 を参照
-			//! nY=1 で 11,10, 9, 8 を参照
-			//! nY=2 で  7, 6, 5, 4 を参照
-			//! nY=3 で  3, 2, 1, 0 を参照
-			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
-				//! 
-//				OutputDebugString(_T("■"));
-				uSptTet[uY] += uBit[uX];
-			}
-			else {
-//				OutputDebugString(_T("□"));
-			}
-		}
-//		OutputDebugString(_T("\n"));
-	}
-//	OutputDebugString(_T("---\n"));
-
-#endif
-	return &uTetShp[uBaseIdx + uRotIdx];
 }
 
 
@@ -380,9 +324,9 @@ void CurrentGames::TetLine(void)
 	int nX = 0;
 	int nY = 0;
 
-	nCurTetPos.y;
+	uCurTet.nPos.y;
 	//! 動くミノの基準位置(左上)
-	if((-4 > nCurTetPos.x) || (nCurTetPos.x < 14)) {
+	if((-4 > uCurTet.nPos.x) || (uCurTet.nPos.x < 14)) {
 		nX = nX;
 	}
 
@@ -562,7 +506,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 	//! 左右の移動が可能かどうかを判定する
 //	TetLine();
 
-	nCurTetPos.y;
+	uCurTet.nPos.y;
 	//! 動くミノの基準位置(左上)
 	//! 処理の流れ
 	//! 1. pCurTetOps(u16) から 4列ごと形に変換する
@@ -576,8 +520,8 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 //		nShf = nCurTetPos.x - 1;
 		nShf -= 1;
 		MoveChecking(nShf,0);
-		if(-4 < nCurTetPos.x) {
-			nCurTetPos.x--;
+		if(-4 < uCurTet.nPos.x) {
+			uCurTet.nPos.x--;
 		}
 	}
 	else if(uIsLR == KEY_RIGHT) {
@@ -586,8 +530,8 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 //		nShf = nCurTetPos.x + 1;
 		nShf += 1;
 		MoveChecking(nShf,0);
-		if(nCurTetPos.x < 9) {
-			nCurTetPos.x++;
+		if(uCurTet.nPos.x < 9) {
+			uCurTet.nPos.x++;
 		}
 	}
 }
@@ -608,8 +552,8 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 	int nY = 0;
 	u16 nBaseX = 0;
 	u16 nBaseY = 0;
-	int nNextX = nCurTetPos.x; // + uIsLR;
-	int nNextY = nCurTetPos.y; // + uBottom;
+	int nNextX = uCurTet.nPos.x; // + uIsLR;
+	int nNextY = uCurTet.nPos.y; // + uBottom;
 	int uTetBit[4] = {
 		8,4,2,1
 	};
@@ -620,13 +564,16 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 //	TCHAR buffer[256];
 
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		uTetLine = uSptTet[nY];		//! 1行毎データ(4ビット)
+//		uTetLine = uSptTet[nY];			//! 1行毎データ(4ビット)
+		uTetLine = uCurTet.uSptTet[nY];	//! 1行毎データ(4ビット)
 		if(uTetLine == 0) {
 			//! 空行は飛ばす
 			continue;
 		}
 
-		nBaseX = 10 - nCurTetPos.x;	//! 左端からの位置を計算(0～9)
+		nBaseX = 10 - uCurTet.nPos.x;	//! 左端からの位置を計算(0～9)
+		nBaseX = uCurTet.GetPosX();
+
 		//! 
 		uTetMoved = nBaseX + 1;		//! 1マスは右側の壁
 		//uTetMoved = nCurTetPos.x + (10 + 1) - nNextX);
@@ -643,7 +590,7 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 				//!  - uTetSpace と
 				//!  - nCurTetPos.x, nCurTetPos.y の中の
 				//!    「ビットが立っている」部分との衝突判定を行う
-				uBit = uTetSpace.GetTetSpace(nCurTetPos.y,nCurTetPos.x + nX);
+				uBit = uTetSpace.GetTetSpaceBit(uCurTet.nPos.y,uCurTet.nPos.x + nX);
 
 				if(uBit != 0) {
 //					_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
@@ -732,7 +679,7 @@ void CurrentGames::KeyMainGame(void)
 //			OutputDebugString(_T("→"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_RIGHT\n"));
-			nCurTetPos.x++;
+			uCurTet.nPos.x++;
 #else
 			key &= ~(1 << 4);
 #endif //! _DEBUG
@@ -742,7 +689,7 @@ void CurrentGames::KeyMainGame(void)
 //			OutputDebugString(_T("←"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_LEFT\n"));
-			nCurTetPos.x--;
+			uCurTet.nPos.x--;
 #else
 			key &= ~(1 << 5);
 #endif //! _DEBUG
@@ -752,7 +699,7 @@ void CurrentGames::KeyMainGame(void)
 //			OutputDebugString(_T("↑"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_UP\n"));
-			nCurTetPos.y--;
+			uCurTet.nPos.y--;
 #else
 			key &= ~(1 << 6);
 #endif //! _DEBUG
@@ -762,7 +709,7 @@ void CurrentGames::KeyMainGame(void)
 //			OutputDebugString(_T("↓"));
 #ifdef _DEBUG
 //			OutputDebugString(_T("VK_DOWN\n"));
-			nCurTetPos.y++;
+			uCurTet.nPos.y++;
 #else
 			key &= ~(1 << 7);
 #endif //! _DEBUG
@@ -877,9 +824,8 @@ void CurrentGames::DrawTet(void)
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
-//			if((uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
-			if((uTetSpace.uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
-					//! 塗りつぶしのタイルを配置する
+			if((uTetSpace.uSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+				//! 塗りつぶしのタイルを配置する
 
 			}
 			else {
@@ -887,8 +833,7 @@ void CurrentGames::DrawTet(void)
 
 			}
 #else
-//			if((uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
-			if((uTetSpace.uTetSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+			if((uTetSpace.uSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
 				//! 塗りつぶしのタイルを配置する
 				SetOneTile(&lpTblTet,nX,nY,2);
 			}
@@ -928,10 +873,10 @@ void CurrentGames::DrawTetSpt(void)
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
-    u16 nBaseX = 80 + (nCurTetPos.x * 8);
+    u16 nBaseX = 80 + (uCurTet.nPos.x * 8);
     //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
-    u16 nBaseY = ((nCurTetPos.y - VERTOUTSIDE) * 8);
-//	u16 nBaseY = ((nCurTetPos.y - 2) * 8);
+    u16 nBaseY = ((uCurTet.nPos.y - VERTOUTSIDE) * 8);
+//	u16 nBaseY = ((uCurTet.nPos.y - 2) * 8);
 
 	u16 nPosX = nBaseX;
     u16 nPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
