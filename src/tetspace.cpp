@@ -63,7 +63,7 @@ u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
  */
 u16 TETSPACE::GetTetSpaceGUI(u16 nCol,u16 uPosX) const
 {
-	return uSpace[nCol] >> ((10 - uPosX) & 0x1);
+	return (uSpace[nCol] >> (10 - uPosX)) & 0x1;
 }
 
 
