@@ -97,7 +97,7 @@ int CurrentGames::Reset( void )
 
 	uCurTet.nPos.x = TET_CUR_X;
 	uCurTet.nPos.y = TET_CUR_Y;
-	uCurTet.nPos.y = 5;
+	uCurTet.nPos.y = 3;
 
 	//! 表示範囲
 	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)

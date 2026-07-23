@@ -162,12 +162,12 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 				uSptTet[uY] += uBit[uX];
 			}
 			else {
-				//				OutputDebugString(_T("□"));
+//				OutputDebugString(_T("□"));
 			}
 		}
-		//		OutputDebugString(_T("\n"));
+//		OutputDebugString(_T("\n"));
 	}
-	//	OutputDebugString(_T("---\n"));
+//	OutputDebugString(_T("---\n"));
 
 #endif
 	return &uTetShp[uBaseIdx + uRotIdx];
@@ -200,24 +200,26 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p)
 
 	int nX = 0;
 	int nY = 0;
+	int uHit = 0;
+	int uSpc = 0;
 	s16 nBaseX = nPos.x;
 	s16 nBaseY = nPos.y;
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
-//		if( uSptTet[nY] == 0 ) {
-//			continue;
-//		}
 		uBaseBit = uBit[nY];
 		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
-			if( pTetSpace->GetTetSpaceBit(nPos.y,nPos.x) != 0 ) {
+			uHit = ((*pOps >> uBit[nY]) - nX) & 1;
+			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
+			if( (uSpc != 0) && (uHit != 0) ) {
 				//! 衝突あり
 				//! (ひとつでも検出した時点でループを抜ける)
 				return 1;
 			}
 			uBit[nY]--;
+			nBaseX++;
 		}
+		nBaseY++;
 	}
 	return 0;
-//	return pTetSpace->GetTetSpaceBit(nPos.y,nPos.x);
 }
 
 
