@@ -173,8 +173,20 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 }
 
 
-
-
+/*!
+ *	@fn
+ *  @brief  盤面とミノを判定チェック関数
+ *	@return	s16 ... 0(衝突なし) / 1(衝突あり)
+ *	@note	
+ *
+ */
+s16 TETCUR::CheckSptTet(const TETSPACE& p)
+{
+	const TETSPACE* p;
+	nPos.x;
+	nPos.y;
+	return 0;
+}
 
 
 
