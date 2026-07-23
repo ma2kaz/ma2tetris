@@ -97,6 +97,7 @@ int CurrentGames::Reset( void )
 
 	uCurTet.nPos.x = TET_CUR_X;
 	uCurTet.nPos.y = TET_CUR_Y;
+	uCurTet.nPos.y = 5;
 
 	//! 表示範囲
 	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
@@ -561,7 +562,10 @@ int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 	u16 uTetMoved = 0;
 	u16 uBit = 0;
 	u16 uMask = 0;
+	s16 n;
 //	TCHAR buffer[256];
+
+	n = uCurTet.CheckSptTet( uTetSpace );
 
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 //		uTetLine = uSptTet[nY];			//! 1行毎データ(4ビット)

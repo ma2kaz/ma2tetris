@@ -62,7 +62,7 @@ typedef struct tagTETSPACE
 typedef struct tegTETCUR
 {
 	//! メンバ変数
-	POINT		nPos;		//! (位置) X:0 - 9 / Y:0 - 24
+	POINTS		nPos;		//! (位置) X:0 - 9 / Y:0 - 24
 	const u16*	pOps;		//! (形) tetriminos_date.h - tetpat を参照する(TetShape関数を使用)
 	u16			uSptTet[4];
 

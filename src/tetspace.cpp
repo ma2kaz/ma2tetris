@@ -48,7 +48,8 @@ void TETSPACE::Initialization(void)
  */
 u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 {
-	return uSpace[nCol] >> ((uPosX - (10 + 1)) & 0x1);
+	//! 盤面(10)と右側壁(1)
+	return (uSpace[nCol] >> (uPosX + 10 + 1)) & 0x1;
 }
 
 
@@ -182,10 +183,41 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
  */
 s16 TETCUR::CheckSptTet(const TETSPACE& p)
 {
-	const TETSPACE* p;
-	nPos.x;
-	nPos.y;
+	const TETSPACE* pTetSpace = &p;
+//	nPos.x;
+//	nPos.y;
+
+//	pTetSpace->uSpace[nPos.y];
+
+	//! nY=0 で 15,14,13,12 を参照
+	//! nY=1 で 11,10, 9, 8 を参照
+	//! nY=2 で  7, 6, 5, 4 を参照
+	//! nY=3 で  3, 2, 1, 0 を参照
+	u16 uBit[4] = {
+		15, 11, 7, 3
+	};
+	u16 uBaseBit;
+
+	int nX = 0;
+	int nY = 0;
+	s16 nBaseX = nPos.x;
+	s16 nBaseY = nPos.y;
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
+//		if( uSptTet[nY] == 0 ) {
+//			continue;
+//		}
+		uBaseBit = uBit[nY];
+		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
+			if( pTetSpace->GetTetSpaceBit(nPos.y,nPos.x) != 0 ) {
+				//! 衝突あり
+				//! (ひとつでも検出した時点でループを抜ける)
+				return 1;
+			}
+			uBit[nY]--;
+		}
+	}
 	return 0;
+//	return pTetSpace->GetTetSpaceBit(nPos.y,nPos.x);
 }
 
 

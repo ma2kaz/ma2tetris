@@ -46,16 +46,16 @@ typedef enum KEYPAD_BITS {
 
 //! --------------------------------------------------------------------------
 /*!
- *  @struct     Point
+ *  @struct     POINTS
  *  @brief      X,Y点を表す構造体
  *
  */
 #ifdef _WIN32
 #else
-typedef struct tagPOINT{
+typedef struct tagPOINTS{
     s16 x;
     s16 y;
-} POINT, *LPPOINT;
+} POINTS, *LPPOINTS;
 #endif //! _WIN32
 
 
