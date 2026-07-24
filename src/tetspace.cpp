@@ -8,6 +8,9 @@
 
 
 #ifdef _WIN32
+//#define _CRT_SECURE_NO_WARNINGS
+//#include <windows.h>
+#include <tchar.h>
 #include "debug.h"
 #include "tetriminos_date.h"
 #else
@@ -48,8 +51,8 @@ void TETSPACE::Initialization(void)
  */
 u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 {
-	//! 盤面(10)と右側壁(1)
-	return (uSpace[nCol] >> (uPosX + 10 + 1)) & 0x1;
+	//! 盤面(10)
+	return (uSpace[nCol] >> (10 - uPosX)) & 0x1;
 }
 
 
@@ -184,10 +187,6 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 s16 TETCUR::CheckSptTet(const TETSPACE& p)
 {
 	const TETSPACE* pTetSpace = &p;
-//	nPos.x;
-//	nPos.y;
-
-//	pTetSpace->uSpace[nPos.y];
 
 	//! nY=0 で 15,14,13,12 を参照
 	//! nY=1 で 11,10, 9, 8 を参照
@@ -196,7 +195,6 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p)
 	u16 uBit[4] = {
 		15, 11, 7, 3
 	};
-	u16 uBaseBit;
 
 	int nX = 0;
 	int nY = 0;
@@ -204,21 +202,41 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p)
 	int uSpc = 0;
 	s16 nBaseX = nPos.x;
 	s16 nBaseY = nPos.y;
+	TCHAR buffer[256];
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
-		uBaseBit = uBit[nY];
 		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
-			uHit = ((*pOps >> uBit[nY]) - nX) & 1;
+			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
 			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
+
+#ifdef _WIN32
+#if 0
+			if(uHit != 0){
+#else
+			if(uSpc != 0){
+#endif
+				OutputDebugString(_T("■"));
+			}
+			else{
+				OutputDebugString(_T("□"));
+			}
+#endif //! _WIN32
+
 			if( (uSpc != 0) && (uHit != 0) ) {
 				//! 衝突あり
 				//! (ひとつでも検出した時点でループを抜ける)
 				return 1;
 			}
-			uBit[nY]--;
 			nBaseX++;
 		}
+		nBaseX = nPos.x;
 		nBaseY++;
+#ifdef _WIN32
+		OutputDebugString(_T("\n"));
+#endif //! _WIN32
 	}
+#ifdef _WIN32
+	OutputDebugString(_T("---\n"));
+#endif //! _WIN32
 	return 0;
 }
 
