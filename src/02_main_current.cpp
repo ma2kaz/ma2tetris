@@ -346,17 +346,12 @@ int CurrentGames::UpdateTetSpt(void)
 {
 	//! (Spt)スプライトの位置(4x4の左上)
 	//! 左右の移動は「0」(なし)、下のチェックは「1」（現在の位置から1マス下）を指定します
-	int nHit = MoveChecking(0,1);
+	int nHit = uCurTet.CheckSptTet(uTetSpace,0,1);
 
-//	TCHAR buffer[256];
 	if(nHit != 0) {
-//		_stprintf(buffer,_T("UpdateTetSpt: 下に衝突しました！ (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
-//		OutputDebugString(buffer);
 		return 1;
 	}
 	else {
-//		_stprintf(buffer,_T("UpdateTetSpt: 下は空いています (X:%d, Y:%d)\n"),nCurTetPos.x,nCurTetPos.y);
-//		OutputDebugString(buffer);
 	}
 	return 0;
 }
@@ -503,53 +498,26 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
 	u16 uSpc = 0;
 	s16 nBaseY = 0;
 
-	//! uTetSpace[] と nCurTetPos を使って
-	//! 左右の移動が可能かどうかを判定する
-//	TetLine();
-
-	uCurTet.nPos.y;
-	//! 動くミノの基準位置(左上)
-	//! 処理の流れ
-	//! 1. pCurTetOps(u16) から 4列ごと形に変換する
-	//! 2, BG1側の盤面の状態を取得する
-	//! 3. 壁との判定を行う
-	//! 4. 左右の移動が可能かどうかを判定する
-
 	if(uIsLR == KEY_LEFT) {
 		//! 左側
 		//! BG1側とSPT側の衝突判定
-//		nShf = nCurTetPos.x - 1;
 		nShf -= 1;
-		MoveChecking(nShf,0);
-		if(-4 < uCurTet.nPos.x) {
+		uCurTet.CheckSptTet(uTetSpace,nShf,0);
+
+		if(-4 < uCurTet.GetPosX()) {
 			uCurTet.nPos.x--;
 		}
 	}
 	else if(uIsLR == KEY_RIGHT) {
 		//! 右側
 		//! BG1側とSPT側の衝突判定
-//		nShf = nCurTetPos.x + 1;
 		nShf += 1;
-		MoveChecking(nShf,0);
-		if(uCurTet.nPos.x < 9) {
+		uCurTet.CheckSptTet(uTetSpace,nShf,0);
+
+		if(uCurTet.GetPosX() < 9) {
 			uCurTet.nPos.x++;
 		}
 	}
-}
-
-
-/*!
- *  @fn
- *  @brief  左右キーを操作した時の処理(共通処理)
- *	@param  uIsLR ... 左右の方向(左=-1、右=1)
- *	@param  uBottom ... 下方向のチェック(0=下方向のチェックなし、1=下方向のチェックあり)
- *	@return	int ... 衝突しているかどうか(0=衝突なし、1=衝突あり)
- *	@note	KeyCheckingNext関数・xxx関数から呼ばれる(共通処理)
- *
- */
-int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
-{
-	return uCurTet.CheckSptTet(uTetSpace, uIsLR, uBottom);
 }
 
 

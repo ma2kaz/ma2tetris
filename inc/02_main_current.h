@@ -119,7 +119,6 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
-		const u16* TetShape(u8 uIdx,u8 uRot,u8 uColor);
 		void TetLine(void);
 
 		//! ミノの衝突判定
@@ -131,7 +130,6 @@ class CurrentGames /*: public MainGameScene*/
 		//! 操作関係の処理
 		void KeyHorizon(s16 uIs);
 		void KeyCheckingNext(s16 uIs);
-		int  MoveChecking(s16 uIsLR,s16 uBottom);
 		void KeyMainGame(void);
 
 		//! 操作関係の処理
@@ -139,15 +137,6 @@ class CurrentGames /*: public MainGameScene*/
 		u16 uKeyDowns;
 		u16 uKeyHelds;
 
-		//! 現在操作しているミノの左上(盤面にからの相対値)
-		SPTTET sptTet = {
-			//! X0_0, X0_1, X0_2, X0_3, 
-			//! X1_0, X1_1, X1_2, X1_3, 
-			//! X2_0, X2_1, X2_2, X2_3, 
-			//! X3_0, X3_1, X3_2, X3_3
-			0b0000000000000000
-
-		};
 };
 
 
