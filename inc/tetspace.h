@@ -69,7 +69,7 @@ typedef struct tegTETCUR
 	//! メンバ関数
 	s16 GetPosX(void);
 	const u16* SetOps(u8 uIdx,u8 uRot,u8 uColor);
-	s16 CheckSptTet(const TETSPACE& p);
+	s16 CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom);
 
 
 } TETCUR;

@@ -180,11 +180,14 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 /*!
  *	@fn
  *  @brief  盤面とミノを判定チェック関数
+ *	@param	const TETSPACE& p
+ *	@param	s16 uIsLR
+ *	@param	s16 uBottom
  *	@return	s16 ... 0(衝突なし) / 1(衝突あり)
  *	@note	
  *
  */
-s16 TETCUR::CheckSptTet(const TETSPACE& p)
+s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 {
 	const TETSPACE* pTetSpace = &p;
 
@@ -201,7 +204,20 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p)
 	int uHit = 0;
 	int uSpc = 0;
 	s16 nBaseX = nPos.x;
+	if(uIsLR != 0) {
+		if(uIsLR >= 1) {
+			nBaseX = nBaseX + 1;
+		}
+		else {
+			nBaseX = nBaseX - 1;
+		}
+	}
+
 	s16 nBaseY = nPos.y;
+	if(uBottom != 0) {
+		nBaseY += 1;
+	}
+
 	TCHAR buffer[256];
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
 		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
@@ -209,16 +225,19 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p)
 			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
 
 #ifdef _WIN32
-#if 0
+#if 1
 			if(uHit != 0){
 #else
 			if(uSpc != 0){
 #endif
 				OutputDebugString(_T("■"));
+//				return 1;
 			}
+#if 1
 			else{
 				OutputDebugString(_T("□"));
 			}
+#endif
 #endif //! _WIN32
 
 			if( (uSpc != 0) && (uHit != 0) ) {

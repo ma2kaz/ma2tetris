@@ -549,71 +549,7 @@ void CurrentGames::KeyCheckingNext(s16 uIsLR)
  */
 int CurrentGames::MoveChecking(s16 uIsLR,s16 uBottom)
 {
-	int nX = 0;
-	int nY = 0;
-	u16 nBaseX = 0;
-	u16 nBaseY = 0;
-	int nNextX = uCurTet.nPos.x; // + uIsLR;
-	int nNextY = uCurTet.nPos.y; // + uBottom;
-	int uTetBit[4] = {
-		8,4,2,1
-	};
-	u16 uTetLine = 0;
-	u16 uTetMoved = 0;
-	u16 uBit = 0;
-	u16 uMask = 0;
-	s16 n;
-//	TCHAR buffer[256];
-
-	n = uCurTet.CheckSptTet( uTetSpace );
-
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-//		uTetLine = uSptTet[nY];			//! 1行毎データ(4ビット)
-		uTetLine = uCurTet.uSptTet[nY];	//! 1行毎データ(4ビット)
-		if(uTetLine == 0) {
-			//! 空行は飛ばす
-			continue;
-		}
-
-		nBaseX = 10 - uCurTet.nPos.x;	//! 左端からの位置を計算(0～9)
-		nBaseX = uCurTet.GetPosX();
-
-		//! 
-		uTetMoved = nBaseX + 1;		//! 1マスは右側の壁
-		//uTetMoved = nCurTetPos.x + (10 + 1) - nNextX);
-		//uTetMoved = nCurTetPos.x << ((10 + 1) - nNextX);
-
-		//! ここで対象の行・列の盤面を取得する
-		//! そのデータを左側(nCurTetPos.x)から確認する
-		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			uMask = uTetLine & uTetBit[nX];
-			if(uMask != 0) {
-
-				//! ★衝突判定(途中)
-				//! ここでは、
-				//!  - uTetSpace と
-				//!  - nCurTetPos.x, nCurTetPos.y の中の
-				//!    「ビットが立っている」部分との衝突判定を行う
-				uBit = uTetSpace.GetTetSpaceBit(uCurTet.nPos.y,uCurTet.nPos.x + nX);
-
-				if(uBit != 0) {
-//					_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
-//					OutputDebugString(buffer);
-					return 1;
-				}
-			}
-		}
-/*
-		//! ステージの該当行と重なっているか一発判定（どれか1ビットでも被れば0以外になる）
-//		if((uTetMoved & uTetSpace[nNextY + nY]) != 0) {
-		if((uSptTet[nY] & uTetSpace[nNextY + nY]) != 0) {
-			_stprintf(buffer,_T(">>nHit!! (Y:%d 行目で衝突)\n"),nNextY + nY);
-			OutputDebugString(buffer);
-			return 1;	//! 1マスでも重なれば衝突！
-		}
-*/
-	}
-	return 0; //! 衝突なし
+	return uCurTet.CheckSptTet(uTetSpace, uIsLR, uBottom);
 }
 
 
