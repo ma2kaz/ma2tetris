@@ -97,7 +97,6 @@ int CurrentGames::Reset( void )
 
 	uCurTet.nPos.x = TET_CUR_X;
 	uCurTet.nPos.y = TET_CUR_Y;
-	uCurTet.nPos.y = 3;
 
 	//! 表示範囲
 	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
@@ -112,8 +111,6 @@ int CurrentGames::Reset( void )
 	//! 最初のミノ作成
 	InitTetSpt();
 	InitTetField();
-
-//	UpdateTetSpt();
 
 	//! 初期化完了
 	nReset = 0;
@@ -314,41 +311,21 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 
 /*!
  *  @fn
- *  @brief  TetLine関数(結果は、uSptTet[] に格納される)
- *	@return	const u16* ... 現在動いているミノ(左上が原点)
- *	@note	現在の形状。
- *			u16の16ビットから、4x4の配列に
- *
- */
-void CurrentGames::TetLine(void)
-{
-	int nX = 0;
-	int nY = 0;
-
-	uCurTet.nPos.y;
-	//! 動くミノの基準位置(左上)
-	if((-4 > uCurTet.nPos.x) || (uCurTet.nPos.x < 14)) {
-		nX = nX;
-	}
-
-}
-
-
-/*!
- *  @fn
  *  @brief  (Spt)現在動いているミノの設定・場所
  *	@return	int ... 0
- *	@note	現在の形状はここの関数で作成して
- *			形状は、uTetShp[] から直接選ぶ
+ *	@note	KeyMainGame関数のミノの回転と移動の処理
+ *			KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT で呼ばれる
  *
  */
 int CurrentGames::UpdateTetSpt(void)
 {
 	//! (Spt)スプライトの位置(4x4の左上)
-	//! 左右の移動は「0」(なし)、下のチェックは「1」（現在の位置から1マス下）を指定します
+	//! 左右の移動は「0」(なし)、下のチェックは「1」
+	//! (現在の位置から1マス下(）)を指定します
 	int nHit = uCurTet.CheckSptTet(uTetSpace,0,1);
 
 	if(nHit != 0) {
+		//! ★ CanMoveDown関数を呼ぶ
 		return 1;
 	}
 	else {
@@ -375,7 +352,7 @@ int CurrentGames::CheckFall(void)
 		//! 盤面側(BG1)にテトを書き込む
 		UpdateLineFilled();
 
-		//! KeyCheckingNextの開発に邪魔
+		//KeyHorizon();
 #if 0
 		//! 次のテトに変更
 		UpdateNext();
@@ -418,106 +395,6 @@ int CurrentGames::CanMoveDown( void )
     }
 */
     return 0; //1;
-}
-
-
-
-/*!
- *  @fn
- *  @brief  左・右キーの操作
- *  @param  uIsRight ... ゼロ以外(true) / ゼロ(false)
- *
- */
-void CurrentGames::KeyHorizon(s16 uIsLR)
-{
-	//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
-	//! ARR(Auto Repeat Rate) ... DAS後の移動速度
-
-	u16 uKeys = uIsLR; // (uIsRight) ? KEY_RIGHT : KEY_LEFT;
-	s16 nDir  = uKeys;
-	u16 uShouldMove = 0;
-
-#ifdef _WIN32
-	if(nDir == KEY_RIGHT) {
-		uShouldMove = GetAsyncKeyState(VK_RIGHT) < 0;
-		uKeys = KEY_RIGHT;
-	}
-	else if(nDir == KEY_LEFT){
-		uShouldMove = GetAsyncKeyState(VK_LEFT) < 0;
-		uKeys = KEY_LEFT;
-	}
-
-#else
-	if(uKeyDowns & uKeys){
-		//! 1. 押した瞬間に移動
-		uShouldMove = 1;
-		nDASTimer = 0;
-		nARRTimer = 0; // ARRもリセットしておくと挙動が安定します
-	}
-	else if(uKeyHelds & uKeys){
-		//! 2. 長押しによる連続移動
-		nDASTimer++;
-		if(nDASTimer > DAS){
-			nARRTimer++;
-			if(nARRTimer >= ARR){
-				uShouldMove = 1;
-				nARRTimer = 0;
-			}
-		}
-	}
-#endif //! _WIN32
-	if(uKeys != 0){
-		//! 移動フラグが立っていたら座標を更新
-		int nNextL, nNextR;
-		if(uShouldMove == 1){
-			if(nDir == KEY_LEFT) {
-				KeyCheckingNext(KEY_LEFT);
-			}
-
-			if(nDir == KEY_RIGHT) {
-				KeyCheckingNext(KEY_RIGHT);
-			}
-		}
-	}
-}
-
-
-/*!
- *  @fn
- *  @brief  左右キーを操作した時の処理
- *	@note	KeyHorizon関数から呼ばれる
- *
- */
-void CurrentGames::KeyCheckingNext(s16 uIsLR)
-{
-	s16 nShf = 0;
-	int nX = 0;
-	int nY = 0;
-	int nHit = 0;
-	u16 uMask = 0;
-	u16 uSpc = 0;
-	s16 nBaseY = 0;
-
-	if(uIsLR == KEY_LEFT) {
-		//! 左側
-		//! BG1側とSPT側の衝突判定
-		nShf -= 1;
-		uCurTet.CheckSptTet(uTetSpace,nShf,0);
-
-		if(-4 < uCurTet.GetPosX()) {
-			uCurTet.nPos.x--;
-		}
-	}
-	else if(uIsLR == KEY_RIGHT) {
-		//! 右側
-		//! BG1側とSPT側の衝突判定
-		nShf += 1;
-		uCurTet.CheckSptTet(uTetSpace,nShf,0);
-
-		if(uCurTet.GetPosX() < 9) {
-			uCurTet.nPos.x++;
-		}
-	}
 }
 
 
@@ -676,7 +553,6 @@ void CurrentGames::KeyMainGame(void)
 		}
 		if(uKeyDowns & (KEY_RIGHT/*16*/)){
 			KeyHorizon( KEY_RIGHT);	//! 右に移動
-//			KeyHoraizon( uKeyDowns );	//! 左・右に移動
 		}
 
 		if(uKeyDowns & KEY_DOWN){
@@ -684,6 +560,79 @@ void CurrentGames::KeyMainGame(void)
 		}
 		if(uKeyDowns & KEY_UP){
 			//! ハードドロップ(一瞬で落とす)
+		}
+	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  左・右キーの操作
+ *  @param  uIsRight ... ゼロ以外(true) / ゼロ(false)
+ *	@note	KEY_RIGHT(16), KEY_LEFT(32) と
+ *			uIsLR(左:-1, 右:1)を混同しないように気をつける
+ *
+ */
+void CurrentGames::KeyHorizon(s16 uIsLR)
+{
+	//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
+	//! ARR(Auto Repeat Rate) ... DAS後の移動速度
+
+	u16 uKeys = uIsLR; // (uIsRight) ? KEY_RIGHT : KEY_LEFT;
+	s16 nDir  = uKeys;
+	u16 uShouldMove = 0;
+
+#ifdef _WIN32
+	if(nDir == KEY_RIGHT) {
+		uShouldMove = GetAsyncKeyState(VK_RIGHT) < 0;
+		uKeys = KEY_RIGHT;
+	}
+	else if(nDir == KEY_LEFT){
+		uShouldMove = GetAsyncKeyState(VK_LEFT) < 0;
+		uKeys = KEY_LEFT;
+	}
+
+#else
+	if(uKeyDowns & uKeys){
+		//! 1. 押した瞬間に移動
+		uShouldMove = 1;
+		nDASTimer = 0;
+		nARRTimer = 0; // ARRもリセットしておくと挙動が安定します
+	}
+	else if(uKeyHelds & uKeys){
+		//! 2. 長押しによる連続移動
+		nDASTimer++;
+		if(nDASTimer > DAS){
+			nARRTimer++;
+			if(nARRTimer >= ARR){
+				uShouldMove = 1;
+				nARRTimer = 0;
+			}
+		}
+	}
+#endif //! _WIN32
+	if(uKeys != 0){
+		//! 移動フラグが立っていたら座標を更新
+		int nNextL,nNextR;
+		s16 nShf = 0;
+		if(uShouldMove == 1){
+			if(nDir == KEY_LEFT) {
+				nShf -= 1;
+				uCurTet.CheckSptTet(uTetSpace,nShf,0);
+
+				if(-4 < uCurTet.GetPosX()) {
+					uCurTet.nPos.x--;
+				}
+			}
+
+			if(nDir == KEY_RIGHT) {
+				nShf += 1;
+				uCurTet.CheckSptTet(uTetSpace,nShf,0);
+
+				if(uCurTet.GetPosX() < 9) {
+					uCurTet.nPos.x++;
+				}
+			}
 		}
 	}
 }

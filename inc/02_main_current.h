@@ -119,8 +119,6 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
-		void TetLine(void);
-
 		//! ミノの衝突判定
 		int  CheckFall(void);
 
@@ -128,9 +126,8 @@ class CurrentGames /*: public MainGameScene*/
 		int  CanMoveDown(void);
 
 		//! 操作関係の処理
-		void KeyHorizon(s16 uIs);
-		void KeyCheckingNext(s16 uIs);
 		void KeyMainGame(void);
+		void KeyHorizon(s16 uIs);
 
 		//! 操作関係の処理
 		u16 uKeyUps;
