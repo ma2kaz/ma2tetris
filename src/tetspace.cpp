@@ -86,6 +86,26 @@ void TETSPACE::SetTetSpace(u16 nCol, u16 uValue)
 
 /*!
  *  @fn
+ *  @brief  ミノの盤面・底辺の特定の行をすべて変更する
+ *  @param  nCol ... 盤面の列番号(0-27)
+ *  @param  uValue ... 設定したい値(0 or 1)
+ *
+ */
+void TETSPACE::SetTetSpaceAll(u16 nCol,u16 uValue)
+{
+	//! ★１行すべて変更
+	if( uValue == 0 ) {
+		uValue = 0;
+	}
+	else {
+		uValue = 0x7fe;	//! 10列すべて
+	}
+	uSpace[nCol] = (uSpace[nCol] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+}
+
+
+/*!
+ *  @fn
  *  @brief  ミノの盤面・底辺の特定の位置の値を設定する
  *  @param  nCol ... 盤面の列番号(0-27)
  *  @param  uPosX ... 設定したい位置のX座標(1-10)

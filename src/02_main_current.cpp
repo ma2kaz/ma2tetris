@@ -271,9 +271,7 @@ void CurrentGames::UpdateLineFilled(void)
 		if(uTargetBits == uMask){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
-//			uTetSpace.uSpace[nLine] = (uTetSpace.uSpace[nLine] & ~uMask) | ((uNewData << 1) & uMask);
-			uTetSpace.SetTetSpace(nLine,uNewData);
-
+			uTetSpace.SetTetSpaceAll(nLine,uNewData);
 
 			// TODO: ここにスコア加算や、上の行を下に落とす処理を入れる
 		}
