@@ -64,7 +64,8 @@ class CurrentGames /*: public MainGameScene*/
 		//! 現在持っているミノ
 		TETCUR	uCurTet = {
 			{0,0},
-			NULL
+			NULL,
+			{0,0,0,0}
 		};
 
 		TETSPACE uTetSpace = {

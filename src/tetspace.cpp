@@ -138,6 +138,12 @@ s16 TETCUR::GetPosX(void)
 }
 
 
+s16 TETCUR::GetPosY(void)
+{
+	return nPos.y;
+}
+
+
 /*!
  *	@fn
  *  @brief  (旧TetShp関数) - ミノの形状パターンを返す関数

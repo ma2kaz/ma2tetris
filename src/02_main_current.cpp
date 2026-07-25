@@ -188,11 +188,11 @@ void CurrentGames::UpdateFall(void)
 
 	//! 現在動かしているミノの状態更新
 	int nChk = 0;
-	nChk = UpdateTetSpt();
+	nChk = UpdateTetSpt();	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
 
 	//! 現在落としているテトと既に配置されているテトの衝突判定
 	if(nChk != 0){
-		CheckFall();
+		CheckFall();		//! 衝突後の猶予状態
 	}
 	else {
 		//! 衝突していない場合は、盤面に書き込まない
@@ -297,7 +297,6 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	n = 2;
 #endif //!
 	uCurTet.pOps = uCurTet.SetOps(n,0,0);
-	//	const u16* uCurTet.SetOps(u8 uIdx,u8 uRot,u8 uColor);
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
@@ -323,6 +322,7 @@ int CurrentGames::UpdateTetSpt(void)
 	int nHit = uCurTet.CheckSptTet(uTetSpace,0,1);
 
 	if(nHit != 0) {
+		//! 衝突
 		//! ★ CanMoveDown関数を呼ぶ
 		return 1;
 	}
@@ -336,7 +336,9 @@ int CurrentGames::UpdateTetSpt(void)
  *  @fn
  *  @brief  ミノの衝突判定
  *  @param
- *	@return	
+ *	@return	0 ... 衝突していない
+ *			1 ... 衝突しているがまだ移動猶予がある
+ *			2 ... 衝突していて、もう移動猶予の時間も無い
  *	@note	操作しているミノとその下に既に盤面側ミノがあるかの判定。
  *			ミノの左右判定はここではやらない。
  *
@@ -355,6 +357,7 @@ int CurrentGames::CheckFall(void)
 		//! 次のテトに変更
 		UpdateNext();
 #endif //! 一時的の無効
+		return 2;
 	}
 	else {
 		//! 移動猶予がある場合は、テトを動かす事ができる
@@ -679,7 +682,7 @@ void CurrentGames::DrawTet(void)
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
-			if((uTetSpace.uSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+			if(	uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0 ){
 				//! 塗りつぶしのタイルを配置する
 
 			}
@@ -688,7 +691,7 @@ void CurrentGames::DrawTet(void)
 
 			}
 #else
-			if((uTetSpace.uSpace[nY + VERTOUTSIDE] >> (10 - nX)) & 0x1){
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				SetOneTile(&lpTblTet,nX,nY,2);
 			}
@@ -728,10 +731,10 @@ void CurrentGames::DrawTetSpt(void)
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
-    u16 nBaseX = 80 + (uCurTet.nPos.x * 8);
+    u16 nBaseX = 80 + (uCurTet.GetPosX() * 8);
     //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
-    u16 nBaseY = ((uCurTet.nPos.y - VERTOUTSIDE) * 8);
-//	u16 nBaseY = ((uCurTet.nPos.y - 2) * 8);
+    u16 nBaseY = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
+//	u16 nBaseY = ((uCurTet.GetPosY() - 2) * 8);
 
 	u16 nPosX = nBaseX;
     u16 nPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
