@@ -132,12 +132,26 @@ void TETSPACE::SetCurTetPos(u16 nCol,u16 uPosX, u16 uValue)
 
 
 //! -----------------------------------------------------------------
+/*!
+ *	@fn
+ *  @brief  GetPosX関数
+ *	@return	u16 nPos.x
+ *	@note	
+ *
+ */
 s16 TETCUR::GetPosX(void)
 {
 	return nPos.x;
 }
 
 
+/*!
+ *	@fn
+ *  @brief  GetPosY関数
+ *	@return	u16 nPos.y
+ *	@note
+ *
+ */
 s16 TETCUR::GetPosY(void)
 {
 	return nPos.y;
@@ -171,8 +185,6 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
 
 #ifdef _WIN32
-	uTetShp[uBaseIdx + uRotIdx];
-
 	u16 uX;
 	u16 uY;
 	//	u16 uBit[4] = {1,2,4,8};
@@ -180,23 +192,36 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		uSptTet[uY] = 0;
+		//! nY=0 で 15,14,13,12 を参照
+		//! nY=1 で 11,10, 9, 8 を参照
+		//! nY=2 で  7, 6, 5, 4 を参照
+		//! nY=3 で  3, 2, 1, 0 を参照
+#if 0
+		if((uTetShp[uBaseIdx + uRotIdx] >> (15 - uY * TET_SQUARE_SIZE_X)) & 0xF){
+			OutputDebugString(_T("■"));
+			uSptTet[uY] += uBit[0];
+			uSptTet[uY] += uBit[1];
+			uSptTet[uY] += uBit[2];
+			uSptTet[uY] += uBit[3];
+		}
+		else {
+			OutputDebugString(_T("□"));
+		}
+#else
 		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
-			//! nY=0 で 15,14,13,12 を参照
-			//! nY=1 で 11,10, 9, 8 を参照
-			//! nY=2 で  7, 6, 5, 4 を参照
-			//! nY=3 で  3, 2, 1, 0 を参照
 			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
 				//! 
-//				OutputDebugString(_T("■"));
+				OutputDebugString(_T("■"));
 				uSptTet[uY] += uBit[uX];
 			}
 			else {
-//				OutputDebugString(_T("□"));
+				OutputDebugString(_T("□"));
 			}
 		}
-//		OutputDebugString(_T("\n"));
+		OutputDebugString(_T("\n"));
+#endif //! 
 	}
-//	OutputDebugString(_T("---\n"));
+	OutputDebugString(_T("---\n"));
 
 #endif
 	return &uTetShp[uBaseIdx + uRotIdx];

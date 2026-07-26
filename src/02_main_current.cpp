@@ -322,7 +322,7 @@ int CurrentGames::UpdateTetSpt(void)
 
 	if(nHit != 0) {
 		//! 衝突
-		//! ★ CheckFall関数を呼ぶ
+		CheckFall();
 		return 1;
 	}
 	else {
