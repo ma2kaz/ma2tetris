@@ -180,8 +180,7 @@ void CurrentGames::InitTetField( void )
 void CurrentGames::UpdateFall(void)
 {
 	//! 落下可能 - 落下タイプ(NES or Guidelines)
-#ifdef _DEBUG
-#else
+#if 1
 	UpdateFall_NES();
 //	UpdateFall_Guidelines();
 #endif //! _DEBUG
@@ -259,8 +258,8 @@ void CurrentGames::UpdateFall_Guidelines( void )
 void CurrentGames::UpdateLineFilled(void)
 {
 	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
-	u16 uNewData = 0x0;				//! 書き込むデータ(消去時はすべて0)
-	u16 uTargetBits = 0;			//! 盤面の10ビットだけを抽出した値
+	u16 uNewData = 0x0;			//! 書き込むデータ(消去時はすべて0)
+	u16 uTargetBits = 0;		//! 盤面の10ビットだけを抽出した値
 
 	s16 nLine = 0;
 	for(nLine = 24; nLine >= 0; nLine--){
@@ -323,7 +322,7 @@ int CurrentGames::UpdateTetSpt(void)
 
 	if(nHit != 0) {
 		//! 衝突
-		//! ★ CanMoveDown関数を呼ぶ
+		//! ★ CheckFall関数を呼ぶ
 		return 1;
 	}
 	else {
@@ -361,6 +360,7 @@ int CurrentGames::CheckFall(void)
 	}
 	else {
 		//! 移動猶予がある場合は、テトを動かす事ができる
+		return 1;
 	}
 	return 0;
 }
@@ -405,7 +405,6 @@ int CurrentGames::CanMoveDown( void )
  *	@note	GameProc関数から呼ばれる
  *
  */
-int nCount = 0;
 void CurrentGames::KeyMainGame(void)
 {
 #if 0
@@ -429,99 +428,7 @@ void CurrentGames::KeyMainGame(void)
 	SetTileASCII(&TblDbg,strKey);
 #endif //! DEBUG
 
-	//! 現在持っているミノ
-//	u16 uCurTet = nCurTetOps;
-
 	//! ゲーム中・一時停止の切り替え
-#ifdef _WIN32
-	u16 key = 0xFFFF; // 初期化
-
-//	OutputDebugString(_T("* "));
-	if(GetAsyncKeyState(',') < 0) {
-		//! Aボタン
-		key &= ~(1 << 0);
-//			OutputDebugString(_T("A"));
-	}
-	if(GetAsyncKeyState('.') < 0) {
-		//! Bボタン
-		key &= ~(1 << 1);
-//			OutputDebugString(_T("B"));
-	}
-
-	if(GetAsyncKeyState(VK_SPACE) < 0) {
-		//! SELECT
-		key &= ~(1 << 2);
-//			OutputDebugString(_T("<Sel>"));
-	}
-	if(GetAsyncKeyState(VK_RETURN) < 0) {
-		//! START
-		key &= ~(1 << 3);
-//		OutputDebugString(_T("<Start>"));
-	}
-
-	if( nCount == 0){
-		if(GetAsyncKeyState(VK_RIGHT) < 0) {
-			//! 右方向キー
-//			OutputDebugString(_T("→"));
-#ifdef _DEBUG
-//			OutputDebugString(_T("VK_RIGHT\n"));
-			uCurTet.nPos.x++;
-#else
-			key &= ~(1 << 4);
-#endif //! _DEBUG
-		}
-		if(GetAsyncKeyState(VK_LEFT) < 0) {
-			//! 左方向キー
-//			OutputDebugString(_T("←"));
-#ifdef _DEBUG
-//			OutputDebugString(_T("VK_LEFT\n"));
-			uCurTet.nPos.x--;
-#else
-			key &= ~(1 << 5);
-#endif //! _DEBUG
-		}
-		if(GetAsyncKeyState(VK_UP) < 0) {
-			//! 上方向キー
-//			OutputDebugString(_T("↑"));
-#ifdef _DEBUG
-//			OutputDebugString(_T("VK_UP\n"));
-			uCurTet.nPos.y--;
-#else
-			key &= ~(1 << 6);
-#endif //! _DEBUG
-		}
-		if(GetAsyncKeyState(VK_DOWN) < 0) {
-			//! 下方向キー
-//			OutputDebugString(_T("↓"));
-#ifdef _DEBUG
-//			OutputDebugString(_T("VK_DOWN\n"));
-			uCurTet.nPos.y++;
-#else
-			key &= ~(1 << 7);
-#endif //! _DEBUG
-		}
-	}
-	nCount++;
-	if (nCount > 3) {
-		nCount = 0;
-	}
-
-	if(GetAsyncKeyState('O') < 0) {
-		//! Rボタン
-		key &= ~(1 << 8);
-//		OutputDebugString(_T("R"));
-	}
-	if(GetAsyncKeyState('P') < 0) {
-		//! Lボタン	
-		key &= ~(1 << 9);
-//		OutputDebugString(_T("L"));
-	}
-//	OutputDebugString(_T("\n"));
-
-	uKeyDowns = key;
-	uKeyDowns = ~uKeyDowns;
-
-#endif //! _WIN32
 	if(uKeyDowns & (KEY_SELECT | KEY_START)){
 		DrawPause();
 	}
