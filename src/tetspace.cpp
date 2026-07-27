@@ -58,6 +58,21 @@ u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 
 /*!
  *  @fn
+ *  @brief  
+ *  @param  nCol ... 盤面の列番号(0-27)
+ *	@return u16 ... 取得した値
+ *	@note	
+ *
+ */
+u16 TETSPACE::GetTetSpaceBitAll(u16 nCol) const
+{
+	//! 左側壁を考慮する
+	return (uSpace[nCol]) & 0x7FE;
+}
+
+
+/*!
+ *  @fn
  *  @brief  ミノの盤面・底辺の特定の値を取得する
  *  @param  nCol ... 盤面の列番号(0-27)
  *  @param  uPosX ... 取得したい位置のX座標(0-9)
@@ -98,7 +113,7 @@ void TETSPACE::SetTetSpaceAll(u16 nCol,u16 uValue)
 		uValue = 0;
 	}
 	else {
-		uValue = 0x7fe;	//! 10列すべて
+		uValue = 0x7FE;	//! 10列すべて
 	}
 	uSpace[nCol] = (uSpace[nCol] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 }

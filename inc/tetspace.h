@@ -41,6 +41,7 @@ typedef struct tagTETSPACE
 	//! メンバ関数
 	void Initialization(void);
 	u16  GetTetSpaceBit(u16 nCol,u16 uPosX) const;
+	u16  GetTetSpaceBitAll(u16 nCol) const;
 	u16  GetTetSpaceGUI(u16 nCol,u16 uPosX) const;
 	void SetTetSpace(u16 nCol,u16 uValue);
 	void SetTetSpaceAll(u16 nCol,u16 uValue);		//! １行すべて

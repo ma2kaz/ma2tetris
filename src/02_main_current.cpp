@@ -265,6 +265,7 @@ void CurrentGames::UpdateLineFilled(void)
 	for(nLine = 24; nLine >= 0; nLine--){
 		//! 1. 元のデータを壊さずに、盤面の10ビットだけを抽出する
 		uTargetBits = uTetSpace.uSpace[nLine];
+		uTetSpace.GetTetSpaceBit(nLine,);
 
 		//! 2. 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
 		if(uTargetBits == uMask){
@@ -308,7 +309,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 /*!
  *  @fn
  *  @brief  (Spt)現在動いているミノの設定・場所
- *	@return	int ... 0
+ *	@return	int ミノ(BG1側)の状態更新 ... 衝突無し: 0 / 衝突あり: 1
  *	@note	KeyMainGame関数のミノの回転と移動の処理
  *			KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT で呼ばれる
  *
