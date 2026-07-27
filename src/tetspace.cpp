@@ -209,31 +209,16 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 	OutputDebugString(_T("SetOps\n"));
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		uSptTet[uY] = 0;
-		//! uY=0 で 15,14,13,12 を参照
-		//! uY=1 で 11,10, 9, 8 を参照
-		//! uY=2 で  7, 6, 5, 4 を参照
-		//! uY=3 で  3, 2, 1, 0 を参照
-#if 1
+		//! uY=0 で 12-15 を参照
+		//! uY=1 で  8-11 を参照
+		//! uY=2 で  4- 7 を参照
+		//! uY=3 で  0- 3 を参照
 		uSptTet[uY] = (uTetShp[uBaseIdx + uRotIdx] >> (12 - (uY * TET_SQUARE_SIZE_X))) & 0xF;
 		_stprintf_s(buffer,_T("uY:%d(0x%1X)\n"), uY, uSptTet[uY]);
 		OutputDebugString(buffer);
-#else
-		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
-			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
-				//! 
-				OutputDebugString(_T("■"));
-				uSptTet[uY] += uBit[uX];
-			}
-			else {
-				OutputDebugString(_T("□"));
-			}
-		}
-		OutputDebugString(_T("\n"));
-#endif //! 
 	}
 	OutputDebugString(_T("---\n"));
-
-#endif
+#endif //! _WIN32
 	return &uTetShp[uBaseIdx + uRotIdx];
 }
 
