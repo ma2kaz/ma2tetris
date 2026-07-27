@@ -200,10 +200,7 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
 
 #ifdef _WIN32
-	u16 uX;
 	u16 uY;
-	//	u16 uBit[4] = {1,2,4,8};
-	u16 uBit[4] = {8,4,2,1};
 
 	TCHAR buffer[256] = _T("");
 	OutputDebugString(_T("SetOps\n"));
@@ -304,9 +301,4 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 #endif //! _WIN32
 	return 0;
 }
-
-
-
-
-
 

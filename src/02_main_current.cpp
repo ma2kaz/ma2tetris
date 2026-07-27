@@ -315,7 +315,8 @@ int CurrentGames::UpdateTetSpt(void)
 	//! (Spt)スプライトの位置(4x4の左上)
 	//! 左右の移動は「0」(なし)、下のチェックは「1」
 	//! (現在の位置から1マス下(）)を指定します
-	int nHit = uCurTet.CheckSptTet(uTetSpace,0,1);
+	s16 nHit = 0;
+	nHit = uCurTet.CheckSptTet(uTetSpace,0,1);
 
 	if(nHit != 0) {
 		//! 衝突
@@ -486,6 +487,8 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 	u16 uKeys = uIsLR; // (uIsRight) ? KEY_RIGHT : KEY_LEFT;
 	s16 nDir  = uKeys;
 	u16 uShouldMove = 0;
+	s16 nShf = 0;
+	int nNextL, nNextR;
 
 #ifdef _WIN32
 	if(nDir == KEY_RIGHT) {
@@ -518,12 +521,13 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 #endif //! _WIN32
 	if(uKeys != 0){
 		//! 移動フラグが立っていたら座標を更新
-		int nNextL,nNextR;
-		s16 nShf = 0;
 		if(uShouldMove == 1){
 			if(nDir == KEY_LEFT) {
 				nShf -= 1;
-				uCurTet.CheckSptTet(uTetSpace,nShf,0);
+				if( uCurTet.CheckSptTet(uTetSpace,nShf,0) != 0 ) {
+					//! 衝突あり
+					;
+				}
 
 				if(-4 < uCurTet.GetPosX()) {
 					uCurTet.nPos.x--;
@@ -532,7 +536,10 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 
 			if(nDir == KEY_RIGHT) {
 				nShf += 1;
-				uCurTet.CheckSptTet(uTetSpace,nShf,0);
+				if( uCurTet.CheckSptTet(uTetSpace,nShf,0) != 0 ) {
+					//! 衝突あり
+					;
+				}
 
 				if(uCurTet.GetPosX() < 9) {
 					uCurTet.nPos.x++;
