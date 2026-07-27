@@ -163,7 +163,7 @@ void CurrentGames::InitTetField( void )
 		uTetSpace.SetTetSpace(8, 0b1000010000);
 		uTetSpace.SetTetSpace(9, 0b1100110000);
 
-		uTetSpace.SetTetSpace(23, 0b1111111101);
+		uTetSpace.SetTetSpace(23, 0b1111111111);
 		uTetSpace.SetTetSpace(24, 0b1110000000);
 		uTetSpace.SetTetSpace(25, 0xffff);	//! 底辺
 	}
@@ -263,12 +263,8 @@ void CurrentGames::UpdateLineFilled(void)
 
 	s16 nLine = 0;
 	for(nLine = 24; nLine >= 0; nLine--){
-		//! 1. 元のデータを壊さずに、盤面の10ビットだけを抽出する
-		uTargetBits = uTetSpace.uSpace[nLine];
-		uTetSpace.GetTetSpaceBit(nLine,);
-
-		//! 2. 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
-		if(uTargetBits == uMask){
+		//! 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
+		if(uTetSpace.GetTetSpaceBitAll(nLine) == TET_FIELD_MASK){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
 			uTetSpace.SetTetSpaceAll(nLine,uNewData);

@@ -67,7 +67,7 @@ u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 u16 TETSPACE::GetTetSpaceBitAll(u16 nCol) const
 {
 	//! 左側壁を考慮する
-	return (uSpace[nCol]) & 0x7FE;
+	return (uSpace[nCol] & 0x7FE);
 }
 
 
@@ -205,23 +205,18 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 	//	u16 uBit[4] = {1,2,4,8};
 	u16 uBit[4] = {8,4,2,1};
 
+	TCHAR buffer[256] = _T("");
+	OutputDebugString(_T("SetOps\n"));
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		uSptTet[uY] = 0;
-		//! nY=0 で 15,14,13,12 を参照
-		//! nY=1 で 11,10, 9, 8 を参照
-		//! nY=2 で  7, 6, 5, 4 を参照
-		//! nY=3 で  3, 2, 1, 0 を参照
-#if 0
-		if((uTetShp[uBaseIdx + uRotIdx] >> (15 - uY * TET_SQUARE_SIZE_X)) & 0xF){
-			OutputDebugString(_T("■"));
-			uSptTet[uY] += uBit[0];
-			uSptTet[uY] += uBit[1];
-			uSptTet[uY] += uBit[2];
-			uSptTet[uY] += uBit[3];
-		}
-		else {
-			OutputDebugString(_T("□"));
-		}
+		//! uY=0 で 15,14,13,12 を参照
+		//! uY=1 で 11,10, 9, 8 を参照
+		//! uY=2 で  7, 6, 5, 4 を参照
+		//! uY=3 で  3, 2, 1, 0 を参照
+#if 1
+		uSptTet[uY] = (uTetShp[uBaseIdx + uRotIdx] >> (12 - (uY * TET_SQUARE_SIZE_X))) & 0xF;
+		_stprintf_s(buffer,_T("uY:%d(0x%1X)\n"), uY, uSptTet[uY]);
+		OutputDebugString(buffer);
 #else
 		for(uX = 0; uX < TET_SQUARE_SIZE_X; uX++) {
 			if((uTetShp[uBaseIdx + uRotIdx] >> ((15 - uY * TET_SQUARE_SIZE_X) - uX)) & 0x1){
