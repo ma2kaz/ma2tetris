@@ -113,10 +113,9 @@ class CurrentGames /*: public MainGameScene*/
 		void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
 
 		//! ミノの自然落下
-		void UpdateFall(void);
+		u16  UpdateFall(void);
 		void UpdateFall_NES(void);
 		void UpdateFall_Guidelines( void );
-		int  UpdateTetSpt(void);
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 

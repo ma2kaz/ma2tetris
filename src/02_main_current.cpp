@@ -51,7 +51,7 @@ int CurrentGames::GameProc(void)
 			//!		UpdateFall_*関数
 			//!
 			//!  - 現在動かしているミノの状態更新
-			//!		UpdateTetSpt関数
+			//!		UpdateFall関数
 			//!
 			//!  - 現在落としているテトと既に配置されているテトの衝突判定
 			//!		CheckFall関数
@@ -173,32 +173,37 @@ void CurrentGames::InitTetField( void )
 
 /*!
  *  @fn
- *  @brief  状態テーブル - テトリミノの自然落下
- *  @param  
+ *  @brief  ミノの自然落下
+ *	@return	
+ *  @note	
  *
  */
-void CurrentGames::UpdateFall(void)
+u16 CurrentGames::UpdateFall(void)
 {
 	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 
-	//! 落下可能 - 落下タイプ(NES or Guidelines)
-#if 1
-	UpdateFall_NES();
-//	UpdateFall_Guidelines();
-#endif //! _DEBUG
-
 	//! 現在動かしているミノの状態更新
-	int nChk = 0;
-	nChk = UpdateTetSpt();	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
-
+	s16 nChk = 0;
+	nChk = uCurTet.CheckSptTet(uTetSpace,0,1);	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
 	//! 現在落としているテトと既に配置されているテトの衝突判定
-	if(nChk != 0){
-		CheckFall();		//! 衝突後の猶予状態
+	if( nChk == 0 ){
+		//! 衝突なし
+#if 1
+		//! 落下可能 - 落下タイプ(NES or Guidelines)
+		UpdateFall_NES();
+		//	UpdateFall_Guidelines();
+#endif //! _DEBUG
 	}
 	else {
-		//! 衝突していない場合は、盤面に書き込まない
-//		UpdateFall_NES();
+		//! 衝突あり(=落下しない)
 	}
+
+	if(nChk != 0){
+		//! 衝突後の猶予状態
+		CheckFall();
+		return 1;
+	}
+	return 0;
 }
 
 
@@ -300,36 +305,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
 
 	//! ミノ(BG1側)の状態更新
-	UpdateTetSpt();
-}
-
-
-/*!
- *  @fn
- *  @brief  (Spt)現在動いているミノの設定・場所
- *	@return	int ミノ(BG1側)の状態更新 ... 衝突無し: 0 / 衝突あり: 1
- *	@note	KeyMainGame関数のミノの回転と移動の処理
- *			KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT で呼ばれる
- *
- */
-int CurrentGames::UpdateTetSpt(void)
-{
-	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-
-	//! (Spt)スプライトの位置(4x4の左上)
-	//! 左右の移動は「0」(なし)、下のチェックは「1」
-	//! (現在の位置から1マス下(）)を指定します
-	s16 nHit = 0;
-	nHit = uCurTet.CheckSptTet(uTetSpace,0,1);
-
-	if(nHit != 0) {
-		//! 衝突
-		CheckFall();
-		return 1;
-	}
-	else {
-	}
-	return 0;
+	UpdateFall();
 }
 
 
@@ -409,27 +385,6 @@ int CurrentGames::CanMoveDown( void )
  */
 void CurrentGames::KeyMainGame(void)
 {
-#if 0
-	char strKey[14] = {0};
-	strKey[0] = (uKeyHelds & KEY_L)      ? 'L' : ' ';
-	strKey[1] = (uKeyHelds & KEY_LEFT)   ? '+' : ' ';
-	strKey[2] = (uKeyHelds & KEY_DOWN)   ? '+' : ' ';
-	strKey[3] = (uKeyHelds & KEY_UP)     ? '+' : ' ';
-	strKey[4] = (uKeyHelds & KEY_RIGHT)  ? '+' : ' ';
-	strKey[5] = (uKeyHelds & KEY_SELECT) ? 'S' : ' ';
-	strKey[6] = (uKeyHelds & KEY_START)  ? 'T' : ' ';
-	strKey[7] = (uKeyHelds & KEY_B)      ? 'B' : ' ';
-	strKey[8] = (uKeyHelds & KEY_A)      ? 'A' : ' ';
-	strKey[9] = (uKeyHelds & KEY_R)      ? 'R' : ' ';
-	TBL TblDbg = {
-		.dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
-		.src = (u16*)font_08Map,
-		.dstX = 0,
-		.dstY = 17
-	};
-	SetTileASCII(&TblDbg,strKey);
-#endif //! DEBUG
-
 	//! ゲーム中・一時停止の切り替え
 	if(uKeyDowns & (KEY_SELECT | KEY_START)){
 		DrawPause();
@@ -439,7 +394,7 @@ void CurrentGames::KeyMainGame(void)
 	if(nPause == 0){
 		//! ミノの回転と移動の処理
 		if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
-			nRes = UpdateTetSpt();
+			nRes = UpdateFall();
 		}
 
 		//! 
