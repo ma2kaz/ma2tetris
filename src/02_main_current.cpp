@@ -179,6 +179,8 @@ void CurrentGames::InitTetField( void )
  */
 void CurrentGames::UpdateFall(void)
 {
+	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+
 	//! 落下可能 - 落下タイプ(NES or Guidelines)
 #if 1
 	UpdateFall_NES();
@@ -312,6 +314,8 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
  */
 int CurrentGames::UpdateTetSpt(void)
 {
+	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+
 	//! (Spt)スプライトの位置(4x4の左上)
 	//! 左右の移動は「0」(なし)、下のチェックは「1」
 	//! (現在の位置から1マス下(）)を指定します
@@ -461,6 +465,7 @@ void CurrentGames::KeyMainGame(void)
 			KeyHorizon( KEY_RIGHT);	//! 右に移動
 		}
 
+		// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 		if(uKeyDowns & KEY_DOWN){
 			//! ソフトドロップ(速く落とす)
 		}
