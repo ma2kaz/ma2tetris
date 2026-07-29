@@ -486,6 +486,7 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 				nShf -= 1;
 				if( uCurTet.CheckSptTet(uTetSpace,nShf,0) != 0 ) {
 					//! 衝突あり
+					// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 					;
 				}
 
