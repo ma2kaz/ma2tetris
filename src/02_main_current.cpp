@@ -163,7 +163,7 @@ void CurrentGames::InitTetField( void )
 		uTetSpace.SetTetSpace(8, 0b1000010000);
 		uTetSpace.SetTetSpace(9, 0b1100110000);
 
-		uTetSpace.SetTetSpace(23, 0b1111111111);
+		uTetSpace.SetTetSpace(23, 0b1111111011);
 		uTetSpace.SetTetSpace(24, 0b1110000000);
 		uTetSpace.SetTetSpace(25, 0xffff);	//! 底辺
 	}
@@ -390,7 +390,7 @@ void CurrentGames::KeyMainGame(void)
 		DrawPause();
 	}
 
-	s16 nRes = 0;
+	u16 nRes = 0;
 	if(nPause == 0){
 		//! ミノの回転と移動の処理
 		if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
