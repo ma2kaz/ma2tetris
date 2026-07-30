@@ -181,14 +181,17 @@ void CurrentGames::InitTetField( void )
 u16 CurrentGames::UpdateFall(void)
 {
 	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-
 	//! 現在動かしているミノの状態更新
 	s16 nChk = 0;
-	nChk = uCurTet.CheckSptTet(uTetSpace,0,1);	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
+#if 0
+	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
+	nChk = uCurTet.CheckSptTet(uTetSpace,0,1);
+#endif //! 機能確認のため一時的に無効にするS
+
 	//! 現在落としているテトと既に配置されているテトの衝突判定
 	if( nChk == 0 ){
 		//! 衝突なし
-#if 1
+#if 0
 		//! 落下可能 - 落下タイプ(NES or Guidelines)
 		UpdateFall_NES();
 		//	UpdateFall_Guidelines();
@@ -444,19 +447,21 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 	//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
 	//! ARR(Auto Repeat Rate) ... DAS後の移動速度
 
-	u16 uKeys = uIsLR; // (uIsRight) ? KEY_RIGHT : KEY_LEFT;
-	s16 nDir  = uKeys;
+	u16 uKeys = 0; // (uIsRight) ? KEY_RIGHT : KEY_LEFT;
+	s16 nDir  = 0;
 	u16 uShouldMove = 0;
 	s16 nShf = 0;
 	int nNextL, nNextR;
 
 #ifdef _WIN32
-	if(nDir == KEY_RIGHT) {
-		uShouldMove = GetAsyncKeyState(VK_RIGHT) < 0;
+	if(uIsLR == 1/*KEY_RIGHT*/) {
+		nDir = KEY_RIGHT;
+		uShouldMove = 1/*GetAsyncKeyState(VK_RIGHT) < 0*/;
 		uKeys = KEY_RIGHT;
 	}
-	else if(nDir == KEY_LEFT){
-		uShouldMove = GetAsyncKeyState(VK_LEFT) < 0;
+	else if(uIsLR == -1/*KEY_LEFT*/){
+		nDir = KEY_LEFT;
+		uShouldMove = -1/*GetAsyncKeyState(VK_LEFT) < 0*/;
 		uKeys = KEY_LEFT;
 	}
 
@@ -481,7 +486,7 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 #endif //! _WIN32
 	if(uKeys != 0){
 		//! 移動フラグが立っていたら座標を更新
-		if(uShouldMove == 1){
+		if(uShouldMove != 0){
 			if(nDir == KEY_LEFT) {
 				nShf -= 1;
 				if( uCurTet.CheckSptTet(uTetSpace,nShf,0) != 0 ) {

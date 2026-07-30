@@ -202,8 +202,8 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 #ifdef _WIN32
 	u16 uY;
 
-	TCHAR buffer[256] = _T("");
-	OutputDebugString(_T("SetOps\n"));
+//	TCHAR buffer[256] = _T("");
+//	OutputDebugString(_T("SetOps\n"));
 	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
 		uSptTet[uY] = 0;
 		//! uY=0 で 12-15 を参照
@@ -211,10 +211,10 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 		//! uY=2 で  4- 7 を参照
 		//! uY=3 で  0- 3 を参照
 		uSptTet[uY] = (uTetShp[uBaseIdx + uRotIdx] >> (12 - (uY * TET_SQUARE_SIZE_X))) & 0xF;
-		_stprintf_s(buffer,_T("uY:%d(0x%1X)\n"), uY, uSptTet[uY]);
-		OutputDebugString(buffer);
+//		_stprintf_s(buffer,_T("uY:%d(0x%1X)\n"), uY, uSptTet[uY]);
+//		OutputDebugString(buffer);
 	}
-	OutputDebugString(_T("---\n"));
+//	OutputDebugString(_T("---\n"));
 #endif //! _WIN32
 	return &uTetShp[uBaseIdx + uRotIdx];
 }
@@ -242,17 +242,19 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 		15, 11, 7, 3
 	};
 
+	s16 lRes = 0;
 	int nX = 0;
 	int nY = 0;
 	int uHit = 0;
 	int uSpc = 0;
 	s16 nBaseX = nPos.x;
+	s16 nFirstX = 0;
 	if(uIsLR != 0) {
 		if(uIsLR >= 1) {
-			nBaseX = nBaseX + 1;
+			nBaseX += 1;
 		}
 		else {
-			nBaseX = nBaseX - 1;
+			nBaseX -= 1;
 		}
 	}
 
@@ -262,35 +264,53 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 	}
 
 	TCHAR buffer[256];
+	nFirstX = nBaseX;
+
+#ifdef _WIN32
+	//! uHit の確認
+	_stprintf_s(buffer,_T("Hit: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
+	OutputDebugString(buffer);
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
+		for(nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
+			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
+			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
+			if(uHit != 0){
+				OutputDebugString(_T("■"));
+			}
+			else{
+				OutputDebugString(_T("□"));
+			}
+		}
+		OutputDebugString(_T("\n"));
+	}
+	OutputDebugString(_T("---\n"));
+	OutputDebugString(_T("Spc ---\n"));
+#endif //! _WIN32
+
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
 		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
 			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
 			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
 
 #ifdef _WIN32
-#if 1
-			if(uHit != 0){
-#else
 			if(uSpc != 0){
-#endif
 				OutputDebugString(_T("■"));
-//				return 1;
 			}
-#if 1
 			else{
 				OutputDebugString(_T("□"));
 			}
-#endif
 #endif //! _WIN32
 
 			if( (uSpc != 0) && (uHit != 0) ) {
 				//! 衝突あり
 				//! (ひとつでも検出した時点でループを抜ける)
-				return 1;
+				lRes = 1;
+//				return 1;
 			}
 			nBaseX++;
 		}
-		nBaseX = nPos.x;
+//		nBaseX = nPos.x;
+		nBaseX = nFirstX;	//! 補正値を含んだ nX の最初の値
 		nBaseY++;
 #ifdef _WIN32
 		OutputDebugString(_T("\n"));
@@ -299,6 +319,6 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 #ifdef _WIN32
 	OutputDebugString(_T("---\n"));
 #endif //! _WIN32
-	return 0;
+	return lRes;
 }
 
