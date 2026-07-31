@@ -414,13 +414,14 @@ void CurrentGames::KeyMainGame(void)
 		if(uKeyDowns & KEY_B){
 			//! 逆周り
 		}
-		
-		if(uKeyDowns & KEY_LEFT/*32*/ ){
-			//! KEY_RIGHT | KEY_LEFT  ... -1
-			KeyHorizon( KEY_LEFT);	//! 左に移動
+
+		//! KeyHorizonCore関数の引数は 1 or -1 で指定する。
+		//! KEY_RIGHT or KEY_LEFT ではない。
+		if(uKeyDowns & KEY_LEFT ){
+			KeyHorizonCore( -1);	//! 左に移動
 		}
-		if(uKeyDowns & (KEY_RIGHT/*16*/)){
-			KeyHorizon( KEY_RIGHT);	//! 右に移動
+		if(uKeyDowns & (KEY_RIGHT)){
+			KeyHorizonCore( 1);	//! 右に移動()
 		}
 
 		// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
@@ -437,38 +438,30 @@ void CurrentGames::KeyMainGame(void)
 /*!
  *  @fn
  *  @brief  左・右キーの操作
- *  @param  uIsRight ... ゼロ以外(true) / ゼロ(false)
+ *  @param  uIsLR ... uIsLR(左:-1, 右:1)
+ *	@return	0 ... 衝突なし / 1 ... 衝突あり
  *	@note	KEY_RIGHT(16), KEY_LEFT(32) と
  *			uIsLR(左:-1, 右:1)を混同しないように気をつける
  *
  */
-void CurrentGames::KeyHorizon(s16 uIsLR)
+s16 CurrentGames::KeyHorizonCore(const s16 uIsLR)
 {
-	//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
-	//! ARR(Auto Repeat Rate) ... DAS後の移動速度
-
-	u16 uKeys = 0; // (uIsRight) ? KEY_RIGHT : KEY_LEFT;
-	s16 nDir  = 0;
+	u16 uKeys = 0; // (uIsLR) ? KEY_RIGHT : KEY_LEFT;
 	u16 uShouldMove = 0;
-	s16 nShf = 0;
-	int nNextL, nNextR;
-
-#ifdef _WIN32
-	if(uIsLR == 1/*KEY_RIGHT*/) {
-		nDir = KEY_RIGHT;
-		uShouldMove = 1/*GetAsyncKeyState(VK_RIGHT) < 0*/;
+	if(uIsLR == 1) {
+		uShouldMove = 1;
 		uKeys = KEY_RIGHT;
 	}
-	else if(uIsLR == -1/*KEY_LEFT*/){
-		nDir = KEY_LEFT;
-		uShouldMove = -1/*GetAsyncKeyState(VK_LEFT) < 0*/;
+	else if(uIsLR == -1){
+		uShouldMove = -1;
 		uKeys = KEY_LEFT;
 	}
 
+#ifdef _WIN32
 #else
 	if(uKeyDowns & uKeys){
 		//! 1. 押した瞬間に移動
-		uShouldMove = 1;
+		uShouldMove = uKeys;
 		nDASTimer = 0;
 		nARRTimer = 0; // ARRもリセットしておくと挙動が安定します
 	}
@@ -484,35 +477,19 @@ void CurrentGames::KeyHorizon(s16 uIsLR)
 		}
 	}
 #endif //! _WIN32
-	if(uKeys != 0){
-		//! 移動フラグが立っていたら座標を更新
-		if(uShouldMove != 0){
-			if(nDir == KEY_LEFT) {
-				nShf -= 1;
-				if( uCurTet.CheckSptTet(uTetSpace,nShf,0) != 0 ) {
-					//! 衝突あり
-					// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-					CheckFall();
-				}
 
-				if(-4 < uCurTet.GetPosX()) {
-					uCurTet.nPos.x--;
-				}
-			}
-
-			if(nDir == KEY_RIGHT) {
-				nShf += 1;
-				if( uCurTet.CheckSptTet(uTetSpace,nShf,0) != 0 ) {
-					//! 衝突あり
-					CheckFall();
-				}
-
-				if(uCurTet.GetPosX() < 9) {
-					uCurTet.nPos.x++;
-				}
-			}
+	//! 移動フラグが立っていたら座標を更新
+	if(uShouldMove != 0){
+		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0) != 0) {
+			//! 衝突あり
+			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			return 1;
+		}
+		else {
+			uCurTet.nPos.x += uIsLR;
 		}
 	}
+	return 0;
 }
 
 

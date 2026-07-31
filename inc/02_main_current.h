@@ -127,7 +127,9 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 操作関係の処理
 		void KeyMainGame(void);
-		void KeyHorizon(s16 uIs);
+		s16  KeyHorizon(s16 uIs);
+		s16  KeyHorizonCore(const s16 uIsLR);
+
 
 		//! 操作関係の処理
 		u16 uKeyUps;

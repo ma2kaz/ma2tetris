@@ -284,7 +284,9 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 		OutputDebugString(_T("\n"));
 	}
 	OutputDebugString(_T("---\n"));
-	OutputDebugString(_T("Spc ---\n"));
+	_stprintf_s(buffer,_T("Spc: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
+	OutputDebugString(buffer);
+
 #endif //! _WIN32
 
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
@@ -305,7 +307,10 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 				//! 衝突あり
 				//! (ひとつでも検出した時点でループを抜ける)
 				lRes = 1;
-//				return 1;
+#ifdef _WIN32
+				OutputDebugString(_T("\n"));
+#endif //! _WIN32
+				return 1;
 			}
 			nBaseX++;
 		}
