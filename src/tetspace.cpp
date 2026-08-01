@@ -173,11 +173,19 @@ s16 TETCUR::GetPosY(void)
 }
 
 
+TETPTN* TETCUR::GetOpsStatus(void)
+{
+	//! u8 uIdx,u8 uRot,u8 uColor
+	;
+}
+
+
 /*!
  *	@fn
  *  @brief  (旧TetShp関数) - ミノの形状パターンを返す関数
- *  @param	uIdx ... 形状パターン(uIdx)
- *	@param	uRot ... 回転index(0～3)
+ *  @param	uIdx   ... 形状パターン(uIdx)
+ *	@param	uRot   ... 回転index(0～3)
+ *	@param	uColor ... 色
  *	@return	const u16 uTetShp ...
  *	@note	uIdx ... 0から6(0=I型、1=O型、2=S型、3=Z型、4=J型、5=L型、6=T型)
  *			uRot ... I型の場合、0から3
@@ -191,15 +199,11 @@ s16 TETCUR::GetPosY(void)
  */
 const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 {
-	u16 uRetIdx = 0;
-
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[uIdx].uBase;
 
 	//! 回転(指定値がオーバーしていた時の処理も行う)
 	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
-
-#ifdef _WIN32
 	u16 uY;
 
 //	TCHAR buffer[256] = _T("");
@@ -215,7 +219,6 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 //		OutputDebugString(buffer);
 	}
 //	OutputDebugString(_T("---\n"));
-#endif //! _WIN32
 	return &uTetShp[uBaseIdx + uRotIdx];
 }
 

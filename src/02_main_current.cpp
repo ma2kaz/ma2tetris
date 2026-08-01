@@ -410,18 +410,20 @@ void CurrentGames::KeyMainGame(void)
 */
 		if(uKeyDowns & KEY_A){
 			//! 時計周り
+			KeyRotate(0);
 		}
 		if(uKeyDowns & KEY_B){
 			//! 逆周り
+			KeyRotate(1);
 		}
 
 		//! KeyHorizonCore関数の引数は 1 or -1 で指定する。
 		//! KEY_RIGHT or KEY_LEFT ではない。
 		if(uKeyDowns & KEY_LEFT ){
-			KeyHorizonCore( -1);	//! 左に移動
+			KeyHorizon( -1);	//! 左に移動
 		}
 		if(uKeyDowns & (KEY_RIGHT)){
-			KeyHorizonCore( 1);	//! 右に移動()
+			KeyHorizon( 1);	//! 右に移動()
 		}
 
 		// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
@@ -444,7 +446,7 @@ void CurrentGames::KeyMainGame(void)
  *			uIsLR(左:-1, 右:1)を混同しないように気をつける
  *
  */
-s16 CurrentGames::KeyHorizonCore(const s16 uIsLR)
+s16 CurrentGames::KeyHorizon(const s16 uIsLR)
 {
 	u16 uKeys = 0; // (uIsLR) ? KEY_RIGHT : KEY_LEFT;
 	u16 uShouldMove = 0;
@@ -492,6 +494,36 @@ s16 CurrentGames::KeyHorizonCore(const s16 uIsLR)
 	return 0;
 }
 
+
+/*!
+ *  @fn
+ *  @brief  A・Bキーの操作(ミノの回転)
+ *  @param  uIsCW ... uIsCW(Bボタン:0, Aボタン:1)
+ *	@return	0 ... 衝突なし / 1 ... 衝突あり
+ *	@note	KEY_A(1) / 時計周り, KEY_B(2) / 逆周り
+ *			uIsCW(Bボタン:0, Aボタン:1)を混同しないように気をつける
+ *
+ */
+s16 CurrentGames::KeyRotate(const s16 uIsCW)
+{
+	u16 uKeys = 0; // (uIsCW) ? KEY_A : KEY_B;
+
+	if(uIsCW == 0) {
+		//! 逆周り(KEY_B)
+//		uCurTet.SetOps(2,0,0);
+		uCurTet.pTetOps = uCurTet.pTetOps;
+		uCurTet.pOps = uCurTet.pOps;
+	}
+	else {
+		//! 時計周り(KEY_A)
+		uCurTet.pTetOps = uCurTet.pTetOps;
+		uCurTet.pOps = uCurTet.pOps;
+	}
+
+	//! ミノの形(仮値=2)
+	uCurTet.SetOps(2,0,0);
+	return 0;
+}
 
 /*!
  *  @fn

@@ -65,6 +65,7 @@ class CurrentGames /*: public MainGameScene*/
 		TETCUR	uCurTet = {
 			{0,0},
 			NULL,
+			NULL,
 			{0,0,0,0}
 		};
 
@@ -127,8 +128,8 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 操作関係の処理
 		void KeyMainGame(void);
-		s16  KeyHorizon(s16 uIs);
-		s16  KeyHorizonCore(const s16 uIsLR);
+		s16  KeyHorizon(const s16 uIs);
+		s16  KeyRotate(const s16 uIsCW);
 
 
 		//! 操作関係の処理

@@ -105,6 +105,8 @@ typedef struct tagTETPTN{
     u16 uColor;
 } TETPTN, *LPTETPTN;
 
+
+//! 各ミノの基本形状データ
 const TETPTN tetpat[ 8 ] = {
     { TET_BASE_I, TET_ROTATE_NUM_I, TET_COLOR_I },
     { TET_BASE_O, TET_ROTATE_NUM_O, TET_COLOR_O },
