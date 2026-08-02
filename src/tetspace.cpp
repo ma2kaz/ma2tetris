@@ -173,13 +173,6 @@ s16 TETCUR::GetPosY(void)
 }
 
 
-TETPTN* TETCUR::GetOpsStatus(void)
-{
-	//! u8 uIdx,u8 uRot,u8 uColor
-	;
-}
-
-
 /*!
  *	@fn
  *  @brief  (旧TetShp関数) - ミノの形状パターンを返す関数
@@ -204,21 +197,7 @@ const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
 
 	//! 回転(指定値がオーバーしていた時の処理も行う)
 	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
-	u16 uY;
 
-//	TCHAR buffer[256] = _T("");
-//	OutputDebugString(_T("SetOps\n"));
-	for(uY = 0; uY < TET_SQUARE_SIZE_Y; uY++) {
-		uSptTet[uY] = 0;
-		//! uY=0 で 12-15 を参照
-		//! uY=1 で  8-11 を参照
-		//! uY=2 で  4- 7 を参照
-		//! uY=3 で  0- 3 を参照
-		uSptTet[uY] = (uTetShp[uBaseIdx + uRotIdx] >> (12 - (uY * TET_SQUARE_SIZE_X))) & 0xF;
-//		_stprintf_s(buffer,_T("uY:%d(0x%1X)\n"), uY, uSptTet[uY]);
-//		OutputDebugString(buffer);
-	}
-//	OutputDebugString(_T("---\n"));
 	return &uTetShp[uBaseIdx + uRotIdx];
 }
 

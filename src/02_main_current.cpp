@@ -89,7 +89,7 @@ int CurrentGames::Reset( void )
 	//! デバッグモード
 	n = 2;
 #endif //!
-	uCurTet.SetOps(n,0,0);
+	uCurTet.SetOps(n,1,0);
 
 	for ( n = 0; n < 3; n++) {
 		nNext[ n ] = 0;
@@ -302,7 +302,9 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//! デバッグモード
 	n = 2;
 #endif //!
-	uCurTet.pOps = uCurTet.SetOps(n,0,0);
+//	uCurTet.pOps = uCurTet.SetOps(n,0,0);
+	uCurTet.pOps = uCurTet.SetOps(n,1,0);
+//	uCurTet.nTet.uBase = 0;
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
@@ -510,18 +512,19 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 
 	if(uIsCW == 0) {
 		//! 逆周り(KEY_B)
-//		uCurTet.SetOps(2,0,0);
-		uCurTet.pTetOps = uCurTet.pTetOps;
-		uCurTet.pOps = uCurTet.pOps;
+		uCurTet.pOps = uCurTet.SetOps(2,1,0);
+//		uCurTet.SetOpsRot(-1);
+//		uCurTet.pOps = uCurTet.pOps;
 	}
 	else {
 		//! 時計周り(KEY_A)
-		uCurTet.pTetOps = uCurTet.pTetOps;
-		uCurTet.pOps = uCurTet.pOps;
+		uCurTet.SetOps(2,1,0);
+//		uCurTet.pOps = uCurTet.pOps;
+//		uCurTet.SetOpsRot(1);
 	}
 
 	//! ミノの形(仮値=2)
-	uCurTet.SetOps(2,0,0);
+//	uCurTet.SetOps(2,0,0);
 	return 0;
 }
 

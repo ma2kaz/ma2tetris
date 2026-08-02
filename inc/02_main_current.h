@@ -63,10 +63,10 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 現在持っているミノ
 		TETCUR	uCurTet = {
-			{0,0},
-			NULL,
-			NULL,
-			{0,0,0,0}
+			{0,0},		//! (位置) X:0 - 9 / Y:0 - 24
+			NULL,		//! (形) tetriminos_date.h - tetpat を参照する
+			0,
+			{0,0,0}		//! ミノの(形・回転・色)
 		};
 
 		TETSPACE uTetSpace = {
