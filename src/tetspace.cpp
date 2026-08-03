@@ -190,13 +190,35 @@ s16 TETCUR::GetPosY(void)
  *					 T型の場合、0から3
  *
  */
-const u16* TETCUR::SetOps(u8 uIdx,u8 uRot,u8 uColor)
+const u16* TETCUR::SetOps(u16 uIdx,u16 uRot)
 {
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[uIdx].uBase;
 
 	//! 回転(指定値がオーバーしていた時の処理も行う)
 	u16 uRotIdx = (uRot % tetpat[uIdx].uRot);
+
+	return &uTetShp[uBaseIdx + uRotIdx];
+}
+
+
+const u16* TETCUR::SetOpsType(u16 uNewType)
+{
+	//! ミノの形状パターン
+	nType = uNewType;
+	u16 uBaseIdx = tetpat[nType].uBase;
+	return &uTetShp[uBaseIdx];
+}
+
+
+const u16* TETCUR::SetOpsRot(s16 uRot)
+{
+	//! ミノの形状パターン
+	u16 uBaseIdx = tetpat[nType].uBase;
+
+	//! 回転(指定値がオーバーしていた時の処理も行う)
+	u16 uRotIdx = uRot;
+	uRotIdx = (uRotIdx % tetpat[nType].uRot);
 
 	return &uTetShp[uBaseIdx + uRotIdx];
 }

@@ -66,14 +66,18 @@ typedef struct tegTETCUR
 	//! メンバ変数
 	POINTS			nPos;		//! (位置) X:0 - 9 / Y:0 - 24
 	const u16*		pOps;		//! (形)   tetriminos_date.h - tetpat を参照する
-	s16				nRot;		//! (回転)
 	TETPTN			nTet;		//! ミノの(形・回転・色)
-//	u16				uSptTet[4];
+	s16				nType;		//! 今の(形)
+	s16				nRot;		//! 今の(回転)
 
 	//! メンバ関数
 	s16 GetPosX(void);
 	s16 GetPosY(void);
-	const u16* SetOps(u8 uIdx,u8 uRot,u8 uColor);
+	const u16* SetOps(u16 uIdx,u16 uRot);
+	const u16* SetOpsType(u16 uType);
+	const u16* SetOpsRot(s16 uRot);
+
+
 	s16 CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom);
 
 
