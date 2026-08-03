@@ -202,6 +202,16 @@ const u16* TETCUR::SetOps(u16 uIdx,u16 uRot)
 }
 
 
+/*!
+ *	@fn
+ *  @brief  
+ *	@param	
+ *	@param	
+ *	@param	
+ *	@return	
+ *	@note
+ *
+ */
 const u16* TETCUR::SetOpsType(u16 uNewType)
 {
 	//! ミノの形状パターン
@@ -211,6 +221,16 @@ const u16* TETCUR::SetOpsType(u16 uNewType)
 }
 
 
+/*!
+ *	@fn
+ *  @brief
+ *	@param
+ *	@param
+ *	@param
+ *	@return
+ *	@note
+ *
+ */
 const u16* TETCUR::SetOpsRot(s16 uRot)
 {
 	//! ミノの形状パターン
