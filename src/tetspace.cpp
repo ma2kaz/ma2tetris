@@ -231,16 +231,17 @@ const u16* TETCUR::SetOpsType(u16 uNewType)
  *	@note
  *
  */
-const u16* TETCUR::SetOpsRot(s16 uRot)
+const u16* TETCUR::SetOpsRot(s16 nRot)
 {
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[nType].uBase;
 
 	//! 回転(指定値がオーバーしていた時の処理も行う)
-	u16 uRotIdx = uRot;
-	uRotIdx = (uRotIdx % tetpat[nType].uRot);
+	s16 nRotIdx = nRot;
+	//! (-1 % 4) = -1 となるため、正の値に変換する
+	nRotIdx = (nRotIdx % tetpat[nType].uRot);
 
-	return &uTetShp[uBaseIdx + uRotIdx];
+	return &uTetShp[uBaseIdx + nRotIdx];
 }
 
 

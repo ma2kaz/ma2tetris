@@ -412,11 +412,11 @@ void CurrentGames::KeyMainGame(void)
 */
 		if(uKeyDowns & KEY_A){
 			//! 時計周り
-			KeyRotate(0);
+			KeyRotate(1);
 		}
 		if(uKeyDowns & KEY_B){
 			//! 逆周り
-			KeyRotate(1);
+			KeyRotate(-1);
 		}
 
 		//! KeyHorizonCore関数の引数は 1 or -1 で指定する。
@@ -510,14 +510,14 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 {
 	u16 uKeys = 0; // (uIsCW) ? KEY_A : KEY_B;
 
-	if(uIsCW == 0) {
+	if(uIsCW == 1) {
 		//! 逆周り(KEY_B)
 //		uCurTet.pOps = uCurTet.SetOps(2,1);
 		uCurTet.pOps = uCurTet.SetOpsRot(-1);
 //		uCurTet.SetOpsRot(-1);
 //		uCurTet.pOps = uCurTet.pOps;
 	}
-	else {
+	else if(uIsCW == -1) {
 		//! 時計周り(KEY_A)
 //		uCurTet.SetOps(2,1);
 		uCurTet.pOps = uCurTet.SetOpsRot(1);
