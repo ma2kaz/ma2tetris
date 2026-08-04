@@ -204,11 +204,9 @@ const u16* TETCUR::SetOps(u16 uIdx,u16 uRot)
 
 /*!
  *	@fn
- *  @brief  
- *	@param	
- *	@param	
- *	@param	
- *	@return	
+ *  @brief	ミノの形状を返す関数
+ *	@param	uNewType ... ミノの形状パターン
+ *	@return	ミノのパターン番号
  *	@note
  *
  */
@@ -223,23 +221,22 @@ const u16* TETCUR::SetOpsType(u16 uNewType)
 
 /*!
  *	@fn
- *  @brief
- *	@param
- *	@param
- *	@param
- *	@return
+ *  @brief	ミノの回転パターンを返す関数
+ *	@param	nRot ... 回転パターン
+ *	@return	回転後のパターン番号
  *	@note
  *
  */
-const u16* TETCUR::SetOpsRot(s16 nRot)
+const u16* TETCUR::SetOpsRot(s16 nNewRot)
 {
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[nType].uBase;
 
 	//! 回転(指定値がオーバーしていた時の処理も行う)
-	s16 nRotIdx = nRot;
-	//! (-1 % 4) = -1 となるため、正の値に変換する
-	nRotIdx = (nRotIdx % tetpat[nType].uRot);
+	s16 nRotIdx = nNewRot;
+	//! nRotIdx が -1 の時に正の値に変換する必要がある
+	nRot = (nRotIdx + tetpat[nType].uRot) % tetpat[nType].uRot;
+//	nRotIdx = (nRotIdx % tetpat[nType].uRot);
 
 	return &uTetShp[uBaseIdx + nRotIdx];
 }

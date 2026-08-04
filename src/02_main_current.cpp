@@ -511,22 +511,13 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 	u16 uKeys = 0; // (uIsCW) ? KEY_A : KEY_B;
 
 	if(uIsCW == 1) {
-		//! 逆周り(KEY_B)
-//		uCurTet.pOps = uCurTet.SetOps(2,1);
-		uCurTet.pOps = uCurTet.SetOpsRot(-1);
-//		uCurTet.SetOpsRot(-1);
-//		uCurTet.pOps = uCurTet.pOps;
+		//! 時計周り(KEY_A)
+		uCurTet.pOps = uCurTet.SetOpsRot(uCurTet.nRot + 1);
 	}
 	else if(uIsCW == -1) {
-		//! 時計周り(KEY_A)
-//		uCurTet.SetOps(2,1);
-		uCurTet.pOps = uCurTet.SetOpsRot(1);
-//		uCurTet.pOps = uCurTet.pOps;
-//		uCurTet.SetOpsRot(1);
+		//! 逆周り(KEY_B)
+		uCurTet.pOps = uCurTet.SetOpsRot(uCurTet.nRot - 1);
 	}
-
-	//! ミノの形(仮値=2)
-//	uCurTet.SetOps(2,0,0);
 	return 0;
 }
 
