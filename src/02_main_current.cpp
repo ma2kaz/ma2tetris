@@ -508,8 +508,7 @@ s16 CurrentGames::KeyHorizon(const s16 uIsLR)
  */
 s16 CurrentGames::KeyRotate(const s16 uIsCW)
 {
-	u16 uKeys = 0; // (uIsCW) ? KEY_A : KEY_B;
-
+	//! (uIsCW) ? KEY_A : KEY_B;
 	if(uIsCW == 1) {
 		//! 時計周り(KEY_A)
 		uCurTet.pOps = uCurTet.SetOpsRot(uCurTet.nRot + 1);
@@ -518,7 +517,7 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 		//! 逆周り(KEY_B)
 		uCurTet.pOps = uCurTet.SetOpsRot(uCurTet.nRot - 1);
 	}
-	return 0;
+	return uIsCW;
 }
 
 /*!

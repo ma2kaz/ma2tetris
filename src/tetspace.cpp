@@ -236,8 +236,6 @@ const u16* TETCUR::SetOpsRot(s16 nNewRot)
 	s16 nRotIdx = nNewRot;
 	//! nRotIdx が -1 の時に正の値に変換する必要がある
 	nRot = (nRotIdx + tetpat[nType].uRot) % tetpat[nType].uRot;
-//	nRotIdx = (nRotIdx % tetpat[nType].uRot);
-
 	return &uTetShp[uBaseIdx + nRotIdx];
 }
 
