@@ -500,10 +500,10 @@ s16 CurrentGames::KeyHorizon(const s16 uIsLR)
 /*!
  *  @fn
  *  @brief  A・Bキーの操作(ミノの回転)
- *  @param  uIsCW ... uIsCW(Bボタン:0, Aボタン:1)
+ *  @param  uIsCW ... uIsCW(Bボタン:-1, Aボタン:1)
  *	@return	0 ... 衝突なし / 1 ... 衝突あり
  *	@note	KEY_A(1) / 時計周り, KEY_B(2) / 逆周り
- *			uIsCW(Bボタン:0, Aボタン:1)を混同しないように気をつける
+ *			uIsCW(Bボタン:-1, Aボタン:1)を混同しないように気をつける
  *
  */
 s16 CurrentGames::KeyRotate(const s16 uIsCW)
@@ -511,11 +511,20 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 	//! (uIsCW) ? KEY_A : KEY_B;
 	if(uIsCW == 1) {
 		//! 時計周り(KEY_A)
-		uCurTet.pOps = uCurTet.SetOpsRot(uCurTet.nRot + 1);
+/*
+		if(uCurTet.CheckSptTet(uTetSpace,0,0) != 0) {
+			//! 衝突あり
+			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			return 1;
+		}
+		else {
+*/
+			uCurTet.pOps = uCurTet.SetOpsRot(uTetSpace,uCurTet.nRot + 1);
+//		}
 	}
 	else if(uIsCW == -1) {
 		//! 逆周り(KEY_B)
-		uCurTet.pOps = uCurTet.SetOpsRot(uCurTet.nRot - 1);
+		uCurTet.pOps = uCurTet.SetOpsRot(uTetSpace,uCurTet.nRot - 1);
 	}
 	return uIsCW;
 }

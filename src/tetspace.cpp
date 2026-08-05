@@ -227,7 +227,7 @@ const u16* TETCUR::SetOpsType(u16 uNewType)
  *	@note
  *
  */
-const u16* TETCUR::SetOpsRot(s16 nNewRot)
+const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
 {
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[nType].uBase;
@@ -236,6 +236,12 @@ const u16* TETCUR::SetOpsRot(s16 nNewRot)
 	s16 nRotIdx = nNewRot;
 	//! nRotIdx が -1 の時に正の値に変換する必要がある
 	nRot = (nRotIdx + tetpat[nType].uRot) % tetpat[nType].uRot;
+
+	if( CheckSptTet(p,0,0) != 0 ) {
+		//! 
+		return 0;
+	}
+
 	return &uTetShp[uBaseIdx + nRotIdx];
 }
 
@@ -282,11 +288,97 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 	if(uBottom != 0) {
 		nBaseY += 1;
 	}
-
-	TCHAR buffer[256];
 	nFirstX = nBaseX;
 
 #ifdef _WIN32
+//	CheckSptTetDebeg_01(p,uHit);
+//	CheckSptTetDebeg_02(p,uSpc);
+#endif //! _WIN32
+
+
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
+		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
+			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
+			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
+
+			if( (uSpc != 0) && (uHit != 0) ) {
+				//! 衝突あり
+				//! (ひとつでも検出した時点でループを抜ける)
+				lRes = 1;
+				return 1;
+			}
+			nBaseX++;
+		}
+		nBaseX = nFirstX;	//! 補正値を含んだ nX の最初の値
+		nBaseY++;
+	}
+	return lRes;
+}
+
+
+s16 TETCUR::CheckSptTetDebeg_01(const TETSPACE& p,int& uOut)
+{
+	const TETSPACE* pTetSpace = &p;
+
+	u16 uBit[4] = {
+		15,11,7,3
+	};
+
+	s16 lRes = 0;
+	int nX = 0;
+	int nY = 0;
+
+	int uHit = 0;
+	int uSpc = 0;
+
+
+	s16 nBaseX = nPos.x;
+	s16 nBaseY = nPos.y;
+	s16 nFirstX = 0;
+
+	TCHAR buffer[256];
+	//! uHit の確認
+	_stprintf_s(buffer,_T("Spc: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
+	OutputDebugString(buffer);
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
+		for(nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
+			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
+			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
+			if(uSpc != 0){
+				OutputDebugString(_T("■"));
+			}
+			else{
+				OutputDebugString(_T("□"));
+			}
+		}
+		OutputDebugString(_T("\n"));
+	}
+	OutputDebugString(_T("---\n"));
+	return 0;
+}
+
+
+s16 TETCUR::CheckSptTetDebeg_02(const TETSPACE& p,int& uOut)
+{
+	const TETSPACE* pTetSpace = &p;
+
+	u16 uBit[4] = {
+		15,11,7,3
+	};
+
+	s16 lRes = 0;
+	int nX = 0;
+	int nY = 0;
+
+	int uHit = 0;
+	int uSpc = 0;
+
+
+	s16 nBaseX = nPos.x;
+	s16 nBaseY = nPos.y;
+	s16 nFirstX = 0;
+
+	TCHAR buffer[256];
 	//! uHit の確認
 	_stprintf_s(buffer,_T("Hit: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
 	OutputDebugString(buffer);
@@ -304,46 +396,14 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 		OutputDebugString(_T("\n"));
 	}
 	OutputDebugString(_T("---\n"));
-	_stprintf_s(buffer,_T("Spc: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
-	OutputDebugString(buffer);
-
-#endif //! _WIN32
-
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
-		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
-			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
-			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
-
-#ifdef _WIN32
-			if(uSpc != 0){
-				OutputDebugString(_T("■"));
-			}
-			else{
-				OutputDebugString(_T("□"));
-			}
-#endif //! _WIN32
-
-			if( (uSpc != 0) && (uHit != 0) ) {
-				//! 衝突あり
-				//! (ひとつでも検出した時点でループを抜ける)
-				lRes = 1;
-#ifdef _WIN32
-				OutputDebugString(_T("\n"));
-#endif //! _WIN32
-				return 1;
-			}
-			nBaseX++;
-		}
-//		nBaseX = nPos.x;
-		nBaseX = nFirstX;	//! 補正値を含んだ nX の最初の値
-		nBaseY++;
-#ifdef _WIN32
-		OutputDebugString(_T("\n"));
-#endif //! _WIN32
-	}
-#ifdef _WIN32
-	OutputDebugString(_T("---\n"));
-#endif //! _WIN32
-	return lRes;
+	return 0;
 }
+
+/*
+s16 TETCUR::CheckSptTetRot(const TETSPACE& p,s16 uIsLR,s16 uBottom)
+{
+	s16 nCurrent;
+	s16 nNext;
+}
+*/
 
