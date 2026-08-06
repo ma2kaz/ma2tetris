@@ -79,8 +79,7 @@ typedef struct tegTETCUR
 
 
 	s16 CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom);
-	s16 CheckSptTetDebeg_01(const TETSPACE& p,int& uOut);
-	s16 CheckSptTetDebeg_02(const TETSPACE& p,int& uOut);
+	s16 CheckSptTetDebug(const TETSPACE& p,int& uOut);
 
 } TETCUR;
 

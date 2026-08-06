@@ -291,8 +291,8 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 	nFirstX = nBaseX;
 
 #ifdef _WIN32
-//	CheckSptTetDebeg_01(p,uHit);
-//	CheckSptTetDebeg_02(p,uSpc);
+	CheckSptTetDebug( p, 0/*uHit*/ );
+	CheckSptTetDebug(p, 1/*uSpc*/);
 #endif //! _WIN32
 
 
@@ -316,7 +316,7 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 }
 
 
-s16 TETCUR::CheckSptTetDebeg_01(const TETSPACE& p,int& uOut)
+s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int& uOut)
 {
 	const TETSPACE* pTetSpace = &p;
 
@@ -331,20 +331,50 @@ s16 TETCUR::CheckSptTetDebeg_01(const TETSPACE& p,int& uOut)
 	int uHit = 0;
 	int uSpc = 0;
 
-
 	s16 nBaseX = nPos.x;
 	s16 nBaseY = nPos.y;
 	s16 nFirstX = 0;
 
 	TCHAR buffer[256];
+
+	// 1. uOutの値（モード）に応じてヘッダーと判定用のポインタを決定
+	const TCHAR* pPrefix = _T("Unknown");
+	const int* pCheckTarget = nullptr;
+
+	switch(uOut) {
+		case 0: // 旧 _01: Spcモード
+			pPrefix = _T("Spc");
+			pCheckTarget = &uSpc;
+			break;
+
+		case 1: // 旧 _02: Hitモード
+			pPrefix = _T("Hit");
+			pCheckTarget = &uHit;
+			break;
+
+		// 💡 今後拡張したい時は、ここに case 2, case 3 ... と追加していけます
+		// case 2:
+		//     pPrefix = _T("NewValue");
+		//     pCheckTarget = &uNewValue;
+		//     break;
+
+		default:
+			// 想定外の値が来た場合の安全対策
+			pCheckTarget = &uSpc;
+			break;
+	}
+
 	//! uHit の確認
-	_stprintf_s(buffer,_T("Spc: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
+	_stprintf_s(buffer,_T("%s: nBaseX(%d) nBaseY(%d)---\n"),pPrefix,nBaseX,nBaseY);
 	OutputDebugString(buffer);
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
-		for(nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
+
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
 			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
-			if(uSpc != 0){
+
+			// 2. 選択された変数の値をチェック（ポインタ経由で安全に参照）
+			if(pCheckTarget && *pCheckTarget != 0){
 				OutputDebugString(_T("■"));
 			}
 			else{
@@ -357,47 +387,6 @@ s16 TETCUR::CheckSptTetDebeg_01(const TETSPACE& p,int& uOut)
 	return 0;
 }
 
-
-s16 TETCUR::CheckSptTetDebeg_02(const TETSPACE& p,int& uOut)
-{
-	const TETSPACE* pTetSpace = &p;
-
-	u16 uBit[4] = {
-		15,11,7,3
-	};
-
-	s16 lRes = 0;
-	int nX = 0;
-	int nY = 0;
-
-	int uHit = 0;
-	int uSpc = 0;
-
-
-	s16 nBaseX = nPos.x;
-	s16 nBaseY = nPos.y;
-	s16 nFirstX = 0;
-
-	TCHAR buffer[256];
-	//! uHit の確認
-	_stprintf_s(buffer,_T("Hit: nBaseX(%d) nBaseY(%d)---\n"),nBaseX,nBaseY);
-	OutputDebugString(buffer);
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
-		for(nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
-			uHit = (*pOps >> (uBit[nY] - nX)) & 1;
-			uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
-			if(uHit != 0){
-				OutputDebugString(_T("■"));
-			}
-			else{
-				OutputDebugString(_T("□"));
-			}
-		}
-		OutputDebugString(_T("\n"));
-	}
-	OutputDebugString(_T("---\n"));
-	return 0;
-}
 
 /*
 s16 TETCUR::CheckSptTetRot(const TETSPACE& p,s16 uIsLR,s16 uBottom)
