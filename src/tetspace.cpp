@@ -52,7 +52,10 @@ void TETSPACE::Initialization(void)
 u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 {
 	//! 盤面(10)
-	return (uSpace[nCol] >> (10 - uPosX)) & 0x1;
+	if( nCol < 28 ) {
+		return (uSpace[nCol] >> (10 - uPosX)) & 0x1;
+	}
+	return 0;	//! 盤面外の値は0を返す
 }
 
 
@@ -291,10 +294,11 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 	nFirstX = nBaseX;
 
 #ifdef _WIN32
-	CheckSptTetDebug( p, 0/*uHit*/ );
-	CheckSptTetDebug(p, 1/*uSpc*/);
+	uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
+	CheckSptTetDebug(p, 0/*uSpc*/);
+	uHit = *pOps;
+	CheckSptTetDebug(p, 1/*uHit*/);
 #endif //! _WIN32
-
 
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
 		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
@@ -316,7 +320,7 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 }
 
 
-s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int& uOut)
+s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 {
 	const TETSPACE* pTetSpace = &p;
 
@@ -364,7 +368,6 @@ s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int& uOut)
 			break;
 	}
 
-	//! uHit の確認
 	_stprintf_s(buffer,_T("%s: nBaseX(%d) nBaseY(%d)---\n"),pPrefix,nBaseX,nBaseY);
 	OutputDebugString(buffer);
 
