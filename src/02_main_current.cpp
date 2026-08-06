@@ -515,7 +515,7 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 		if(uCurTet.CheckSptTet(uTetSpace,0,0) != 0) {
 			//! 衝突あり
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-			return 1;
+			return 1;p
 		}
 		else {
 */
