@@ -236,16 +236,16 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
 	u16 uBaseIdx = tetpat[nType].uBase;
 
 	//! 回転(指定値がオーバーしていた時の処理も行う)
-	s16 nRotIdx = nNewRot;
+	s16 nRotIdx = (nRot + nNewRot) % tetpat[nType].uRot;
 	//! nRotIdx が -1 の時に正の値に変換する必要がある
 	nRot = (nRotIdx + tetpat[nType].uRot) % tetpat[nType].uRot;
-
-	if( CheckSptTet(p,0,0) != 0 ) {
+/*
+	if( CheckSptTet(p,0,0,0) != 0 ) {
 		//! 
 		return 0;
 	}
-
-	return &uTetShp[uBaseIdx + nRotIdx];
+*/
+	return &uTetShp[uBaseIdx + nRot];
 }
 
 
@@ -259,7 +259,7 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
  *	@note	
  *
  */
-s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
+s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
 {
 	const TETSPACE* pTetSpace = &p;
 
@@ -277,7 +277,10 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 	int uHit = 0;
 	int uSpc = 0;
 	s16 nBaseX = nPos.x;
+	s16 nBaseY = nPos.y;
 	s16 nFirstX = 0;
+
+	//! 左右
 	if(uIsLR != 0) {
 		if(uIsLR >= 1) {
 			nBaseX += 1;
@@ -287,11 +290,21 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom)
 		}
 	}
 
-	s16 nBaseY = nPos.y;
+	//! 下
 	if(uBottom != 0) {
 		nBaseY += 1;
 	}
 	nFirstX = nBaseX;
+
+	//! 回転後のミノの形状を取得する
+	if(uIsNewRot != 0 ) {
+		if( uIsNewRot >= 1 ) {
+			pOps = SetOpsRot(p,uIsNewRot);
+		}
+		else if(uIsNewRot <= -1) {
+			pOps = SetOpsRot(p,uIsNewRot);
+		}
+	}
 
 #ifdef _WIN32
 	uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);

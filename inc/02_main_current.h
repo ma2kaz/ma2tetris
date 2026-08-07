@@ -55,6 +55,8 @@ class CurrentGames /*: public MainGameScene*/
 		u32     nScore = 0;             //! スコア
 		int     nHold = 0;              //! ホールドしているミノの種類(0はホールドしていない状態を表す)
 		int     nPause = 0;             //! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
+		int		nSensitivity = 10;		//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
+		int		nSensitivityCount = 0;	//! 操作の感度カウント
 
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
 		int nNext[3] = {

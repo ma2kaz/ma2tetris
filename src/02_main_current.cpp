@@ -397,44 +397,50 @@ void CurrentGames::KeyMainGame(void)
 
 	u16 nRes = 0;
 	if(nPause == 0){
-		//! ミノの回転と移動の処理
-		if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
-			nRes = UpdateFall();
-		}
+		//! 操作の感度を調整する
+		if(nSensitivityCount > (nSensitivity + 1)){
+			nSensitivityCount = 0;
 
-		//! 
-/*
-		if( uKeyDowns & (KEY_L | KEY_R) ){
-			// ホールド機能
-			if( nHold == 0 ){
+			//! ミノの回転と移動の処理
+			if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
+				nRes = UpdateFall();
+			}
+
+			//! 
+	/*
+			if( uKeyDowns & (KEY_L | KEY_R) ){
+				// ホールド機能
+				if( nHold == 0 ){
+				}
+			}
+	*/
+			if(uKeyDowns & KEY_A){
+				//! 時計周り
+				KeyRotate(1);
+			}
+			if(uKeyDowns & KEY_B){
+				//! 逆周り
+				KeyRotate(-1);
+			}
+
+			//! KeyHorizonCore関数の引数は 1 or -1 で指定する。
+			//! KEY_RIGHT or KEY_LEFT ではない。
+			if(uKeyDowns & KEY_LEFT ){
+				KeyHorizon( -1);	//! 左に移動
+			}
+			if(uKeyDowns & (KEY_RIGHT)){
+				KeyHorizon( 1);	//! 右に移動()
+			}
+
+			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			if(uKeyDowns & KEY_DOWN){
+				//! ソフトドロップ(速く落とす)
+			}
+			if(uKeyDowns & KEY_UP){
+				//! ハードドロップ(一瞬で落とす)
 			}
 		}
-*/
-		if(uKeyDowns & KEY_A){
-			//! 時計周り
-			KeyRotate(1);
-		}
-		if(uKeyDowns & KEY_B){
-			//! 逆周り
-			KeyRotate(-1);
-		}
-
-		//! KeyHorizonCore関数の引数は 1 or -1 で指定する。
-		//! KEY_RIGHT or KEY_LEFT ではない。
-		if(uKeyDowns & KEY_LEFT ){
-			KeyHorizon( -1);	//! 左に移動
-		}
-		if(uKeyDowns & (KEY_RIGHT)){
-			KeyHorizon( 1);	//! 右に移動()
-		}
-
-		// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-		if(uKeyDowns & KEY_DOWN){
-			//! ソフトドロップ(速く落とす)
-		}
-		if(uKeyDowns & KEY_UP){
-			//! ハードドロップ(一瞬で落とす)
-		}
+		nSensitivityCount++;
 	}
 }
 
@@ -484,7 +490,7 @@ s16 CurrentGames::KeyHorizon(const s16 uIsLR)
 
 	//! 移動フラグが立っていたら座標を更新
 	if(uShouldMove != 0){
-		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0) != 0) {
+		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0,0) != 0) {
 			//! 衝突あり
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return 1;
@@ -511,16 +517,11 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 	//! (uIsCW) ? KEY_A : KEY_B;
 	if(uIsCW == 1) {
 		//! 時計周り(KEY_A)
-/*
-		if(uCurTet.CheckSptTet(uTetSpace,0,0) != 0) {
+		if(uCurTet.CheckSptTet(uTetSpace,0,0,1) != 0) {
 			//! 衝突あり
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-			return 1;p
+			return uIsCW;
 		}
-		else {
-*/
-			uCurTet.pOps = uCurTet.SetOpsRot(uTetSpace,uCurTet.nRot + 1);
-//		}
 	}
 	else if(uIsCW == -1) {
 		//! 逆周り(KEY_B)
