@@ -239,12 +239,6 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
 	s16 nRotIdx = (nRot + nNewRot) % tetpat[nType].uRot;
 	//! nRotIdx が -1 の時に正の値に変換する必要がある
 	nRot = (nRotIdx + tetpat[nType].uRot) % tetpat[nType].uRot;
-/*
-	if( CheckSptTet(p,0,0,0) != 0 ) {
-		//! 
-		return 0;
-	}
-*/
 	return &uTetShp[uBaseIdx + nRot];
 }
 
@@ -297,12 +291,17 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
 	nFirstX = nBaseX;
 
 	//! 回転後のミノの形状を取得する
+	int nBeforeRot = 0;
 	if(uIsNewRot != 0 ) {
 		if( uIsNewRot >= 1 ) {
 			pOps = SetOpsRot(p,uIsNewRot);
+			//! 回転前のミノの形状に戻すための値を保持する
+			nBeforeRot = -1;
 		}
 		else if(uIsNewRot <= -1) {
 			pOps = SetOpsRot(p,uIsNewRot);
+			//! 回転前のミノの形状に戻すための値を保持する
+			nBeforeRot = 1;
 		}
 	}
 
@@ -321,6 +320,7 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
 			if( (uSpc != 0) && (uHit != 0) ) {
 				//! 衝突あり
 				//! (ひとつでも検出した時点でループを抜ける)
+				pOps = SetOpsRot(p,nBeforeRot);
 				lRes = 1;
 				return 1;
 			}
@@ -333,6 +333,15 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
 }
 
 
+/*!
+ *	@fn
+ *  @brief  盤面とミノを判定チェック関数(デバッグ用)
+ *	@param	const TETSPACE& p
+ *	@param	int uOut ... 0:Spcモード / 1:Hitモード
+ *	@return	s16 ... 0
+ *	@note
+ *
+ */
 s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 {
 	const TETSPACE* pTetSpace = &p;

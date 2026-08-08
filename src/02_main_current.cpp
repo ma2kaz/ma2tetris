@@ -525,7 +525,13 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 	}
 	else if(uIsCW == -1) {
 		//! 逆周り(KEY_B)
-		uCurTet.pOps = uCurTet.SetOpsRot(uTetSpace,uCurTet.nRot - 1);
+//		uCurTet.pOps = uCurTet.SetOpsRot(uTetSpace,uCurTet.nRot - 1);
+		if(uCurTet.CheckSptTet(uTetSpace,0,0,1) != 0) {
+			//! 衝突あり
+			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			return uIsCW;
+		}
+
 	}
 	return uIsCW;
 }
