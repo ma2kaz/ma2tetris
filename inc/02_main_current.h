@@ -131,6 +131,7 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 操作関係の処理
 		void KeyMainGame(void);
+		s16  KeyDirectional(const s16 uIsLR,const s16 uIsUB);
 		s16  KeyHorizon(const s16 uIs);
 		s16  KeyRotate(const s16 uIsCW);
 

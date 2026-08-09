@@ -183,15 +183,15 @@ u16 CurrentGames::UpdateFall(void)
 	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 	//! 現在動かしているミノの状態更新
 	s16 nChk = 0;
-#if 0
+#if 1
 	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
-	nChk = uCurTet.CheckSptTet(uTetSpace,0,1);
+	nChk = uCurTet.CheckSptTet(uTetSpace,0,1,0);
 #endif //! 機能確認のため一時的に無効にするS
 
 	//! 現在落としているテトと既に配置されているテトの衝突判定
 	if( nChk == 0 ){
 		//! 衝突なし
-#if 0
+#if 1
 		//! 落下可能 - 落下タイプ(NES or Guidelines)
 		UpdateFall_NES();
 		//	UpdateFall_Guidelines();
@@ -423,7 +423,6 @@ void CurrentGames::KeyMainGame(void)
 				KeyRotate(-1);
 			}
 
-			//! KeyHorizonCore関数の引数は 1 or -1 で指定する。
 			//! KEY_RIGHT or KEY_LEFT ではない。
 			if(uKeyDowns & KEY_LEFT ){
 				KeyHorizon( -1);	//! 左に移動
@@ -435,6 +434,7 @@ void CurrentGames::KeyMainGame(void)
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			if(uKeyDowns & KEY_DOWN){
 				//! ソフトドロップ(速く落とす)
+				KeyDirectional( 1);
 			}
 			if(uKeyDowns & KEY_UP){
 				//! ハードドロップ(一瞬で落とす)
@@ -505,6 +505,68 @@ s16 CurrentGames::KeyHorizon(const s16 uIsLR)
 
 /*!
  *  @fn
+ *  @brief  十字キーの操作(ミノの操作)
+ *  @param  uIsLR ... 左:-1, 右:1
+ *  @param  uIsUB ... 上:-1, 下:1
+ *	@return	0 ... 衝突なし / 1 ... 衝突あり
+ *	@note	- KEY_RIGHT(16), KEY_LEFT(32), 
+ *			  KEY_UP(64), KEY_DOWN(128) と 
+ *			- uIsLR(左:-1, 右:1), 
+ *			  uIsUB(上(ハードドロップ):-1,下(ソフトドロップ):1) を
+ *			混同しないように気をつける
+ *
+ */
+s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
+{
+	u16 uKeys = 0; // (uIsLR) ? KEY_RIGHT : KEY_LEFT;
+	u16 uShouldMove = 0;
+	if(uIsLR == 1) {
+		uShouldMove = 1;
+		uKeys = KEY_RIGHT;
+	}
+	else if(uIsLR == -1){
+		uShouldMove = -1;
+		uKeys = KEY_LEFT;
+	}
+
+#ifdef _WIN32
+#else
+	if(uKeyDowns & uKeys){
+		//! 1. 押した瞬間に移動
+		uShouldMove = uKeys;
+		nDASTimer = 0;
+		nARRTimer = 0; // ARRもリセットしておくと挙動が安定します
+	}
+	else if(uKeyHelds & uKeys){
+		//! 2. 長押しによる連続移動
+		nDASTimer++;
+		if(nDASTimer > DAS){
+			nARRTimer++;
+			if(nARRTimer >= ARR){
+				uShouldMove = 1;
+				nARRTimer = 0;
+			}
+		}
+	}
+#endif //! _WIN32
+
+	//! 移動フラグが立っていたら座標を更新
+	if(uShouldMove != 0){
+		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0,0) != 0) {
+			//! 衝突あり
+			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			return 1;
+		}
+		else {
+			uCurTet.nPos.x += uIsLR;
+		}
+	}
+	return 0;
+}
+
+
+/*!
+ *  @fn
  *  @brief  A・Bキーの操作(ミノの回転)
  *  @param  uIsCW ... uIsCW(Bボタン:-1, Aボタン:1)
  *	@return	0 ... 衝突なし / 1 ... 衝突あり
@@ -525,7 +587,6 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 	}
 	else if(uIsCW == -1) {
 		//! 逆周り(KEY_B)
-//		uCurTet.pOps = uCurTet.SetOpsRot(uTetSpace,uCurTet.nRot - 1);
 		if(uCurTet.CheckSptTet(uTetSpace,0,0,1) != 0) {
 			//! 衝突あり
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
