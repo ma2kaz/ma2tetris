@@ -77,6 +77,8 @@ typedef struct tegTETCUR
 	const u16* SetOpsType(u16 uType);
 	const u16* SetOpsRot(const TETSPACE& p,s16 uRot);
 
+	void ToTetSpace(TETSPACE& p) const;
+	void ToTetSpaceAll(TETSPACE& p) const;
 
 	s16 CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot);
 	s16 CheckSptTetDebug(const TETSPACE& p,int uOut);

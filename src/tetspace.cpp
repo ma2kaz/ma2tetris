@@ -92,24 +92,24 @@ u16 TETSPACE::GetTetSpaceGUI(u16 nCol,u16 uPosX) const
 /*!
  *  @fn
  *  @brief  ミノの盤面・底辺の特定の値を設定する
- *  @param  nCol ... 盤面の列番号(0-27)
+ *  @param  nY ... 盤面の列番号(0-27)
  *  @param  uValue ... 設定したい値
  *
  */
-void TETSPACE::SetTetSpace(u16 nCol, u16 uValue)
+void TETSPACE::SetTetSpace(u16 nY, u16 uValue)
 {
-	uSpace[nCol] = (uSpace[nCol] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 }
 
 
 /*!
  *  @fn
  *  @brief  ミノの盤面・底辺の特定の行をすべて変更する
- *  @param  nCol ... 盤面の列番号(0-27)
+ *  @param  nY ... 盤面の列番号(0-27)
  *  @param  uValue ... 設定したい値(0 or 1)
  *
  */
-void TETSPACE::SetTetSpaceAll(u16 nCol,u16 uValue)
+void TETSPACE::SetTetSpaceAll(u16 nY,u16 uValue)
 {
 	//! ★１行すべて変更
 	if( uValue == 0 ) {
@@ -118,7 +118,7 @@ void TETSPACE::SetTetSpaceAll(u16 nCol,u16 uValue)
 	else {
 		uValue = 0x7FE;	//! 10列すべて
 	}
-	uSpace[nCol] = (uSpace[nCol] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 }
 
 
@@ -131,7 +131,7 @@ void TETSPACE::SetTetSpaceAll(u16 nCol,u16 uValue)
  *	@note   座標は左から右に1-10までの範囲(左右に1ビットの壁があるため)
  *
  */
-void TETSPACE::SetCurTetPos(u16 nCol,u16 uPosX, u16 uValue)
+void TETSPACE::SetCurTetPos(u16 nY,u16 uPosX, u16 uValue)
 {
 	u16 uBitPos = 10 - uPosX;
     u16 uTargetBit = (1 << uBitPos);
@@ -139,11 +139,11 @@ void TETSPACE::SetCurTetPos(u16 nCol,u16 uPosX, u16 uValue)
     if( (uTargetBit & TET_FIELD_MASK) != 0 ){
         if(uValue == 0) {
             // 対象ビットを強制的に0にする
-            uSpace[nCol] &= ~uTargetBit;
+            uSpace[nY] &= ~uTargetBit;
         }
         else {
             // 対象ビットを強制的に1にする
-            uSpace[nCol] |= uTargetBit;
+            uSpace[nY] |= uTargetBit;
         }
     }
 }
@@ -241,6 +241,53 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
 	nRot = (nRotIdx + tetpat[nType].uRot) % tetpat[nType].uRot;
 	return &uTetShp[uBaseIdx + nRot];
 }
+
+
+/*!
+ *	@fn
+ *  @brief  ミノの情報を盤面に反映させる関数
+ *  @param  p ... 反映先の盤面
+ *
+ */
+void TETCUR::ToTetSpace(TETSPACE& p) const
+{
+//	*pOps;
+	u16 nTet = 0;
+	u16 uBit[4] = {
+		15, 11, 7, 3
+	};
+
+	p.GetTetSpaceBit(nPos.y,nPos.x);
+	int nX = 0;
+	int nY = 0;
+	s16 nBaseX = nPos.x;
+	s16 nBaseY = nPos.y;
+	s16 nFirstX = nBaseX;
+	for(nY = 0;nY < TET_SQUARE_SIZE_Y;nY++){
+		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
+			if(nTet != 0) {
+				p.SetCurTetPos(nBaseY,nBaseX,1);				
+			}
+			nBaseX++;
+		}
+		nBaseX = nFirstX;	//! 補正値を含んだ nX の最初の値
+		nBaseY++;
+	}
+}
+
+
+
+/*!
+ *	@fn
+ *  @brief  ミノの情報を盤面に反映させる関数
+ *  @param  p ... 反映先の盤面
+ *
+ */
+void TETCUR::ToTetSpaceAll(TETSPACE& p) const
+{
+	p.GetTetSpaceBitAll(nPos.y);
+}
+
 
 
 /*!

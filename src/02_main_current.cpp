@@ -55,6 +55,9 @@ int CurrentGames::GameProc(void)
 			//!
 			//!  - 現在落としているテトと既に配置されているテトの衝突判定
 			//!		CheckFall関数
+			
+			//! 消去する行
+			
 		}
 
 		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
@@ -335,7 +338,7 @@ int CurrentGames::CheckFall(void)
 		UpdateLineFilled();
 
 		//KeyHorizon();
-#if 0
+#if 1
 		//! 次のテトに変更
 		UpdateNext();
 #endif //! 一時的の無効
