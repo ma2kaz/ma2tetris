@@ -434,10 +434,11 @@ void CurrentGames::KeyMainGame(void)
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			if(uKeyDowns & KEY_DOWN){
 				//! ソフトドロップ(速く落とす)
-				KeyDirectional( 1);
+				KeyDirectional(0, 1);
 			}
 			if(uKeyDowns & KEY_UP){
 				//! ハードドロップ(一瞬で落とす)
+				KeyDirectional(0,-1);
 			}
 		}
 		nSensitivityCount++;
@@ -529,6 +530,15 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 		uKeys = KEY_LEFT;
 	}
 
+	if(uIsUB == 1){
+		uShouldMove = 1;
+		uKeys = KEY_DOWN;
+	}
+	else if(uIsUB == -1){
+		uShouldMove = -1;
+		uKeys = KEY_UP;
+	}
+
 #ifdef _WIN32
 #else
 	if(uKeyDowns & uKeys){
@@ -552,6 +562,7 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 
 	//! 移動フラグが立っていたら座標を更新
 	if(uShouldMove != 0){
+		//! 判定は 左右と上下で別に行う
 		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0,0) != 0) {
 			//! 衝突あり
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
@@ -560,6 +571,16 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 		else {
 			uCurTet.nPos.x += uIsLR;
 		}
+
+		if(uCurTet.CheckSptTet(uTetSpace,0,uIsUB,0) != 0) {
+			//! 衝突あり
+			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			return 1;
+		}
+		else {
+			uCurTet.nPos.y += uIsLR;
+		}
+
 	}
 	return 0;
 }
