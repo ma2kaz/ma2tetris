@@ -425,10 +425,12 @@ void CurrentGames::KeyMainGame(void)
 
 			//! KEY_RIGHT or KEY_LEFT ではない。
 			if(uKeyDowns & KEY_LEFT ){
-				KeyHorizon( -1);	//! 左に移動
+				//! 左に移動
+				KeyDirectional(-1,0);
 			}
 			if(uKeyDowns & (KEY_RIGHT)){
-				KeyHorizon( 1);	//! 右に移動()
+				//! 右に移動
+				KeyDirectional(1,0);
 			}
 
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
@@ -443,64 +445,6 @@ void CurrentGames::KeyMainGame(void)
 		}
 		nSensitivityCount++;
 	}
-}
-
-
-/*!
- *  @fn
- *  @brief  左・右キーの操作
- *  @param  uIsLR ... uIsLR(左:-1, 右:1)
- *	@return	0 ... 衝突なし / 1 ... 衝突あり
- *	@note	KEY_RIGHT(16), KEY_LEFT(32) と
- *			uIsLR(左:-1, 右:1)を混同しないように気をつける
- *
- */
-s16 CurrentGames::KeyHorizon(const s16 uIsLR)
-{
-	u16 uKeys = 0; // (uIsLR) ? KEY_RIGHT : KEY_LEFT;
-	u16 uShouldMove = 0;
-	if(uIsLR == 1) {
-		uShouldMove = 1;
-		uKeys = KEY_RIGHT;
-	}
-	else if(uIsLR == -1){
-		uShouldMove = -1;
-		uKeys = KEY_LEFT;
-	}
-
-#ifdef _WIN32
-#else
-	if(uKeyDowns & uKeys){
-		//! 1. 押した瞬間に移動
-		uShouldMove = uKeys;
-		nDASTimer = 0;
-		nARRTimer = 0; // ARRもリセットしておくと挙動が安定します
-	}
-	else if(uKeyHelds & uKeys){
-		//! 2. 長押しによる連続移動
-		nDASTimer++;
-		if(nDASTimer > DAS){
-			nARRTimer++;
-			if(nARRTimer >= ARR){
-				uShouldMove = 1;
-				nARRTimer = 0;
-			}
-		}
-	}
-#endif //! _WIN32
-
-	//! 移動フラグが立っていたら座標を更新
-	if(uShouldMove != 0){
-		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0,0) != 0) {
-			//! 衝突あり
-			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-			return 1;
-		}
-		else {
-			uCurTet.nPos.x += uIsLR;
-		}
-	}
-	return 0;
 }
 
 
@@ -571,16 +515,17 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 		else {
 			uCurTet.nPos.x += uIsLR;
 		}
+	}
 
+	if(uShouldMove != 0){
 		if(uCurTet.CheckSptTet(uTetSpace,0,uIsUB,0) != 0) {
 			//! 衝突あり
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return 1;
 		}
 		else {
-			uCurTet.nPos.y += uIsLR;
+			uCurTet.nPos.y += uIsUB;
 		}
-
 	}
 	return 0;
 }
