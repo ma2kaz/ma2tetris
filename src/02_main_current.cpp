@@ -273,18 +273,37 @@ void CurrentGames::UpdateLineFilled(void)
 	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
 	u16 uNewData = 0x0;			//! 書き込むデータ(消去時はすべて0)
 	u16 uTargetBits = 0;		//! 盤面の10ビットだけを抽出した値
-
 	s16 nLine = 0;
+
+	//! 盤面で消去する行の番号(-1の場合は無効)
+	int n = 0;
+	s16 nTetLine[4] = {
+		-1,-1,-1,-1
+	};
+
+	//! 消去する行を特定する
 	for(nLine = 24; nLine >= 0; nLine--){
 		//! 10ビットすべてにブロックがある（＝マスク値と同じ）か判定
+		if(n > 3) {
+			break;
+		}
 		if(uTetSpace.GetTetSpaceBitAll(nLine) == TET_FIELD_MASK){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
-			uTetSpace.SetTetSpaceAll(nLine,uNewData);
+//			uTetSpace.SetTetSpaceAll(nLine,uNewData);
 
-			// TODO: ここにスコア加算や、上の行を下に落とす処理を入れる
+			nTetLine[n] = nLine;
+			n++;
 		}
 	}
+
+	//! 消去する行を処理する
+	for(n = 0; n < 4; n++) {
+		if( nTetLine[n] == -1) {
+			break;
+		}
+	}
+
 }
 
 

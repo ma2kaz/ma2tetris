@@ -21,6 +21,17 @@
 #include "tetspace.h"
 
 
+ //! nY=0 で 15,14,13,12 を参照
+ //! nY=1 で 11,10, 9, 8 を参照
+ //! nY=2 で  7, 6, 5, 4 を参照
+ //! nY=3 で  3, 2, 1, 0 を参照
+u16 uBit[4] = {
+	15,11,7,3
+};
+
+
+
+
  /*!
   *  @fn
   *  @brief  ミノの盤面・底辺の初期化
@@ -43,17 +54,17 @@ void TETSPACE::Initialization(void)
 /*!
  *  @fn
  *  @brief  ミノの盤面・底辺の特定の値を取得する
- *  @param  nCol ... 盤面の列番号(0-27)
- *  @param  uPosX ... 取得したい位置のX座標(0-9)
+ *  @param  nY ... 盤面の列番号(0-27)
+ *  @param  uX ... 取得したい位置のX座標(0-9)
  *	@return u16 ... 取得した値
  *	@note	2進数での盤面に対応した処理
  *
  */
-u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
+u16 TETSPACE::GetTetSpaceBit(u16 nY,u16 uX) const
 {
 	//! 盤面(10)
-	if( nCol < 28 ) {
-		return (uSpace[nCol] >> (10 - uPosX)) & 0x1;
+	if( nY < 28 ) {
+		return (uSpace[nY] >> (10 - uX)) & 0x1;
 	}
 	return 0;	//! 盤面外の値は0を返す
 }
@@ -62,30 +73,30 @@ u16 TETSPACE::GetTetSpaceBit(u16 nCol,u16 uPosX) const
 /*!
  *  @fn
  *  @brief  
- *  @param  nCol ... 盤面の列番号(0-27)
+ *  @param  nY ... 盤面の列番号(0-27)
  *	@return u16 ... 取得した値
  *	@note	
  *
  */
-u16 TETSPACE::GetTetSpaceBitAll(u16 nCol) const
+u16 TETSPACE::GetTetSpaceBitAll(u16 nY) const
 {
 	//! 左側壁を考慮する
-	return (uSpace[nCol] & 0x7FE);
+	return (uSpace[nY] & TET_FIELD_MASK);
 }
 
 
 /*!
  *  @fn
  *  @brief  ミノの盤面・底辺の特定の値を取得する
- *  @param  nCol ... 盤面の列番号(0-27)
- *  @param  uPosX ... 取得したい位置のX座標(0-9)
+ *  @param  nY ... 盤面の列番号(0-27)
+ *  @param  uX ... 取得したい位置のX座標(0-9)
  *	@return u16 ... 取得した値
  *	@note	WindowsなどBMPでの盤面に対応した処理
  *
  */
-u16 TETSPACE::GetTetSpaceGUI(u16 nCol,u16 uPosX) const
+u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
 {
-	return (uSpace[nCol] >> (10 - uPosX)) & 0x1;
+	return (uSpace[nY] >> (10 - uX)) & 0x1;
 }
 
 
@@ -116,7 +127,7 @@ void TETSPACE::SetTetSpaceAll(u16 nY,u16 uValue)
 		uValue = 0;
 	}
 	else {
-		uValue = 0x7FE;	//! 10列すべて
+		uValue = TET_FIELD_MASK;	//! 10列すべて
 	}
 	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 }
@@ -125,7 +136,7 @@ void TETSPACE::SetTetSpaceAll(u16 nY,u16 uValue)
 /*!
  *  @fn
  *  @brief  ミノの盤面・底辺の特定の位置の値を設定する
- *  @param  nCol ... 盤面の列番号(0-27)
+ *  @param  nY ... 盤面の列番号(0-27)
  *  @param  uPosX ... 設定したい位置のX座標(1-10)
  *  @param  uValue ... 設定したい値(0 or 1)
  *	@note   座標は左から右に1-10までの範囲(左右に1ビットの壁があるため)
@@ -251,11 +262,7 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
  */
 void TETCUR::ToTetSpace(TETSPACE& p) const
 {
-//	*pOps;
 	u16 nTet = 0;
-	u16 uBit[4] = {
-		15, 11, 7, 3
-	};
 
 	p.GetTetSpaceBit(nPos.y,nPos.x);
 	int nX = 0;
@@ -303,14 +310,6 @@ void TETCUR::ToTetSpaceAll(TETSPACE& p) const
 s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
 {
 	const TETSPACE* pTetSpace = &p;
-
-	//! nY=0 で 15,14,13,12 を参照
-	//! nY=1 で 11,10, 9, 8 を参照
-	//! nY=2 で  7, 6, 5, 4 を参照
-	//! nY=3 で  3, 2, 1, 0 を参照
-	u16 uBit[4] = {
-		15, 11, 7, 3
-	};
 
 	s16 lRes = 0;
 	int nX = 0;
@@ -393,10 +392,6 @@ s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 {
 	const TETSPACE* pTetSpace = &p;
 
-	u16 uBit[4] = {
-		15,11,7,3
-	};
-
 	s16 lRes = 0;
 	int nX = 0;
 	int nY = 0;
@@ -425,7 +420,7 @@ s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 			pCheckTarget = &uHit;
 			break;
 
-		// 💡 今後拡張したい時は、ここに case 2, case 3 ... と追加していけます
+		//! 今後拡張したい時は、ここに case 2, case 3 ... と追加していけます
 		// case 2:
 		//     pPrefix = _T("NewValue");
 		//     pCheckTarget = &uNewValue;
@@ -458,13 +453,4 @@ s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 	OutputDebugString(_T("---\n"));
 	return 0;
 }
-
-
-/*
-s16 TETCUR::CheckSptTetRot(const TETSPACE& p,s16 uIsLR,s16 uBottom)
-{
-	s16 nCurrent;
-	s16 nNext;
-}
-*/
 
