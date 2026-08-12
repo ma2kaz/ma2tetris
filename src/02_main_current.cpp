@@ -46,15 +46,21 @@ int CurrentGames::GameProc(void)
 		//! ゲーム動いている時だけ UpdateFall() を呼び出す
 		if(nPause == 0){
 			//! 自然落下の処理(UpdateFall関数)では以下の処理を呼んでいる
-			UpdateFall();
-			//!  - 落下タイプ(NES or Guidelines)
-			//!		UpdateFall_*関数
-			//!
-			//!  - 現在動かしているミノの状態更新
-			//!		UpdateFall関数
-			//!
-			//!  - 現在落としているテトと既に配置されているテトの衝突判定
-			//!		CheckFall関数
+
+			if( UpdateFall() != 0 ) {
+				//!  - 落下タイプ(NES or Guidelines)
+				//!		UpdateFall_*関数
+				//!
+				//!  - 現在動かしているミノの状態更新
+				//!		UpdateFall関数
+				//!
+				//!  - 現在落としているテトと既に配置されているテトの衝突判定
+				//!		CheckFall関数
+				
+				//! Memo
+				//! UpdateFall -> CheckFall -> CanMoveDown -> UpdateLineFilled -> UpdateNext
+
+			}
 			
 			//! 消去する行
 			
@@ -176,45 +182,6 @@ void CurrentGames::InitTetField( void )
 
 /*!
  *  @fn
- *  @brief  ミノの自然落下
- *	@return	
- *  @note	
- *
- */
-u16 CurrentGames::UpdateFall(void)
-{
-	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
-	//! 現在動かしているミノの状態更新
-	s16 nChk = 0;
-#if 1
-	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
-	nChk = uCurTet.CheckSptTet(uTetSpace,0,1,0);
-#endif //! 機能確認のため一時的に無効にするS
-
-	//! 現在落としているテトと既に配置されているテトの衝突判定
-	if( nChk == 0 ){
-		//! 衝突なし
-#if 1
-		//! 落下可能 - 落下タイプ(NES or Guidelines)
-		UpdateFall_NES();
-		//	UpdateFall_Guidelines();
-#endif //! _DEBUG
-	}
-	else {
-		//! 衝突あり(=落下しない)
-	}
-
-	if(nChk != 0){
-		//! 衝突後の猶予状態
-		CheckFall();
-		return 1;
-	}
-	return 0;
-}
-
-
-/*!
- *  @fn
  *  @brief  NESスタイルの自然落下処理
  *  @note   NESスタイルの自然落下処理は、重力(１フレームあたりの落下量)を整数で管理し、
  *          落下量が1以上になったときにテトリミノを落下させる方法で実装する
@@ -259,6 +226,46 @@ void CurrentGames::UpdateFall_Guidelines( void )
     //! 使った整数部分を消す
     fallAccum.ClearInteger();
 */
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ミノの自然落下
+ *	@return
+ *  @note
+ *
+ */
+u16 CurrentGames::UpdateFall(void)
+{
+	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+	//! 現在動かしているミノの状態更新
+	s16 nChk = 0;
+#if 1
+	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
+	nChk = uCurTet.CheckSptTet(uTetSpace,0,1,0);
+#endif //! 機能確認のため一時的に無効にするS
+
+	//! 現在落としているテトと既に配置されているテトの衝突判定
+	if(nChk == 0){
+		//! 衝突なし
+#if 1
+		//! 落下可能 - 落下タイプ(NES or Guidelines)
+		UpdateFall_NES();
+		//	UpdateFall_Guidelines();
+#endif //! _DEBUG
+	}
+	else {
+		//! 衝突あり(=落下しない)
+		
+	}
+
+	if(nChk != 0){
+		//! 衝突後の猶予状態
+		CheckFall();
+		return 1;
+	}
+	return 0;
 }
 
 
@@ -309,6 +316,26 @@ void CurrentGames::UpdateLineFilled(void)
 
 /*!
  *  @fn
+ *  @brief	盤面側(BG1)にテトを書き込む
+ *  @note   UpdateNext関数の前に呼び出す
+ *
+ */
+void CurrentGames::UpdateConfirm(void)
+{
+
+	uCurTet.ToTetSpace(uTetSpace);
+
+/*
+	//! 盤面側(BG1)にテトを書き込む
+	UpdateLineFilled();
+	//! 次のテトに変更
+	UpdateNext();
+*/
+}
+
+
+/*!
+ *  @fn
  *  @brief	次のテトに変更
  *  @note   動かしているテトが既に盤面にあるテトで動かせなくなり
  *			次のテトを準備する時に UpdateNext関数を使う
@@ -332,7 +359,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
 
 	//! ミノ(BG1側)の状態更新
-	UpdateFall();
+//	UpdateFall();
 }
 
 
@@ -352,6 +379,7 @@ int CurrentGames::CheckFall(void)
 	//! ミノの移動猶予判定
 	if(CanMoveDown() == 0) {
 		//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
+		UpdateConfirm();
 
 		//! 盤面側(BG1)にテトを書き込む
 		UpdateLineFilled();

@@ -120,6 +120,7 @@ class CurrentGames /*: public MainGameScene*/
 		u16  UpdateFall(void);
 		void UpdateFall_NES(void);
 		void UpdateFall_Guidelines( void );
+		void UpdateConfirm(void);
 		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
