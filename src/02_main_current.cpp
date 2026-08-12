@@ -290,7 +290,7 @@ void CurrentGames::UpdateLineFilled(void)
 		if(uTetSpace.GetTetSpaceBitAll(nLine) == TET_FIELD_MASK){
 			//! 一行全て埋まっている
 			//! その行の10ビットだけを uNewData (0x0) に書き換える
-//			uTetSpace.SetTetSpaceAll(nLine,uNewData);
+			uTetSpace.SetTetSpaceAll(nLine,uNewData);
 
 			nTetLine[n] = nLine;
 			n++;
@@ -356,7 +356,6 @@ int CurrentGames::CheckFall(void)
 		//! 盤面側(BG1)にテトを書き込む
 		UpdateLineFilled();
 
-		//KeyHorizon();
 #if 1
 		//! 次のテトに変更
 		UpdateNext();
