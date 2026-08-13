@@ -71,8 +71,10 @@ typedef struct tegTETCUR
 	s16				nRot;		//! 今の(回転)
 
 	//! メンバ関数
-	s16 GetPosX(void);
 	s16 GetPosY(void);
+	s16 GetPosX(void);
+	u16 GetOps(void);
+
 	const u16* SetOps(u16 uIdx,u16 uRot);
 	const u16* SetOpsType(u16 uType);
 	const u16* SetOpsRot(const TETSPACE& p,s16 uRot);

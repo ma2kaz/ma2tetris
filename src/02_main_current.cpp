@@ -164,16 +164,16 @@ void CurrentGames::InitTetField( void )
 		uTetSpace.SetTetSpace(1, 0);
 		uTetSpace.SetTetSpace(2, 0);
 		uTetSpace.SetTetSpace(3, 0);
-		uTetSpace.SetTetSpace(4, 0b0000011000);
-		uTetSpace.SetTetSpace(5, 0b1000011000);
+		uTetSpace.SetTetSpace(4, 0b0000000000);
+		uTetSpace.SetTetSpace(5, 0b0000000000);
 
-		uTetSpace.SetTetSpace(6, 0b0000010000);
-		uTetSpace.SetTetSpace(7, 0b0000010000);
-		uTetSpace.SetTetSpace(8, 0b1000010000);
-		uTetSpace.SetTetSpace(9, 0b1100110000);
+		uTetSpace.SetTetSpace(6, 0b0000111111);
+		uTetSpace.SetTetSpace(7, 0b1000011111);
+		uTetSpace.SetTetSpace(8, 0b0000111111);
+		uTetSpace.SetTetSpace(9, 0b0000111111);
 
-		uTetSpace.SetTetSpace(23, 0b1111111011);
-		uTetSpace.SetTetSpace(24, 0b1110000000);
+		uTetSpace.SetTetSpace(23, 0b0000000000);
+		uTetSpace.SetTetSpace(24, 0b0000111111);
 		uTetSpace.SetTetSpace(25, 0xffff);	//! 底辺
 	}
 
@@ -278,6 +278,76 @@ u16 CurrentGames::UpdateFall(void)
 void CurrentGames::UpdateLineFilled(void)
 {
 	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
+	u16 uNewData = 0x0;			//! 空の行
+	u16 uTargetBits = 0;			//! 盤面の10ビットだけを抽出した値
+
+	//! 消去する行の番号
+	s16 nTetLine[4] = {
+		-1,-1,-1,-1
+	};
+
+	int n = 0;
+	s16 nLine = 0;
+
+	//!----------------------------------------
+	//! 1. 消去する行を探す
+	//!----------------------------------------
+	for(nLine = 23; nLine >= 0; nLine--) {
+
+		//! 4行見つかったら終了
+		if(n >= 4) {
+			break;
+		}
+
+		//! その行の10ビットを取得
+		uTargetBits = uTetSpace.GetTetSpaceBitAll(nLine);
+
+		//! 1行すべて埋まっているか？
+		if(uTargetBits == uMask) {
+
+			//! 消去対象の行番号を保存
+			nTetLine[n] = nLine;
+
+			//! 行を空にする
+			uTetSpace.SetTetSpaceAll(nLine,uNewData);
+
+			n++;
+		}
+	}
+
+
+	//!----------------------------------------
+	//! 2. 消去した行の上を下へ詰める
+	//!----------------------------------------
+	int nDel = 0;
+	u16 uData = 0;
+
+	for(n = 0; n < 4; n++) {
+		//! 消去対象がもうない
+		if(nTetLine[n] == -1) {
+			break;
+		}
+		uData = 0;
+		nDel = nTetLine[n];
+
+		//! 消去した行より上を1行ずつ下へ移動
+		for(nLine = nDel; nLine > 0; nLine--) {
+			//! 1つ上の行を取得
+			uData = uTetSpace.GetTetSpaceBitAll(nLine - 1);
+
+			//! 現在の行へコピー
+			uTetSpace.SetTetSpaceAll(nLine,uData);
+		}
+
+		//! 一番上を空にする
+//		uTetSpace.SetTetSpaceAll(0,uNewData);
+	}
+}
+
+/*
+void CurrentGames::UpdateLineFilled(void)
+{
+	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
 	u16 uNewData = 0x0;			//! 書き込むデータ(消去時はすべて0)
 	u16 uTargetBits = 0;		//! 盤面の10ビットだけを抽出した値
 	s16 nLine = 0;
@@ -304,15 +374,30 @@ void CurrentGames::UpdateLineFilled(void)
 		}
 	}
 
+
 	//! 消去する行を処理する
+	int nDel = 0;
+	u16 uData = 0;
 	for(n = 0; n < 4; n++) {
-		if( nTetLine[n] == -1) {
+		if(nTetLine[n] == -1) {
 			break;
 		}
+		nDel = nTetLine[n];
+
+		// nDelより上を1行ずつ下へ
+		for(nLine = nDel; nLine > 0; nLine--) {
+			// Y=nLine-1 のデータを取得
+			uData = uTetSpace.GetTetSpaceBitAll(nLine - 1);
+
+			// Y=nLine にコピー
+			uTetSpace.SetTetSpaceAll(nLine,uData);
+		}
+		// 一番上を空にする
+		uTetSpace.SetTetSpaceAll(0,0);
 	}
 
 }
-
+*/
 
 /*!
  *  @fn

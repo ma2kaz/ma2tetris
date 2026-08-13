@@ -156,7 +156,8 @@ void TETSPACE::SetTetSpaceAll(u16 nY,u16 uValue)
 	else {
 		uValue = TET_FIELD_MASK;	//! 10列すべて
 	}
-	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+//	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | (uValue & TET_FIELD_MASK);
 }
 
 
@@ -186,6 +187,11 @@ s16 TETCUR::GetPosY(void)
 	return nPos.y;
 }
 
+
+u16 TETCUR::GetOps(void)
+{
+	return *pOps;
+}
 
 /*!
  *	@fn
@@ -263,8 +269,8 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
 void TETCUR::ToTetSpace(TETSPACE& p) const
 {
 	u16 nTet = 0;
+	nTet = 0;
 
-	p.GetTetSpaceBit(nPos.y,nPos.x);
 	int nX = 0;
 	int nY = 0;
 	s16 nBaseX = nPos.x;
@@ -272,8 +278,9 @@ void TETCUR::ToTetSpace(TETSPACE& p) const
 	s16 nFirstX = nBaseX;
 	for(nY = 0;nY < TET_SQUARE_SIZE_Y;nY++){
 		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
+			nTet = (*pOps >> (uBit[nY] - nX)) & 1;
 			if(nTet != 0) {
-				p.SetCurTetPos(nBaseY,nBaseX,1);				
+				p.SetCurTetPos(nBaseY,nBaseX,1/*壁*/);
 			}
 			nBaseX++;
 		}
