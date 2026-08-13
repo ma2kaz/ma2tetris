@@ -164,17 +164,32 @@ void CurrentGames::InitTetField( void )
 		uTetSpace.SetTetSpace(1, 0);
 		uTetSpace.SetTetSpace(2, 0);
 		uTetSpace.SetTetSpace(3, 0);
+
 		uTetSpace.SetTetSpace(4, 0b0000000000);
 		uTetSpace.SetTetSpace(5, 0b0000000000);
-
 		uTetSpace.SetTetSpace(6, 0b0000111111);
 		uTetSpace.SetTetSpace(7, 0b1000011111);
 		uTetSpace.SetTetSpace(8, 0b0000111111);
-		uTetSpace.SetTetSpace(9, 0b0000111111);
 
-		uTetSpace.SetTetSpace(23, 0b0000000000);
-		uTetSpace.SetTetSpace(24, 0b0000111111);
-		uTetSpace.SetTetSpace(25, 0xffff);	//! 底辺
+		uTetSpace.SetTetSpace(9, 0b0000111111);
+		uTetSpace.SetTetSpace(10,0b0000111111);
+		uTetSpace.SetTetSpace(11,0b0000111111);
+		uTetSpace.SetTetSpace(12,0b0000111111);
+		uTetSpace.SetTetSpace(13,0b0000111111);
+
+		uTetSpace.SetTetSpace(14,0b0000111111);
+		uTetSpace.SetTetSpace(15,0b0000111111);
+		uTetSpace.SetTetSpace(16,0b0000111111);
+		uTetSpace.SetTetSpace(17,0b0000111111);
+		uTetSpace.SetTetSpace(18,0b0000111111);
+
+		uTetSpace.SetTetSpace(19,0b0000111111);
+		uTetSpace.SetTetSpace(20,0b0000111111);
+		uTetSpace.SetTetSpace(21,0b0000111111);
+		uTetSpace.SetTetSpace(22,0b0000111111);
+		uTetSpace.SetTetSpace(23,0b0000111111);
+
+		uTetSpace.SetTetSpace(24, 0xffff);	//! 底辺
 	}
 
 }
@@ -340,7 +355,7 @@ void CurrentGames::UpdateLineFilled(void)
 		}
 
 		//! 一番上を空にする
-//		uTetSpace.SetTetSpaceAll(0,uNewData);
+		uTetSpace.SetTetSpaceAll(0,uNewData);
 	}
 }
 
