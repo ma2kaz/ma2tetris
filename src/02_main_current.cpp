@@ -22,7 +22,6 @@
 #include "tetspace.h"
 
 
-//const PSPTTET*nTet = (const PSPTTET*)&uTetShp[0];
 extern const TETPTN tetpat[ 8 ];
 
 
@@ -108,7 +107,7 @@ int CurrentGames::Reset( void )
 	uCurTet.nPos.y = TET_CUR_Y;
 
 	//! 表示範囲
-	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
+	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:4からスタートするため)
 
 	//! ガイドラインスタイルの初期化
 #ifdef _WIN32
@@ -152,10 +151,10 @@ void CurrentGames::InitTetField( void )
 {
 	u16 n = 0;
 
-	for(n = 0; n < 25; n++) {
+	for(n = 0; n < 24; n++) {
 		uTetSpace.SetTetSpace( n, 0 );
 	}
-	for(n = 25; n < 28; n++) {
+	for(n = 24; n < 28; n++) {
 		uTetSpace.SetTetSpace( n, 0xffff );
 	}
 	//! Test
@@ -171,25 +170,14 @@ void CurrentGames::InitTetField( void )
 		uTetSpace.SetTetSpace(7, 0b1000011111);
 		uTetSpace.SetTetSpace(8, 0b0000111111);
 
-		uTetSpace.SetTetSpace(9, 0b0000111111);
-		uTetSpace.SetTetSpace(10,0b0000111111);
-		uTetSpace.SetTetSpace(11,0b0000111111);
-		uTetSpace.SetTetSpace(12,0b0000111111);
-		uTetSpace.SetTetSpace(13,0b0000111111);
+		uTetSpace.SetTetSpace(9, 0b0000000000);
 
-		uTetSpace.SetTetSpace(14,0b0000111111);
-		uTetSpace.SetTetSpace(15,0b0000111111);
-		uTetSpace.SetTetSpace(16,0b0000111111);
-		uTetSpace.SetTetSpace(17,0b0000111111);
-		uTetSpace.SetTetSpace(18,0b0000111111);
-
-		uTetSpace.SetTetSpace(19,0b0000111111);
-		uTetSpace.SetTetSpace(20,0b0000111111);
-		uTetSpace.SetTetSpace(21,0b0000111111);
+		uTetSpace.SetTetSpace(20,0b1101111111);
+		uTetSpace.SetTetSpace(21,0b1101111111);
 		uTetSpace.SetTetSpace(22,0b0000111111);
-		uTetSpace.SetTetSpace(23,0b0000111111);
+		uTetSpace.SetTetSpace(23,0b1101111111);
 
-		uTetSpace.SetTetSpace(24, 0xffff);	//! 底辺
+		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
 	}
 
 }
@@ -290,77 +278,67 @@ u16 CurrentGames::UpdateFall(void)
  *  @note   
  *
  */
+#if 0
+void CurrentGames::UpdateLineFilled(void)
+{
+	u16 uMask = TET_FIELD_MASK;
+	u16 uNewData = 0;
+
+	s16 nReadLine = 0;
+	s16 nWriteLine = 23;
+
+	//! 下から上へ調べる
+	for(nReadLine = 23; nReadLine >= 0; nReadLine--) {
+
+		u16 uData = uTetSpace.GetTetSpaceBitAll(nReadLine);
+
+		//! 行が埋まっていたら読み飛ばす
+		if(uData == uMask) {
+			continue;
+		}
+
+		//! 消去されない行を下へ詰める
+		uTetSpace.SetTetSpaceAll(nWriteLine,uData);
+
+		nWriteLine--;
+	}
+
+	//! 残った上側を空にする
+	while(nWriteLine >= 0) {
+		uTetSpace.SetTetSpaceAll(nWriteLine,uNewData);
+		nWriteLine--;
+	}
+}
+#else
 void CurrentGames::UpdateLineFilled(void)
 {
 	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
-	u16 uNewData = 0x0;			//! 空の行
-	u16 uTargetBits = 0;			//! 盤面の10ビットだけを抽出した値
-
-	//! 消去する行の番号
-	s16 nTetLine[4] = {
-		-1,-1,-1,-1
-	};
-
+	u16 uNewData = 0x0;			//! 書き込むデータ(消去時はすべて0)
+	u16 uTargetBits = 0;		//! 盤面の10ビットだけを抽出した値
+	s16 nLine = 23;
+	s16 nTetLine = -1;			//! 盤面で消去する行の番号(-1の場合は無効)
 	int n = 0;
-	s16 nLine = 0;
 
-	//!----------------------------------------
-	//! 1. 消去する行を探す
-	//!----------------------------------------
-	for(nLine = 23; nLine >= 0; nLine--) {
-
-		//! 4行見つかったら終了
-		if(n >= 4) {
-			break;
-		}
-
-		//! その行の10ビットを取得
-		uTargetBits = uTetSpace.GetTetSpaceBitAll(nLine);
-
-		//! 1行すべて埋まっているか？
-		if(uTargetBits == uMask) {
-
-			//! 消去対象の行番号を保存
-			nTetLine[n] = nLine;
-
-			//! 行を空にする
-			uTetSpace.SetTetSpaceAll(nLine,uNewData);
-
+	TCHAR buffer[256];
+	while(nLine > 4) {
+		_stprintf_s(buffer,_T("nLine:%d\n"),nLine);
+		OutputDebugString(buffer);
+		if(uTetSpace.GetTetSpaceBitAll(nLine) == TET_FIELD_MASK){
+			//! 一行全て埋まっている
+			uTetSpace.uSpace[nLine] = uTetSpace.uSpace[nLine - 1];
 			n++;
 		}
+
+		if(n > 0) {
+			uTetSpace.uSpace[nLine] = uTetSpace.uSpace[nLine - 1];
+		}
+		nLine--;
 	}
 
 
-	//!----------------------------------------
-	//! 2. 消去した行の上を下へ詰める
-	//!----------------------------------------
-	int nDel = 0;
-	u16 uData = 0;
-
-	for(n = 0; n < 4; n++) {
-		//! 消去対象がもうない
-		if(nTetLine[n] == -1) {
-			break;
-		}
-		uData = 0;
-		nDel = nTetLine[n];
-
-		//! 消去した行より上を1行ずつ下へ移動
-		for(nLine = nDel; nLine > 0; nLine--) {
-			//! 1つ上の行を取得
-			uData = uTetSpace.GetTetSpaceBitAll(nLine - 1);
-
-			//! 現在の行へコピー
-			uTetSpace.SetTetSpaceAll(nLine,uData);
-		}
-
-		//! 一番上を空にする
-		uTetSpace.SetTetSpaceAll(0,uNewData);
-	}
 }
 
 /*
-void CurrentGames::UpdateLineFilled(void)
 {
 	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
 	u16 uNewData = 0x0;			//! 書き込むデータ(消去時はすべて0)
@@ -393,6 +371,11 @@ void CurrentGames::UpdateLineFilled(void)
 	//! 消去する行を処理する
 	int nDel = 0;
 	u16 uData = 0;
+	while( != -1 ) {
+		// 繰り返したい処理
+	}
+
+
 	for(n = 0; n < 4; n++) {
 		if(nTetLine[n] == -1) {
 			break;
@@ -413,6 +396,7 @@ void CurrentGames::UpdateLineFilled(void)
 
 }
 */
+#endif
 
 /*!
  *  @fn
@@ -556,13 +540,13 @@ void CurrentGames::KeyMainGame(void)
 			}
 
 			//! 
-	/*
+/*
 			if( uKeyDowns & (KEY_L | KEY_R) ){
 				// ホールド機能
 				if( nHold == 0 ){
 				}
 			}
-	*/
+*/
 			if(uKeyDowns & KEY_A){
 				//! 時計周り
 				KeyRotate(1);
@@ -738,7 +722,7 @@ void CurrentGames::DrawTet(void)
 	//!      ＊■■■□□□□□□□＊  →  0b1111 1110 0000 0001
 	//!
 
-	//! テトリミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
+	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 #ifdef _WIN32
 #else
 	TBL lpTblTet = {
@@ -750,7 +734,7 @@ void CurrentGames::DrawTet(void)
     lpTblTet.dstY = 0;
 #endif //! _WIN32
 
-	//! ミノの配置可能範囲を、uTetSpace[ 6 ] から uTetSpace[ 25 ] とする
+	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 	u16 nX, nY;
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){

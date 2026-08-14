@@ -109,6 +109,7 @@ u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
  */
 void TETSPACE::SetTetSpace(u16 nY, u16 uValue)
 {
+	//! uValue は、右側の壁(1Bit)分を移動させる
 	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 }
 

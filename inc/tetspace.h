@@ -24,7 +24,7 @@ extern "C" {
 
 
 /*!
- *  @struct tagTETPACE
+ *  @struct tagTETSPACE
  *  @brief  ミノの盤面・底辺の構造体
  *  @note   盤面は、u16の配列で表現される。
  *          各u16は、16ビットの2進数で表され、1がブロック、0が空白を表す。

@@ -29,8 +29,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-#define VERTOUTSIDE         5   //! 画面外の行数
-#define LOWEST              25  //! 盤面の一番下の更に下側(底辺)のラインを表す値
+#define VERTOUTSIDE         4   //! 画面外の行数
+#define LOWEST              23  //! 盤面の一番下の更に下側(底辺)のラインを表す値
 
 #define DAS                 10  //! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
 #define ARR                 1   //! ARR(Auto Repeat Rate) ... DAS後の移動速度
@@ -73,17 +73,16 @@ class CurrentGames /*: public MainGameScene*/
 		};
 
 		TETSPACE uTetSpace = {
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,
-			TET_BTM, TET_BTM, TET_BTM, TET_BTM
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,				//! 画面外: 0 - 3 
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 4 - 8
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 9 - 13
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 14 - 18
+			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 19 - 23
+			TET_BTM, TET_BTM, TET_BTM, TET_BTM						//! 画面外: 24 - 27 (底辺)
 		};
 
 		//! 表示範囲
-		u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:5からスタートするため)
+		u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:4からスタートするため)
 
 		//! DAS(Delay Auto Shift) ... 押しっぱなしの溜め
 		//! ARR(Auto Repeat Rate) ... DAS後の移動速度
