@@ -151,6 +151,7 @@ void CurrentGames::InitTetField( void )
 {
 	u16 n = 0;
 
+	uTetSpace.Initialization();
 	for(n = 0; n < 24; n++) {
 		uTetSpace.SetTetSpace( n, 0 );
 	}

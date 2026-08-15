@@ -45,6 +45,15 @@ typedef enum KEYPAD_BITS {
 
 
 //! --------------------------------------------------------------------------
+#define ENABLED_NODE 1
+
+#ifdef ENABLED_NODE
+#include "Node.h"
+#endif //! ENABLED_NODE
+
+
+
+//! --------------------------------------------------------------------------
 /*!
  *  @struct     POINTS
  *  @brief      X,Y点を表す構造体

@@ -21,6 +21,9 @@ extern "C" {
 #include "fixed.h"
 #endif //! _WIN32
 #include "common.h"
+#ifdef ENABLED_NODE
+#include "Node.h"
+#endif //! ENABLED_NODE
 
 
 /*!
@@ -36,7 +39,11 @@ typedef struct tagTETSPACE
 	//! メンバ変数
 	//!  0 - 23: 盤面として使う(0b1111100000000001)
 	//!  24 - 27: 底辺(0xffff)
+#ifdef ENABLED_NODE
+	Node uSpace[NODE_MAX];
+#else
 	u16 uSpace[28];
+#endif //! ENABLED_NODE
 
 	//! メンバ関数
 	void Initialization(void);
@@ -46,7 +53,6 @@ typedef struct tagTETSPACE
 	void SetTetSpace(u16 nY,u16 uValue);
 	void SetTetSpaceAll(u16 nY,u16 uValue);			//! １行すべて
 	void SetCurTetPos(u16 nY,u16 uPosX,u16 uValue);
-
 
 } TETSPACE;
 

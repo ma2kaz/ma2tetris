@@ -39,6 +39,20 @@ u16 uBit[4] = {
   */
 void TETSPACE::Initialization(void)
 {
+#ifdef ENABLED_NODE
+	//! Nodeの初期化
+	u16 n;
+	for(n = 0; n < NODE_MAX; n++) {
+		uSpace[n].prev = (n > 0) ? &uSpace[n - 1] : NULL;
+		uSpace[n].next = (n < NODE_MAX - 1) ? &uSpace[n + 1] : NULL;
+		uSpace[n].uTet = 0;
+#if 1
+		uSpace[n].nRowIndex = n;
+//        printf("%2d\n", n);
+#endif //! Nodeの定義
+	}
+
+#else
 	u16 n = 0;
 	for(n = 0; n < 28; n++){
 		if(n < 24){
@@ -48,6 +62,7 @@ void TETSPACE::Initialization(void)
 			uSpace[n] = TET_BTM;
 		}
 	}
+#endif //! ENABLED_NODE
 }
 
 
@@ -64,7 +79,11 @@ u16 TETSPACE::GetTetSpaceBit(u16 nY,u16 uX) const
 {
 	//! 盤面(10)
 	if( nY < 28 ) {
+#ifdef ENABLED_NODE
+		return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
+#else
 		return (uSpace[nY] >> (10 - uX)) & 0x1;
+#endif //! ENABLED_NODE
 	}
 	return 0;	//! 盤面外の値は0を返す
 }
@@ -81,7 +100,11 @@ u16 TETSPACE::GetTetSpaceBit(u16 nY,u16 uX) const
 u16 TETSPACE::GetTetSpaceBitAll(u16 nY) const
 {
 	//! 左側壁を考慮する
+#ifdef ENABLED_NODE
+	return (uSpace[nY].uTet & TET_FIELD_MASK);
+#else
 	return (uSpace[nY] & TET_FIELD_MASK);
+#endif //! ENABLED_NODE
 }
 
 
@@ -96,7 +119,11 @@ u16 TETSPACE::GetTetSpaceBitAll(u16 nY) const
  */
 u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
 {
+#ifdef ENABLED_NODE
+	return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
+#else
 	return (uSpace[nY] >> (10 - uX)) & 0x1;
+#endif //! ENABLED_NODE
 }
 
 
@@ -110,7 +137,11 @@ u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
 void TETSPACE::SetTetSpace(u16 nY, u16 uValue)
 {
 	//! uValue は、右側の壁(1Bit)分を移動させる
+#ifdef ENABLED_NODE
+	uSpace[nY].uTet = (uSpace[nY].uTet & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+#else
 	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+#endif //! ENABLED_NODE
 }
 
 
@@ -129,7 +160,17 @@ void TETSPACE::SetCurTetPos(u16 nY,u16 uPosX, u16 uValue)
     u16 uTargetBit = (1 << uBitPos);
 
     if( (uTargetBit & TET_FIELD_MASK) != 0 ){
-        if(uValue == 0) {
+#ifdef ENABLED_NODE
+		if(uValue == 0) {
+			// 対象ビットを強制的に0にする
+			uSpace[nY].uTet &= ~uTargetBit;
+		}
+		else {
+			// 対象ビットを強制的に1にする
+			uSpace[nY].uTet |= uTargetBit;
+		}
+#else
+		if(uValue == 0) {
             // 対象ビットを強制的に0にする
             uSpace[nY] &= ~uTargetBit;
         }
@@ -137,6 +178,7 @@ void TETSPACE::SetCurTetPos(u16 nY,u16 uPosX, u16 uValue)
             // 対象ビットを強制的に1にする
             uSpace[nY] |= uTargetBit;
         }
+#endif //! ENABLED_NODE
     }
 }
 
@@ -157,8 +199,12 @@ void TETSPACE::SetTetSpaceAll(u16 nY,u16 uValue)
 	else {
 		uValue = TET_FIELD_MASK;	//! 10列すべて
 	}
-//	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
+#ifdef ENABLED_NODE
+	uSpace[nY].uTet = (uSpace[nY].uTet & ~TET_FIELD_MASK) | (uValue & TET_FIELD_MASK);
+#else
+	//	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | ((uValue << 1) & TET_FIELD_MASK);
 	uSpace[nY] = (uSpace[nY] & ~TET_FIELD_MASK) | (uValue & TET_FIELD_MASK);
+#endif //! ENABLED_NODE
 }
 
 

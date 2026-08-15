@@ -18,7 +18,7 @@ extern "C" {
 
 #include "common.h"
 
-#define NODE_MAX    26
+#define NODE_MAX    28
 
 
 /*!

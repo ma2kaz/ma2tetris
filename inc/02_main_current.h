@@ -22,10 +22,6 @@
 #include "tetspace.h"
 #include "debug.h"
 
-#if ENABLED_NODE
-#include "Node.h"
-#endif //! ENABLED_NODE
-
 #include <stdlib.h>
 #include <stdint.h>
 
@@ -72,14 +68,20 @@ class CurrentGames /*: public MainGameScene*/
 			0
 		};
 
-		TETSPACE uTetSpace = {
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,				//! 画面外: 0 - 3 
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 4 - 8
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 9 - 13
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 14 - 18
-			TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD, TET_FIELD,	//! 画面内: 19 - 23
-			TET_BTM, TET_BTM, TET_BTM, TET_BTM						//! 画面外: 24 - 27 (底辺)
+		// uTetSpaceのuSpace配列を初期化
+#ifdef ENABLED_NODE
+		TETSPACE uTetSpace;
+#else
+		TETSPACE uTetSpaceu = {
+			uSpace[28]
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,				//! 画面外: 0 - 3 
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 4 - 8
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 9 - 13
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 14 - 18
+			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 19 - 23
+			TET_BTM,TET_BTM,TET_BTM,TET_BTM						//! 画面外: 24 - 27 (底辺)
 		};
+#endif //! ENABLED_NODE
 
 		//! 表示範囲
 		u8 nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:4からスタートするため)
