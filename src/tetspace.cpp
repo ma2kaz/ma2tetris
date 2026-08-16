@@ -42,10 +42,15 @@ void TETSPACE::Initialization(void)
 #ifdef ENABLED_NODE
 	//! Nodeの初期化
 	u16 n;
-	for(n = 0; n < NODE_MAX; n++) {
+	for(n = 0; n < TET_SPACE_MAX; n++) {
 		uSpace[n].prev = (n > 0) ? &uSpace[n - 1] : NULL;
-		uSpace[n].next = (n < NODE_MAX - 1) ? &uSpace[n + 1] : NULL;
-		uSpace[n].uTet = 0;
+		uSpace[n].next = (n < 24) ? &uSpace[n + 1] : NULL;
+		if(n < 24){
+			uSpace[n].uTet = TET_FIELD;
+		}
+		else{
+			uSpace[n].uTet = TET_BTM;
+		}
 #if 1
 		uSpace[n].nRowIndex = n;
 //        printf("%2d\n", n);
@@ -54,7 +59,7 @@ void TETSPACE::Initialization(void)
 
 #else
 	u16 n = 0;
-	for(n = 0; n < 28; n++){
+	for(n = 0; n < TET_SPACE_MAX; n++){
 		if(n < 24){
 			uSpace[n] = TET_FIELD;
 		}
@@ -78,7 +83,7 @@ void TETSPACE::Initialization(void)
 u16 TETSPACE::GetTetSpaceBit(u16 nY,u16 uX) const
 {
 	//! 盤面(10)
-	if( nY < 28 ) {
+	if( nY < TET_SPACE_MAX) {
 #ifdef ENABLED_NODE
 		return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
 #else

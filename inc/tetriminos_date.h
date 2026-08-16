@@ -123,6 +123,8 @@ const TETPTN tetpat[ 8 ] = {
 #define TET_FIELD_MASK          0b0000011111111110
 #define TET_BTM                 0xffff
 
+#define TET_SPACE_MAX           28
+
 
 /*!
  *  スコア表(例)

@@ -155,7 +155,7 @@ void CurrentGames::InitTetField( void )
 	for(n = 0; n < 24; n++) {
 		uTetSpace.SetTetSpace( n, 0 );
 	}
-	for(n = 24; n < 28; n++) {
+	for(n = 24; n < TET_SPACE_MAX; n++) {
 		uTetSpace.SetTetSpace( n, 0xffff );
 	}
 	//! Test

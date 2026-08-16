@@ -73,7 +73,7 @@ class CurrentGames /*: public MainGameScene*/
 		TETSPACE uTetSpace;
 #else
 		TETSPACE uTetSpaceu = {
-			uSpace[28]
+			uSpace[TET_SPACE_MAX]
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,				//! 画面外: 0 - 3 
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 4 - 8
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 9 - 13
