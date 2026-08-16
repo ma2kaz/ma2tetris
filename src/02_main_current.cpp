@@ -311,6 +311,74 @@ void CurrentGames::UpdateLineFilled(void)
 	}
 }
 #else
+/*!
+ *	@note	行が埋まった場合の処理を、リンクリストを使って実装する
+ *			uSpace は、最初に連結順を別の配列で準備する必要がある
+ *
+ */
+void CurrentGames::UpdateLineFilled(void)
+#if 1	//! ENABLED_NODE	0
+{
+	TCHAR buffer[256];
+
+
+	_stprintf_s(buffer,_T(">> %d\n"),uTetSpace.uSpace[23].uTet);
+	OutputDebugString(buffer);
+
+	uTetSpace.uSpace[23].prev;
+	//! 前の行とつなぐ
+	if(uTetSpace.uSpace[23].prev != NULL) {
+		uTetSpace.uSpace[23].prev->next = uTetSpace.uSpace[23].next;
+	}
+	//! 次の行とつなぐ
+	if(uTetSpace.uSpace[23].next != NULL) {
+		uTetSpace.uSpace[23].next->prev = uTetSpace.uSpace[23].prev;
+	}
+
+	//! 先頭行に移動する例
+	{
+		// 変更前の先頭行の前(0)に挿入する(結果: 新しい先頭行 -> 0)
+		uTetSpace.uSpace[23].prev = NULL;
+		// 変更前の先頭行(0)の次と連結する(結果: 新しい先頭行 -> 0)
+		uTetSpace.uSpace[23].next = &uTetSpace.uSpace[0];
+
+		// 変更前の先頭行(0)の前を新しい先頭行にする(結果: 新しい先頭行 -> 0)
+		uTetSpace.uSpace[0].prev = &uTetSpace.uSpace[23];	// 先頭行の前に挿入する
+
+		// 変更後の先頭行に新しい値を設定する
+		uTetSpace.uSpace[23].uTet = 0xffff; //TET_FIELD;
+	}
+
+
+//	while() {
+//	}
+}
+#else
+{
+	u16 uMask = TET_FIELD_MASK;
+	u16 uNewData = 0;
+	s16 nReadLine = 0;
+	s16 nWriteLine = 23;
+	//! 下から上へ調べる
+	for(nReadLine = 23; nReadLine >= 0; nReadLine--) {
+		u16 uData = uTetSpace.GetTetSpaceBitAll(nReadLine);
+		//! 行が埋まっていたら読み飛ばす
+		if(uData == uMask) {
+			continue;
+		}
+		//! 消去されない行を下へ詰める
+		uTetSpace.SetTetSpaceAll(nWriteLine,uData);
+		nWriteLine--;
+	}
+	//! 残った上側を空にする
+	while(nWriteLine >= 0) {
+		uTetSpace.SetTetSpaceAll(nWriteLine,uNewData);
+		nWriteLine--;
+	}
+}
+#endif //! ENABLED_NODE
+
+/*
 void CurrentGames::UpdateLineFilled(void)
 {
 	u16 uMask = TET_FIELD_MASK;	//! 0x07FE
@@ -338,6 +406,7 @@ void CurrentGames::UpdateLineFilled(void)
 
 
 }
+*/
 
 /*
 {

@@ -27,6 +27,7 @@ extern "C" {
  *               - 行ごとのビットで表現する
  *
  */
+
 typedef struct Node
 {
     Node* prev;

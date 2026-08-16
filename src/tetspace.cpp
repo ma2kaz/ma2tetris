@@ -40,11 +40,66 @@ u16 uBit[4] = {
 void TETSPACE::Initialization(void)
 {
 #ifdef ENABLED_NODE
+	Node* pPreviousNode = NULL; // 1つ前のノードを記憶するポインタ
+	TCHAR buffer[256];
+
 	//! Nodeの初期化
-	u16 n;
+	u16 n = 0;
+	for(n = 0; n < TET_SPACE_MAX; n++) {
+		// 1. カレントノードのポインタを取得
+		Node* pCurrentNode = &uSpace[n];
+
+		// 2. prevには「1つ前に処理したノードのアドレス」をそのまま入れる
+		pCurrentNode->prev = pPreviousNode;
+
+		// 3. 1つ前のノードのnextには「今のノードのアドレス」を入れる
+		if(pPreviousNode != NULL) {
+			pPreviousNode->next = pCurrentNode;
+		}
+
+		// 末尾ノードのnextはとりあえずNULLにしておく（ループの最後で自然にNULLになります）
+		pCurrentNode->next = NULL;
+
+		// uTetの判定
+		if(n < 24){
+			pCurrentNode->uTet = TET_FIELD;
+		}
+		else{
+			pCurrentNode->uTet = TET_BTM;
+		}
+		pCurrentNode->nRowIndex = n;
+
+		// 4. 次の周回のために、今のノードを「1つ前のノード」として記憶
+		pPreviousNode = pCurrentNode;
+
+		if(n == 1) {
+			_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
+			OutputDebugString(buffer);
+			_stprintf_s(buffer,_T("0番目のnext:     %p\n"),(void*)uSpace[0].next);
+			OutputDebugString(buffer);
+			_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
+			OutputDebugString(buffer);
+			_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
+			OutputDebugString(buffer);
+		}
+
+	}
+
+/*
 	for(n = 0; n < TET_SPACE_MAX; n++) {
 		uSpace[n].prev = (n > 0) ? &uSpace[n - 1] : NULL;
 		uSpace[n].next = (n < 24) ? &uSpace[n + 1] : NULL;
+		if(n == 1) {
+			_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
+			OutputDebugString(buffer);
+			_stprintf_s(buffer,_T("0番目のnext:     %p\n"),(void*)uSpace[0].next);
+			OutputDebugString(buffer);
+			_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
+			OutputDebugString(buffer);
+			_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
+			OutputDebugString(buffer);
+		}
+
 		if(n < 24){
 			uSpace[n].uTet = TET_FIELD;
 		}
@@ -56,6 +111,17 @@ void TETSPACE::Initialization(void)
 //        printf("%2d\n", n);
 #endif //! Nodeの定義
 	}
+*/
+	uSpace[0].next = &uSpace[0 + 1];
+	_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
+	OutputDebugString(buffer);
+	_stprintf_s(buffer,_T("0番目のnext: %p\n"),(void*)uSpace[0].next);
+	OutputDebugString(buffer);
+	_stprintf_s(buffer,_T("1番目のprev: %p\n"),(void*)uSpace[1].prev);
+	OutputDebugString(buffer);
+	_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
+	OutputDebugString(buffer);
+
 
 #else
 	u16 n = 0;

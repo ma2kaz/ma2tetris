@@ -11,7 +11,7 @@
 
 #define ENABLED_NODE    1
 
-#ifdef ENABLED_NODE
+#if ENABLED_NODE
 #include "Node.h"
 #endif //! ENABLED_NODE
 
