@@ -45,86 +45,35 @@ void TETSPACE::Initialization(void)
 
 	//! Nodeの初期化
 	u16 n = 0;
-#if NODE_PREV
-	for(n = 0; n < TET_SPACE_MAX; n++) {
-		// 1. カレントノードのポインタを取得
-		Node* pCurrentNode = &uSpace[n];
-
-		// 2. prevには「1つ前に処理したノードのアドレス」をそのまま入れる
-		pCurrentNode->prev = pPreviousNode;
-
-		// 3. 1つ前のノードのnextには「今のノードのアドレス」を入れる
-		if(pPreviousNode != NULL) {
-			pPreviousNode->next = pCurrentNode;
-		}
-
-		// 末尾ノードのnextはとりあえずNULLにしておく（ループの最後で自然にNULLになります）
-		pCurrentNode->next = NULL;
-
-		// uTetの判定
-		if(n < 24){
-			pCurrentNode->uTet = TET_FIELD;
-		}
-		else{
-			pCurrentNode->uTet = TET_BTM;
-		}
-		pCurrentNode->nRowIndex = n;
-
-		// 4. 次の周回のために、今のノードを「1つ前のノード」として記憶
-		pPreviousNode = pCurrentNode;
-
-		if(n == 1) {
-			_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
-			OutputDebugString(buffer);
-			_stprintf_s(buffer,_T("0番目のnext:     %p\n"),(void*)uSpace[0].next);
-			OutputDebugString(buffer);
-			_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
-			OutputDebugString(buffer);
-			_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
-			OutputDebugString(buffer);
-		}
-
-	}
-
-/*
-	for(n = 0; n < TET_SPACE_MAX; n++) {
-		uSpace[n].prev = (n > 0) ? &uSpace[n - 1] : NULL;
+	//! Test : 一方方向の連結リストでテスト
+	for(n = 0; n < 24; n++) {
 		uSpace[n].next = (n < 24) ? &uSpace[n + 1] : NULL;
-		if(n == 1) {
-			_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
-			OutputDebugString(buffer);
-			_stprintf_s(buffer,_T("0番目のnext:     %p\n"),(void*)uSpace[0].next);
-			OutputDebugString(buffer);
-			_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
-			OutputDebugString(buffer);
-			_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
-			OutputDebugString(buffer);
-		}
-
+		uSpace[n].prev = (0 < n)  ? &uSpace[n - 1] : NULL;
 		if(n < 24){
 			uSpace[n].uTet = TET_FIELD;
 		}
 		else{
 			uSpace[n].uTet = TET_BTM;
 		}
-#if 1
 		uSpace[n].nRowIndex = n;
-//        printf("%2d\n", n);
-#endif //! Nodeの定義
 	}
-*/
+	//! 未使用分
+	for(n = 24;n < TET_SPACE_MAX;n++) {
+		//! 事実上使われない
+		uSpace[n].next = NULL;
+		uSpace[n].uTet = TET_BTM;
+	}
 	uSpace[0].next = &uSpace[0 + 1];
 	_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
 	OutputDebugString(buffer);
-	_stprintf_s(buffer,_T("0番目のnext: %p\n"),(void*)uSpace[0].next);
+	_stprintf_s(buffer,_T("0番目自体の実体: %p\n"),(void*)&uSpace[0]);
 	OutputDebugString(buffer);
-	_stprintf_s(buffer,_T("1番目のprev: %p\n"),(void*)uSpace[1].prev);
+	_stprintf_s(buffer,_T("0番目のnext:     %p\n"),(void*)uSpace[0].next);
+	OutputDebugString(buffer);
+	_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
 	OutputDebugString(buffer);
 	_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
 	OutputDebugString(buffer);
-#else
-	//! Test : 一方方向の連結リストでテスト
-#endif //! NODE_PREV
 
 #else
 	u16 n = 0;
@@ -138,6 +87,23 @@ void TETSPACE::Initialization(void)
 	}
 #endif //! ENABLED_NODE
 }
+
+
+#ifdef ENABLED_NODE
+/*!
+ *  @fn
+ *	@brief	ノードの移動
+ *	@note	
+ *
+ */
+void TETSPACE::MoveNode(void)
+{
+	//! 1. 終端を見つける
+}
+#endif //! ENABLED_NODE
+
+
+
 
 
 /*!

@@ -19,7 +19,7 @@ extern "C" {
 #include "common.h"
 
 #define NODE_MAX    TET_SPACE_MAX
-#define NODE_PREV   0
+#define NODE_PREV   1
 
 
 /*!

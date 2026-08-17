@@ -47,6 +47,9 @@ typedef struct tagTETSPACE
 
 	//! メンバ関数
 	void Initialization(void);
+#ifdef ENABLED_NODE
+	void MoveNode(void);
+#endif //! ENABLED_NODE
 	u16  GetTetSpaceBit(u16 nY,u16 uPosX) const;
 	u16  GetTetSpaceBitAll(u16 nY) const;
 	u16  GetTetSpaceGUI(u16 nY,u16 uPosX) const;
