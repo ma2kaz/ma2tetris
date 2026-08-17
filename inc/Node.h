@@ -1,8 +1,8 @@
-/*!
+﻿/*!
  *	@file   Node.h
  *	@brief  Node rendering functions.
  *	@author Your Name
- *  @date   2026-05-18
+ * 	@date   2026-05-18
  *
  */
 
