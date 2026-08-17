@@ -45,6 +45,7 @@ void TETSPACE::Initialization(void)
 
 	//! Nodeの初期化
 	u16 n = 0;
+#if NODE_PREV
 	for(n = 0; n < TET_SPACE_MAX; n++) {
 		// 1. カレントノードのポインタを取得
 		Node* pCurrentNode = &uSpace[n];
@@ -121,7 +122,9 @@ void TETSPACE::Initialization(void)
 	OutputDebugString(buffer);
 	_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
 	OutputDebugString(buffer);
-
+#else
+	//! Test : 一方方向の連結リストでテスト
+#endif //! NODE_PREV
 
 #else
 	u16 n = 0;

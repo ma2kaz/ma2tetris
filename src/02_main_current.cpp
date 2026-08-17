@@ -325,6 +325,7 @@ void CurrentGames::UpdateLineFilled(void)
 	_stprintf_s(buffer,_T(">> %d\n"),uTetSpace.uSpace[23].uTet);
 	OutputDebugString(buffer);
 
+#if NODE_PREV
 	uTetSpace.uSpace[23].prev;
 	//! 前の行とつなぐ
 	if(uTetSpace.uSpace[23].prev != NULL) {
@@ -348,7 +349,9 @@ void CurrentGames::UpdateLineFilled(void)
 		// 変更後の先頭行に新しい値を設定する
 		uTetSpace.uSpace[23].uTet = 0xffff; //TET_FIELD;
 	}
-
+#else
+	//! Test : 一方方向の連結リストでテスト
+#endif	//! NODE_PREV
 
 //	while() {
 //	}

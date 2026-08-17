@@ -19,6 +19,7 @@ extern "C" {
 #include "common.h"
 
 #define NODE_MAX    TET_SPACE_MAX
+#define NODE_PREV   0
 
 
 /*!
@@ -30,7 +31,9 @@ extern "C" {
 
 typedef struct Node
 {
+#if NODE_PREV
     Node* prev;
+#endif //! NODE_PREV
     Node* next;
     u16 uTet;
 #if 1
