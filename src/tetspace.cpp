@@ -47,8 +47,8 @@ void TETSPACE::Initialization(void)
 	u16 n = 0;
 	//! Test : 一方方向の連結リストでテスト
 	for(n = 0; n < 24; n++) {
-		uSpace[n].next = (n < 24) ? &uSpace[n + 1] : NULL;
 		uSpace[n].prev = (0 < n)  ? &uSpace[n - 1] : NULL;
+		uSpace[n].next = (n < 24) ? &uSpace[n + 1] : NULL;
 		if(n < 24){
 			uSpace[n].uTet = TET_FIELD;
 		}
@@ -99,6 +99,13 @@ void TETSPACE::Initialization(void)
 void TETSPACE::MoveNode(void)
 {
 	//! 1. 終端を見つける
+	while() {
+		if(uSpace[0].next == NULL) {
+			break;
+		}
+		uSpace[0] = *uSpace[0].next;
+	}
+
 }
 #endif //! ENABLED_NODE
 
