@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *	@file   debug.cpp
  *	@brief  debug source file.
  *	@author Your Name
