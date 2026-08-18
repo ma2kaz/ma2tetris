@@ -40,7 +40,6 @@ u16 uBit[4] = {
 void TETSPACE::Initialization(void)
 {
 #ifdef ENABLED_NODE
-	Node* pPreviousNode = NULL; // 1つ前のノードを記憶するポインタ
 	TCHAR buffer[256];
 
 	//! Nodeの初期化
@@ -48,20 +47,24 @@ void TETSPACE::Initialization(void)
 	//! Test : 一方方向の連結リストでテスト
 	for(n = 0; n < 24; n++) {
 		uSpace[n].prev = (0 < n)  ? &uSpace[n - 1] : NULL;
-		uSpace[n].next = (n < 24) ? &uSpace[n + 1] : NULL;
+
+		//! ノード有効なのは 0 - 23(23番目のnextはNULLにする)
+		uSpace[n].next = (n < 23) ? &uSpace[n + 1] : NULL;
 		if(n < 24){
 			uSpace[n].uTet = TET_FIELD;
 		}
 		else{
 			uSpace[n].uTet = TET_BTM;
 		}
-		uSpace[n].nRowIndex = n;
+		uSpace[n].nIndex = n;
 	}
 	//! 未使用分
 	for(n = 24;n < TET_SPACE_MAX;n++) {
 		//! 事実上使われない
+		uSpace[n].prev = NULL;
 		uSpace[n].next = NULL;
 		uSpace[n].uTet = TET_BTM;
+		uSpace[n].nIndex = n;
 	}
 	uSpace[0].next = &uSpace[0 + 1];
 	_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
@@ -86,6 +89,7 @@ void TETSPACE::Initialization(void)
 		}
 	}
 #endif //! ENABLED_NODE
+	MoveNode();
 }
 
 
@@ -98,13 +102,19 @@ void TETSPACE::Initialization(void)
  */
 void TETSPACE::MoveNode(void)
 {
+	u16 n = 0;
+	Node* head = &uSpace[0];
+	TCHAR buffer[256];
+
 	//! 1. 終端を見つける
-	while() {
-		if(uSpace[0].next == NULL) {
-			break;
-		}
-		uSpace[0] = *uSpace[0].next;
+	while(head->next != NULL) {
+//		if(head->next == NULL) {
+//			break;
+//		}
+		head = head->next;
 	}
+	_stprintf_s(buffer,_T("%d番目が終端\n"),head->nIndex);
+	OutputDebugString(buffer);
 
 }
 #endif //! ENABLED_NODE

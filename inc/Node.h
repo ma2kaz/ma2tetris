@@ -37,7 +37,7 @@ typedef struct Node
     Node* next;
     u16 uTet;
 #if 1
-	u16 nRowIndex;
+	u16 nIndex;
 #endif //! Nodeの定義
 } Node;
 
