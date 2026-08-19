@@ -95,7 +95,12 @@ void TETSPACE::Initialization(void)
 		}
 	}
 #endif //! ENABLED_NODE
-	MoveNode();
+	//! 連結リストの先頭と末尾を設定
+	list.head = &uSpace[0];
+	list.tail = &uSpace[23];
+
+
+//	MoveNode();
 }
 
 
@@ -109,21 +114,51 @@ void TETSPACE::Initialization(void)
 void TETSPACE::MoveNode(void)
 {
 	u16 n = 0;
-	Node* head = &uSpace[0];
 	TCHAR buffer[256];
 
 	//! 1. 終端を見つける
-	while(head->next != NULL) {
-		head = head->next;
+	while(list.tail->next != NULL) {
+		list.tail = list.tail->next;
 	}
-	_stprintf_s(buffer,_T("%d番目が終端\n"),head->nIndex);
+	_stprintf_s(buffer,_T("%d番目が終端\n"),list.tail->nIndex);
 	OutputDebugString(buffer);
+
+	//! 2. ミノが揃っている行を見つける
+
+/*
+	_stprintf_s(buffer,_T(">> %d\n"),uTetSpace.uSpace[23].uTet);
+	OutputDebugString(buffer);
+
+	uTetSpace.uSpace[23].prev;
+	//! 前の行とつなぐ
+	if(uTetSpace.uSpace[23].prev != NULL) {
+		uTetSpace.uSpace[23].prev->next = uTetSpace.uSpace[23].next;
+	}
+	//! 次の行とつなぐ
+	if(uTetSpace.uSpace[23].next != NULL) {
+		uTetSpace.uSpace[23].next->prev = uTetSpace.uSpace[23].prev;
+	}
+
+	//! 先頭行に移動する例
+	{
+		// 変更前の先頭行の前(0)に挿入する(結果: 新しい先頭行 -> 0)
+		uTetSpace.uSpace[23].prev = NULL;
+		// 変更前の先頭行(0)の次と連結する(結果: 新しい先頭行 -> 0)
+		uTetSpace.uSpace[23].next = &uTetSpace.uSpace[0];
+
+		// 変更前の先頭行(0)の前を新しい先頭行にする(結果: 新しい先頭行 -> 0)
+		uTetSpace.uSpace[0].prev = &uTetSpace.uSpace[23];	// 先頭行の前に挿入する
+
+		// 変更後の先頭行に新しい値を設定する
+		uTetSpace.uSpace[23].uTet = 0xffff; //TET_FIELD;
+	}
+*/
+
+
+
 
 }
 #endif //! ENABLED_NODE
-
-
-
 
 
 /*!

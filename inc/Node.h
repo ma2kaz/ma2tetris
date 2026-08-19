@@ -6,8 +6,6 @@
  *
  */
 
-
-// #pragma once
 #ifndef NODE_H
 #define NODE_H
 
@@ -15,11 +13,12 @@
 extern "C" {
 #endif
 
-
 #include "common.h"
 
 #define NODE_MAX    TET_SPACE_MAX
-#define NODE_PREV   1
+
+// Node型の前方宣言を追加
+struct Node;
 
 
 /*!
@@ -28,19 +27,13 @@ extern "C" {
  *               - 行ごとのビットで表現する
  *
  */
-
 typedef struct Node
 {
-#if NODE_PREV
-    Node* prev;
-#endif //! NODE_PREV
-    Node* next;
+    struct Node* prev;
+    struct Node* next;
     u16 uTet;
-#if 1
-	u16 nIndex;
-#endif //! Nodeの定義
+    u16 nIndex;
 } Node;
-
 
 
 /*!
@@ -48,12 +41,11 @@ typedef struct Node
  *  @brief      Nodeのリスト構造
  *
  */
-typedef struct
+typedef struct tagList
 {
     Node* head;
     Node* tail;
 } List;
-
 
 
 #ifdef __cplusplus
