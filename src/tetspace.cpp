@@ -67,6 +67,7 @@ void TETSPACE::Initialization(void)
 		uSpace[n].nIndex = n;
 	}
 	uSpace[0].next = &uSpace[0 + 1];
+/*
 	_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
 	OutputDebugString(buffer);
 	_stprintf_s(buffer,_T("0番目自体の実体: %p\n"),(void*)&uSpace[0]);
@@ -76,6 +77,11 @@ void TETSPACE::Initialization(void)
 	_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
 	OutputDebugString(buffer);
 	_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
+	OutputDebugString(buffer);
+*/
+	_stprintf_s(buffer,_T("23番目のprev:     %p\n"),(void*)uSpace[23].prev);
+	OutputDebugString(buffer);
+	_stprintf_s(buffer,_T("23番目のnext:     %p\n"),(void*)uSpace[23].next);
 	OutputDebugString(buffer);
 
 #else
@@ -108,9 +114,6 @@ void TETSPACE::MoveNode(void)
 
 	//! 1. 終端を見つける
 	while(head->next != NULL) {
-//		if(head->next == NULL) {
-//			break;
-//		}
 		head = head->next;
 	}
 	_stprintf_s(buffer,_T("%d番目が終端\n"),head->nIndex);

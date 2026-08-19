@@ -769,6 +769,7 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 	return uIsCW;
 }
 
+
 /*!
  *  @fn
  *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
