@@ -119,8 +119,12 @@ const TETPTN tetpat[ 8 ] = {
 
 
 //! 盤面・底辺(2進数)
+//! フィールドとして使う行の初期値
 #define TET_FIELD               0b1111100000000001
+
+//! ビットマスク(1:ミノの石 or 0:何もない を調べる時はこの値を使う)
 #define TET_FIELD_MASK          0b0000011111111110
+
 #define TET_BTM                 0xffff
 
 #define TET_SPACE_MAX           28

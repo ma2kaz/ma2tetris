@@ -96,11 +96,9 @@ void TETSPACE::Initialization(void)
 	}
 #endif //! ENABLED_NODE
 	//! 連結リストの先頭と末尾を設定
-	list.head = &uSpace[0];
-	list.tail = &uSpace[23];
+	uList.head = &uSpace[0];
+	uList.tail = &uSpace[23];
 
-
-//	MoveNode();
 }
 
 
@@ -116,7 +114,10 @@ void TETSPACE::MoveNode(void)
 	u16 n = 0;
 	TCHAR buffer[256];
 
-	//! 1. 終端を見つける
+	//! 1. 先端・終端を見つける
+	while(uList.head->prev != NULL) {
+		uList.head = uList.head->prev;
+	}
 	while(uList.tail->next != NULL) {
 		uList.tail = uList.tail->next;
 	}
@@ -124,10 +125,32 @@ void TETSPACE::MoveNode(void)
 	OutputDebugString(buffer);
 
 	//! 2. ミノが揃っている行を見つける
+	Node* uNHead = uList.head;
+	Node* uNTail = uList.tail;
+	while(uNTail->prev != NULL) {
+		if( (uNTail->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+			_stprintf_s(buffer,_T("%d番目が消される\n"),uList.tail->nIndex);
+			OutputDebugString(buffer);
+
+			//! ミノのクリア
+			uNTail->uTet = TET_FIELD;
+
+
+			uNHead = uNTail;
+		}
+		uNTail = uNTail->prev;
+	}
+
+/*
 	while( uList.head->prev != NULL ) {
 //		uSpace[].uTet = ;
+//		(uSpace[0].uTet & TET_FIELD_MASK);
+		if(uList.head->uTet & TET_FIELD_MASK) {
+			_stprintf_s(buffer,_T("%d番目が消される\n"),uList.tail->nIndex);
+			OutputDebugString(buffer);
+		}
 	}
-	
+*/	
 
 /*
 	_stprintf_s(buffer,_T(">> %d\n"),uTetSpace.uSpace[23].uTet);
@@ -224,6 +247,26 @@ u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
 	return (uSpace[nY] >> (10 - uX)) & 0x1;
 #endif //! ENABLED_NODE
 }
+
+
+/*!
+ *  @fn
+ *  @brief  ミノの盤面・底辺の特定の値を取得する
+ *  @param  nY ... 盤面の列番号(0-27)
+ *	@return u16 ... 取得した値
+ *	@note	WindowsなどBMPでの盤面に対応した処理
+ *
+ */
+u16 TETSPACE::GetTetSpaceGUIAll(u16 nY) const
+{
+#ifdef ENABLED_NODE
+	return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
+#else
+	return (uSpace[nY] >> (10 - uX)) & 0x1;
+#endif //! ENABLED_NODE
+}
+
+
 
 
 /*!
