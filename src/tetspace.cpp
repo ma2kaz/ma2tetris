@@ -117,13 +117,17 @@ void TETSPACE::MoveNode(void)
 	TCHAR buffer[256];
 
 	//! 1. 終端を見つける
-	while(list.tail->next != NULL) {
-		list.tail = list.tail->next;
+	while(uList.tail->next != NULL) {
+		uList.tail = uList.tail->next;
 	}
-	_stprintf_s(buffer,_T("%d番目が終端\n"),list.tail->nIndex);
+	_stprintf_s(buffer,_T("%d番目が終端\n"),uList.tail->nIndex);
 	OutputDebugString(buffer);
 
 	//! 2. ミノが揃っている行を見つける
+	while( uList.head->prev != NULL ) {
+//		uSpace[].uTet = ;
+	}
+	
 
 /*
 	_stprintf_s(buffer,_T(">> %d\n"),uTetSpace.uSpace[23].uTet);

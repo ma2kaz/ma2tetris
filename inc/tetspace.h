@@ -40,7 +40,7 @@ typedef struct tagTETSPACE
 	//!  0 - 23: 盤面として使う(0b1111100000000001)
 	//!  24 - 27: 底辺(0xffff)
 #ifdef ENABLED_NODE
-	List	list;
+	List	uList;
 	Node	uSpace[TET_SPACE_MAX];
 #else
 	u16 uSpace[TET_SPACE_MAX];
