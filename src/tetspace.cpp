@@ -260,7 +260,7 @@ u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
 u16 TETSPACE::GetTetSpaceGUIAll(u16 nY) const
 {
 #ifdef ENABLED_NODE
-	return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
+	return (uSpace[nY].uTet >> 10) & TET_FIELD_MASK;
 #else
 	return (uSpace[nY] >> (10 - uX)) & 0x1;
 #endif //! ENABLED_NODE
