@@ -125,20 +125,25 @@ void TETSPACE::MoveNode(void)
 	OutputDebugString(buffer);
 
 	//! 2. ミノが揃っている行を見つける
-	Node* uNHead = uList.head;
-	Node* uNTail = uList.tail;
-	while(uNTail->prev != NULL) {
-		if( (uNTail->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+	Node* pHead = uList.head;		//! リストの先頭
+	Node* pChang = uList.tail;		//! ミノが揃った後にリストの先頭に移動する(Changes)
+	Node* pConn = pChang;				//! pChangが移動したあとに前後のノードを連結(Connection)
+	while(pChang->prev != NULL) {
+		if( (pChang->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
 			_stprintf_s(buffer,_T("%d番目が消される\n"),uList.tail->nIndex);
 			OutputDebugString(buffer);
 
 			//! ミノのクリア
-			uNTail->uTet = TET_FIELD;
+			pChang->uTet = TET_FIELD;
 
+			//! クリアしたノードを先頭(画面外)に移動
+			pConn->prev = pChang->next;
 
-			uNHead = uNTail;
+			//! pChangを先頭(pHead)
+			pChang->prev = NULL;
+			pHead = pChang->next;
 		}
-		uNTail = uNTail->prev;
+		pChang = pChang->prev;
 	}
 
 /*
