@@ -125,9 +125,25 @@ void TETSPACE::MoveNode(void)
 	OutputDebugString(buffer);
 
 	//! 2. ミノが揃っている行を見つける
+	int nIndex = 23;
 	Node* pHead = uList.head;		//! リストの先頭
+	Node* pTail = uList.tail;
 	Node* pChang = uList.tail;		//! ミノが揃った後にリストの先頭に移動する(Changes)
-	Node* pConn = pChang;				//! pChangが移動したあとに前後のノードを連結(Connection)
+	Node* pConn = pChang;			//! pChangが移動したあとに前後のノードを連結(Connection)
+	while(nIndex > 0) {
+		if((pChang->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+			pChang->uTet = TET_FIELD;
+
+			pChang->prev = NULL;
+			pHead->prev = pChang->next;
+		}
+		else {
+			pChang = pChang->prev;
+		}
+		nIndex--;
+	}
+
+/*
 	while(pChang->prev != NULL) {
 		if( (pChang->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
 			_stprintf_s(buffer,_T("%d番目が消される\n"),uList.tail->nIndex);
@@ -137,15 +153,21 @@ void TETSPACE::MoveNode(void)
 			pChang->uTet = TET_FIELD;
 
 			//! クリアしたノードを先頭(画面外)に移動
-			pConn->prev = pChang->next;
+			//! 0番目の ->prev は強制的にNULLにする
+//			pConn->prev = pChang->next;
 
 			//! pChangを先頭(pHead)
 			pChang->prev = NULL;
-			pHead = pChang->next;
+			pHead = pChang;
+			pChang->next = pHead->prev;
+//			pHead = pChang; //->next;
+
+			//! 23番目の ->next は強制的にNULLにする
 		}
 		pChang = pChang->prev;
-	}
 
+	}
+*/
 /*
 	while( uList.head->prev != NULL ) {
 //		uSpace[].uTet = ;
