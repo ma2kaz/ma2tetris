@@ -111,6 +111,9 @@ void TETSPACE::Initialization(void)
  */
 void TETSPACE::MoveNode(void)
 {
+	//! Debug
+	UpdateDebugNode();
+
 	u16 n = 0;
 	TCHAR buffer[256];
 
@@ -125,92 +128,43 @@ void TETSPACE::MoveNode(void)
 	OutputDebugString(buffer);
 
 	//! 2. ミノが揃っている行を見つける
+	OutputDebugString(_T("-----\n"));
+
 	int nIndex = 23;
 	Node* pHead = uList.head;		//! リストの先頭
 	Node* pTail = uList.tail;
-	Node* pChang = uList.tail;		//! ミノが揃った後にリストの先頭に移動する(Changes)
-	Node* pConn = pChang;			//! pChangが移動したあとに前後のノードを連結(Connection)
-	while(nIndex > 0) {
-		if((pChang->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
-			pChang->uTet = TET_FIELD;
 
-			pChang->prev = NULL;
-			pHead->prev = pChang->next;
+	_stprintf_s(buffer,_T("[%2d] \n"),pTail->nIndex);	//! nIndex: 23
+	OutputDebugString(buffer);
+	while(pTail != NULL) {
+		if ((pTail->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+			pTail->uTet = TET_FIELD;
+			uList.head = pTail;
 		}
 		else {
-			pChang = pChang->prev;
+			pTail = pTail->prev;
 		}
-		nIndex--;
+		_stprintf_s(buffer,_T("[%2d] \n"),pTail->nIndex);
+		OutputDebugString(buffer);
 	}
 
-/*
-	while(pChang->prev != NULL) {
-		if( (pChang->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
-			_stprintf_s(buffer,_T("%d番目が消される\n"),uList.tail->nIndex);
-			OutputDebugString(buffer);
+}
 
-			//! ミノのクリア
-			pChang->uTet = TET_FIELD;
 
-			//! クリアしたノードを先頭(画面外)に移動
-			//! 0番目の ->prev は強制的にNULLにする
-//			pConn->prev = pChang->next;
+Node* DebugNode[TET_SPACE_MAX];
 
-			//! pChangを先頭(pHead)
-			pChang->prev = NULL;
-			pHead = pChang;
-			pChang->next = pHead->prev;
-//			pHead = pChang; //->next;
+void TETSPACE::UpdateDebugNode(void)
+{
+	int n = 0;
+	Node* node = uList.head;
 
-			//! 23番目の ->next は強制的にNULLにする
-		}
-		pChang = pChang->prev;
+	for(n = 0; n < TET_SPACE_MAX; n++) {
+		DebugNode[n] = node;
 
-	}
-*/
-/*
-	while( uList.head->prev != NULL ) {
-//		uSpace[].uTet = ;
-//		(uSpace[0].uTet & TET_FIELD_MASK);
-		if(uList.head->uTet & TET_FIELD_MASK) {
-			_stprintf_s(buffer,_T("%d番目が消される\n"),uList.tail->nIndex);
-			OutputDebugString(buffer);
+		if(node != NULL) {
+			node = node->next;
 		}
 	}
-*/	
-
-/*
-	_stprintf_s(buffer,_T(">> %d\n"),uTetSpace.uSpace[23].uTet);
-	OutputDebugString(buffer);
-
-	uTetSpace.uSpace[23].prev;
-	//! 前の行とつなぐ
-	if(uTetSpace.uSpace[23].prev != NULL) {
-		uTetSpace.uSpace[23].prev->next = uTetSpace.uSpace[23].next;
-	}
-	//! 次の行とつなぐ
-	if(uTetSpace.uSpace[23].next != NULL) {
-		uTetSpace.uSpace[23].next->prev = uTetSpace.uSpace[23].prev;
-	}
-
-	//! 先頭行に移動する例
-	{
-		// 変更前の先頭行の前(0)に挿入する(結果: 新しい先頭行 -> 0)
-		uTetSpace.uSpace[23].prev = NULL;
-		// 変更前の先頭行(0)の次と連結する(結果: 新しい先頭行 -> 0)
-		uTetSpace.uSpace[23].next = &uTetSpace.uSpace[0];
-
-		// 変更前の先頭行(0)の前を新しい先頭行にする(結果: 新しい先頭行 -> 0)
-		uTetSpace.uSpace[0].prev = &uTetSpace.uSpace[23];	// 先頭行の前に挿入する
-
-		// 変更後の先頭行に新しい値を設定する
-		uTetSpace.uSpace[23].uTet = 0xffff; //TET_FIELD;
-	}
-*/
-
-
-
-
 }
 #endif //! ENABLED_NODE
 
