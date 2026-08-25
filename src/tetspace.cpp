@@ -112,7 +112,7 @@ void TETSPACE::Initialization(void)
 void TETSPACE::MoveNode(void)
 {
 	//! Debug
-	UpdateDebugNode();
+//	UpdateDebugNode();
 
 	u16 n = 0;
 	TCHAR buffer[256];
@@ -134,9 +134,14 @@ void TETSPACE::MoveNode(void)
 	Node* pHead = uList.head;		//! リストの先頭
 	Node* pTail = uList.tail;
 
-	_stprintf_s(buffer,_T("[%2d] \n"),pTail->nIndex);	//! nIndex: 23
-	OutputDebugString(buffer);
-	while(pTail != NULL) {
+	Node* node = uList.tail;
+//	_stprintf_s(buffer,_T("[%2d] \n"),pTail->nIndex);	//! nIndex: 23
+//	OutputDebugString(buffer);
+//	while(pTail != NULL) {
+
+//	while(node != NULL) {
+	while(nIndex > 0) {
+/*
 		if ((pTail->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
 			pTail->uTet = TET_FIELD;
 			uList.head = pTail;
@@ -144,9 +149,26 @@ void TETSPACE::MoveNode(void)
 		else {
 			pTail = pTail->prev;
 		}
-		_stprintf_s(buffer,_T("[%2d] \n"),pTail->nIndex);
+*/
+		_stprintf_s(buffer,_T("[%2d]  uTet=0x%04x  prev=%d next=%d\n"),
+			node->nIndex,
+			node->uTet,
+			node->prev ? node->prev->nIndex : -1,
+			node->next ? node->next->nIndex : -1
+		);
 		OutputDebugString(buffer);
+
+		if((node->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+			node->uTet = TET_FIELD;
+//			node->prev = NULL;
+
+			uList.head->prev = node;
+//			uList.head = node;
+		}
+		node = node->prev;
+		nIndex--;
 	}
+	OutputDebugString(_T("-----\n"));
 
 }
 
