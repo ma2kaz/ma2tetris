@@ -140,7 +140,7 @@ void TETSPACE::MoveNode(void)
 //	while(pTail != NULL) {
 
 //	while(node != NULL) {
-	while(nIndex > 0) {
+	while(nIndex >= 0) {
 /*
 		if ((pTail->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
 			pTail->uTet = TET_FIELD;
@@ -162,14 +162,45 @@ void TETSPACE::MoveNode(void)
 			node->uTet = TET_FIELD;
 //			node->prev = NULL;
 
+
 			uList.head->prev = node;
 //			uList.head = node;
+
+			//! 切断後
+			//! 分離(cutting)
+			//! 切断(separation)
+			//! 
+			
+			//! 前の行と繋ぐ
+			if(node->prev != NULL) {
+				node->prev->next = node->next;
+			}
+			//! 次の行と繋ぐ
+			if(node->next != NULL) {
+				node->next->prev = node->prev;
+			}
 		}
 		node = node->prev;
 		nIndex--;
 	}
 	OutputDebugString(_T("-----\n"));
 
+
+	OutputDebugString(_T(">> -----\n"));
+	nIndex = 23;
+	node = uList.tail;
+	while(nIndex >= 0) {
+		_stprintf_s(buffer,_T("[%2d]  uTet=0x%04x  prev=%d next=%d\n"),
+			node->nIndex,
+			node->uTet,
+			node->prev ? node->prev->nIndex : -1,
+			node->next ? node->next->nIndex : -1
+		);
+		OutputDebugString(buffer);
+		node = node->prev;
+		nIndex--;
+	}
+	OutputDebugString(_T("-----\n"));
 }
 
 
