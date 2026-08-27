@@ -168,10 +168,13 @@ void TETSPACE::MoveNode(void)
 
 			//! 切断後
 			//! 分離(cutting)
+			//!  - front cutting(前切断)
+			//!  - Rear cut()
 			//! 切断(separation)
 			//! 
 			
 			//! 前の行と繋ぐ
+			//! 
 			if(node->prev != NULL) {
 				node->prev->next = node->next;
 			}
