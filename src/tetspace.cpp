@@ -132,7 +132,7 @@ void TETSPACE::MoveNode(void)
 	Node* pHead = uList.head;		//! リストの先頭
 	Node* pTail = uList.tail;
 	Node* node = uList.tail;
-	Node* remove;
+	Node* remove;					//! 移動するノード
 	
 	while(node->prev != NULL) {
 //	while(nIndex >= 0) {
@@ -150,10 +150,12 @@ void TETSPACE::MoveNode(void)
 			}
 
 			//! ノードの移動
-			remove = node;
-			remove->prev = NULL;
-			remove->next = uList.head;
-			uList.head->prev = remove;
+			if(node != NULL) {
+				remove = node;
+				remove->prev = NULL;
+				remove->next = uList.head;
+				uList.head->prev = remove;
+			}
 
 			//! 
 			nCount++;
