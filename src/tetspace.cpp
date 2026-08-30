@@ -105,33 +105,30 @@ void TETSPACE::Initialization(void)
 #ifdef ENABLED_NODE
 /*!
  *  @fn
- *	@brief	ノードの移動
+ *	@brief	ノードの移動(Function creation by 'Gemini AI')
  *	@note	
  *
  */
 void TETSPACE::MoveNode(void)
 {
-//	if(uList == NULL || uList->tail == NULL) {
 	if( uList.tail == NULL ) {
 		return;
 	}
 
-	// 末尾からスタート
-//	Node *current = uList->tail;
+	//! 末尾からスタート
 	Node *current = uList.tail;
 	Node *previous_node = NULL;
 	TCHAR buffer[256];
 
 	while(current != NULL) {
-		// 重要：current を移動させると current->prev が書き換わるため、
-		// ループが次に進むためのポインタをあらかじめ「退避」させておく
+		//! 重要：current を移動させると current->prev が書き換わるため、
+		//! ループが次に進むためのポインタをあらかじめ「退避」させておく
 		previous_node = current->prev;
 
-		// 条件の判定（例として「データが偶数」の場合）
-//		if(current->data % 2 == 0) {
+		//! 条件の判定
 		if((current->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
 			current->uTet = TET_FIELD;
-			// すでに先頭にある場合は移動不要
+			//! すでに先頭にある場合は移動不要
 			if(current != uList.head) {
 				ExtractNode(&uList,current); // リストから切り離す
 				InsertFront(&uList,current); // 先頭に挿入する
@@ -153,7 +150,7 @@ void TETSPACE::MoveNode(void)
 		}
 #endif	//! _WIN32
 
-		// 退避させておいた「前のノード」に移動してループを続ける
+		//! 退避させておいた「前のノード」に移動してループを続ける
 		current = previous_node;
 	}
 }
@@ -161,7 +158,7 @@ void TETSPACE::MoveNode(void)
 
 /*!
  *  @fn
- *	@brief	ノードの連結から外す
+ *	@brief	ノードの連結から外す(Function creation by 'Gemini AI')
  *	@note	MoveNodeから使われる
  *
  */
@@ -191,7 +188,7 @@ void TETSPACE::ExtractNode(List *uList,Node *target)
 
 /*!
  *  @fn
- *	@brief	ノードを先頭に移動する
+ *	@brief	ノードを先頭に移動する(Function creation by 'Gemini AI')
  *	@note	MoveNodeから使われる
  *
  */
