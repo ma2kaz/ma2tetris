@@ -52,7 +52,6 @@ typedef struct tagTETSPACE
 	void MoveNode(void);
 	void ExtractNode(List *uList,Node *target);
 	void InsertFront(List *uList,Node *target);
-	void UpdateDebugNode(void);
 #endif //! ENABLED_NODE
 	u16  GetTetSpaceBit(u16 nY,u16 uPosX) const;
 	u16  GetTetSpaceBitAll(u16 nY) const;
