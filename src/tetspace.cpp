@@ -111,6 +111,57 @@ void TETSPACE::Initialization(void)
  */
 void TETSPACE::MoveNode(void)
 {
+//	if(uList == NULL || uList->tail == NULL) {
+	if( uList.tail == NULL ) {
+		return;
+	}
+
+	// 末尾からスタート
+//	Node *current = uList->tail;
+	Node *current = uList.tail;
+	Node *previous_node = NULL;
+	TCHAR buffer[256];
+
+	while(current != NULL) {
+		// 重要：current を移動させると current->prev が書き換わるため、
+		// ループが次に進むためのポインタをあらかじめ「退避」させておく
+		previous_node = current->prev;
+
+		// 条件の判定（例として「データが偶数」の場合）
+//		if(current->data % 2 == 0) {
+		if((current->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+			current->uTet = TET_FIELD;
+			// すでに先頭にある場合は移動不要
+			if(current != uList.head) {
+				ExtractNode(&uList,current); // リストから切り離す
+				InsertFront(&uList,current); // 先頭に挿入する
+			}
+		}
+
+		if(current != NULL) {
+			_stprintf_s(buffer,_T("[%2d] uTet=0x%04x prev=%3d next=%3d\n"),
+				current->nIndex,
+				current->uTet,
+				current->prev ? current->prev->nIndex : -1,
+				current->next ? current->next->nIndex : -1
+			);
+			OutputDebugString(buffer);
+		}
+		else {
+			OutputDebugString(_T("null.\n"));
+		}
+
+		// 退避させておいた「前のノード」に移動してループを続ける
+		current = previous_node;
+	}
+	OutputDebugString(_T("-----\n"));
+
+}
+
+
+/*
+void TETSPACE::MoveNode(void)
+{
 	//! Debug
 //	UpdateDebugNode();
 
@@ -128,14 +179,16 @@ void TETSPACE::MoveNode(void)
 	//! 2. ミノが揃っている行を見つける
 	OutputDebugString(_T("-----\n"));
 
-	int nCount = 0;
+	int nCount = 20;
+	s16 uTet[6] = {
+		-1, -1, -1, -1, -1, -1
+	};
 	Node* pHead = uList.head;		//! リストの先頭
 	Node* pTail = uList.tail;
 	Node* node = uList.tail;
-	Node* remove;					//! 移動するノード
-	
+
 	while(node->prev != NULL) {
-//	while(nIndex >= 0) {
+		//! 消す行
 		if((node->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
 			node->uTet = TET_FIELD;
 
@@ -149,19 +202,53 @@ void TETSPACE::MoveNode(void)
 				node->next->prev = node->prev;
 			}
 
-			//! ノードの移動
-			if(node != NULL) {
-				remove = node;
-				remove->prev = NULL;
-				remove->next = uList.head;
-				uList.head->prev = remove;
-			}
+//			node->uTet[nCount] = node->nIndex;
+			nCount++;
 
 			//! 
-			nCount++;
+//			uList.head->next = uList.head->prev;
+			uList.head = node;
+//			uList.head->prev = NULL;
 		}
-		_stprintf_s(buffer,_T("0x%08p [%2d] uTet=0x%04x  prev=%3d next=%3d\n"),
-			&node,
+		//! 
+		_stprintf_s(buffer,_T("[%2d] uTet=0x%04x  prev=%3d next=%3d\n"),
+			node->nIndex,
+			node->uTet,
+			node->prev ? node->prev->nIndex : -1,
+			node->next ? node->next->nIndex : -1
+		);
+		OutputDebugString(buffer);
+
+		//! 次の行へ
+		if(node->prev != NULL) {
+			node = node->prev;
+		}
+
+	}
+
+	node = node;
+	while(nCount > -1) {
+		uList.head = &uSpace[node->nIndex];
+		nCount--;
+	}
+
+
+//	while(node->prev != NULL) {
+	while(nCount > 0) {
+		if((node->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
+			node->uTet = TET_FIELD;
+
+			//! head側のノードと繋ぐ
+			if(node->prev != NULL) {
+				node->prev->next = node->next;
+			}
+
+			//! tail側のノードと繋ぐ
+			if(node->next != NULL) {
+				node->next->prev = node->prev;
+			}
+		}
+		_stprintf_s(buffer,_T("[%2d] uTet=0x%04x  prev=%3d next=%3d\n"),
 			node->nIndex,
 			node->uTet,
 			node->prev ? node->prev->nIndex : -1,
@@ -173,10 +260,17 @@ void TETSPACE::MoveNode(void)
 		if(node->prev != NULL) {
 			node = node->prev;
 		}
-	}
-	//! 先頭・終端のNULL化
-	uList.head->prev = NULL;
 
+		//! 
+		nCount--;
+	}
+
+	//! 先頭・終端のNULL化
+	if(uList.head->prev != NULL) {
+		uList.head->prev = NULL;
+	}
+*/
+/*
 	OutputDebugString(_T(">> -----\n"));
 	nCount = 23;
 	node = uList.tail;
@@ -195,6 +289,58 @@ void TETSPACE::MoveNode(void)
 	}
 	OutputDebugString(_T("-----\n"));
 
+}
+*/
+
+
+/*!
+ *  @fn
+ *	@brief	ノードの連結から外す
+ *	@note	MoveNodeから使われる
+ *
+ */
+void TETSPACE::ExtractNode(List *uList,Node *target)
+{
+	if(uList == NULL || target == NULL) {
+		return;
+	}
+
+	if(target == uList->head) {
+		uList->head = target->next;
+	}
+	else {
+		target->prev->next = target->next;
+	}
+
+	if(target == uList->tail) {
+		uList->tail = target->prev;
+	}
+	else {
+		target->next->prev = target->prev;
+	}
+	target->next = NULL;
+	target->prev = NULL;
+}
+
+
+
+/*!
+ *  @fn
+ *	@brief	ノードを先頭に移動する
+ *	@note	MoveNodeから使われる
+ *
+ */
+void TETSPACE::InsertFront(List *uList,Node *target)
+{
+	if(uList->head == NULL) {
+		uList->head = target;
+		uList->tail = target;
+	}
+	else {
+		target->next = uList->head;
+		uList->head->prev = target;
+		uList->head = target;
+	}
 }
 
 

@@ -50,6 +50,8 @@ typedef struct tagTETSPACE
 	void Initialization(void);
 #ifdef ENABLED_NODE
 	void MoveNode(void);
+	void ExtractNode(List *uList,Node *target);
+	void InsertFront(List *uList,Node *target);
 	void UpdateDebugNode(void);
 #endif //! ENABLED_NODE
 	u16  GetTetSpaceBit(u16 nY,u16 uPosX) const;
