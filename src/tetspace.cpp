@@ -67,18 +67,6 @@ void TETSPACE::Initialization(void)
 		uSpace[n].nIndex = n;
 	}
 	uSpace[0].next = &uSpace[0 + 1];
-/*
-	_stprintf_s(buffer,_T("Node Size: %d bytes\n"),(int)sizeof(Node));
-	OutputDebugString(buffer);
-	_stprintf_s(buffer,_T("0番目自体の実体: %p\n"),(void*)&uSpace[0]);
-	OutputDebugString(buffer);
-	_stprintf_s(buffer,_T("0番目のnext:     %p\n"),(void*)uSpace[0].next);
-	OutputDebugString(buffer);
-	_stprintf_s(buffer,_T("1番目のprev:     %p\n"),(void*)uSpace[1].prev);
-	OutputDebugString(buffer);
-	_stprintf_s(buffer,_T("1番目自体の実体: %p\n"),(void*)&uSpace[1]);
-	OutputDebugString(buffer);
-*/
 	_stprintf_s(buffer,_T("23番目のprev:     %p\n"),(void*)uSpace[23].prev);
 	OutputDebugString(buffer);
 	_stprintf_s(buffer,_T("23番目のnext:     %p\n"),(void*)uSpace[23].next);
@@ -117,13 +105,13 @@ void TETSPACE::MoveNode(void)
 
 	//! 末尾からスタート
 	Node *current = uList.tail;
-	Node *previous_node = NULL;
+	Node *prevNode = NULL;
 	TCHAR buffer[256];
 
 	while(current != NULL) {
 		//! 重要：current を移動させると current->prev が書き換わるため、
 		//! ループが次に進むためのポインタをあらかじめ「退避」させておく
-		previous_node = current->prev;
+		prevNode = current->prev;
 
 		//! 条件の判定
 		if((current->uTet & TET_FIELD_MASK) == TET_FIELD_MASK) {
@@ -151,7 +139,7 @@ void TETSPACE::MoveNode(void)
 #endif	//! _WIN32
 
 		//! 退避させておいた「前のノード」に移動してループを続ける
-		current = previous_node;
+		current = prevNode;
 	}
 }
 
@@ -261,6 +249,26 @@ u16 TETSPACE::GetTetSpaceBitAll(u16 nY) const
 u16 TETSPACE::GetTetSpaceGUI(u16 nY,u16 uX) const
 {
 #ifdef ENABLED_NODE
+/*
+	s16 nNum = 0;
+	Node *current = uList.head;
+	while(current != NULL) {
+		if(nY == nNum) {
+			break;
+		}
+		nNum++;
+		current = current->next;
+	}
+	
+	u16 uRes;
+	if(current == NULL) {
+		return 0;
+	}
+	else {
+		uRes = (current->uTet >> (10 - uX)) & 0x1;
+		return uRes;
+	}
+*/
 	return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
 #else
 	return (uSpace[nY] >> (10 - uX)) & 0x1;
