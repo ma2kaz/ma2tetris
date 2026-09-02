@@ -173,10 +173,10 @@ void CurrentGames::InitTetField( void )
 
 		uTetSpace.SetTetSpace(9, 0b0000000000);
 
-		uTetSpace.SetTetSpace(20,0b1101111111);
-		uTetSpace.SetTetSpace(21,0b1101111111);
+		uTetSpace.SetTetSpace(20,0b1001111111);
+		uTetSpace.SetTetSpace(21,0b1001111111);
 		uTetSpace.SetTetSpace(22,0b0000111111);
-		uTetSpace.SetTetSpace(23,0b1101111111);
+		uTetSpace.SetTetSpace(23,0b1001111111);
 
 		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
 	}

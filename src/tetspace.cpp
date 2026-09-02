@@ -122,6 +122,11 @@ void TETSPACE::MoveNode(void)
 				InsertFront(&uList,current); // 先頭に挿入する
 			}
 		}
+		else {
+			if(current == uList.tail) {
+				//! 末尾の場合は移動不要
+			}
+		}
 
 #ifdef _WIN32
 		if(current != NULL) {
