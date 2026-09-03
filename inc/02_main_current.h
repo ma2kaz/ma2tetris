@@ -72,8 +72,7 @@ class CurrentGames /*: public MainGameScene*/
 #ifdef ENABLED_NODE
 		TETSPACE uTetSpace;
 #else
-		TETSPACE uTetSpaceu = {
-			uSpace[TET_SPACE_MAX]
+		TETSPACE uTetSpace = {
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,				//! 画面外: 0 - 3 
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 4 - 8
 			TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 9 - 13
@@ -134,7 +133,6 @@ class CurrentGames /*: public MainGameScene*/
 		//! 操作関係の処理
 		void KeyMainGame(void);
 		s16  KeyDirectional(const s16 uIsLR,const s16 uIsUB);
-		s16  KeyHorizon(const s16 uIs);
 		s16  KeyRotate(const s16 uIsCW);
 
 

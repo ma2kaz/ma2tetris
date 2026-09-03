@@ -45,7 +45,7 @@ typedef enum KEYPAD_BITS {
 
 
 //! --------------------------------------------------------------------------
-#define ENABLED_NODE 1
+//#define ENABLED_NODE
 
 #ifdef ENABLED_NODE
 #include "Node.h"

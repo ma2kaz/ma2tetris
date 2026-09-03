@@ -282,10 +282,14 @@ u16 CurrentGames::UpdateFall(void)
  */
 void CurrentGames::UpdateLineFilled(void)
 {
+#ifdef ENABLED_NODE
 	//! ノードの操作
 	uTetSpace.MoveNode();
-
-
+#else
+	u16 nY;
+	for( nY = 0; nY < 4; nY++) {
+	}
+#endif //! ENABLED_NODE
 
 }
 

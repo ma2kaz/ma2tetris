@@ -9,8 +9,6 @@
 
 #include "common.h"
 
-#define ENABLED_NODE    1
-
 #if ENABLED_NODE
 #include "Node.h"
 #endif //! ENABLED_NODE

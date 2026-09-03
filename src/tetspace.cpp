@@ -67,10 +67,15 @@ void TETSPACE::Initialization(void)
 		uSpace[n].nIndex = n;
 	}
 	uSpace[0].next = &uSpace[0 + 1];
+
 	_stprintf_s(buffer,_T("23番目のprev:     %p\n"),(void*)uSpace[23].prev);
 	OutputDebugString(buffer);
 	_stprintf_s(buffer,_T("23番目のnext:     %p\n"),(void*)uSpace[23].next);
 	OutputDebugString(buffer);
+
+	//! 連結リストの先頭と末尾を設定
+	uList.head = &uSpace[0];
+	uList.tail = &uSpace[23];
 
 #else
 	u16 n = 0;
@@ -83,9 +88,6 @@ void TETSPACE::Initialization(void)
 		}
 	}
 #endif //! ENABLED_NODE
-	//! 連結リストの先頭と末尾を設定
-	uList.head = &uSpace[0];
-	uList.tail = &uSpace[23];
 
 }
 
@@ -294,11 +296,9 @@ u16 TETSPACE::GetTetSpaceGUIAll(u16 nY) const
 #ifdef ENABLED_NODE
 	return (uSpace[nY].uTet >> 10) & TET_FIELD_MASK;
 #else
-	return (uSpace[nY] >> (10 - uX)) & 0x1;
+	return (uSpace[nY] >> 10) & TET_FIELD_MASK;
 #endif //! ENABLED_NODE
 }
-
-
 
 
 /*!
