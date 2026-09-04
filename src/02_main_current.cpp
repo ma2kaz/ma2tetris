@@ -173,10 +173,10 @@ void CurrentGames::InitTetField( void )
 
 		uTetSpace.SetTetSpace(9, 0b0000000000);
 
-		uTetSpace.SetTetSpace(20,0b1001111111);
-		uTetSpace.SetTetSpace(21,0b1001111111);
+		uTetSpace.SetTetSpace(20,0b1101111111);
+		uTetSpace.SetTetSpace(21,0b1101111111);
 		uTetSpace.SetTetSpace(22,0b0000111111);
-		uTetSpace.SetTetSpace(23,0b1001111111);
+		uTetSpace.SetTetSpace(23,0b1101111111);
 
 		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
 	}
@@ -286,8 +286,17 @@ void CurrentGames::UpdateLineFilled(void)
 	//! ノードの操作
 	uTetSpace.MoveNode();
 #else
-	u16 nY;
-	for( nY = 0; nY < 4; nY++) {
+	s16 nY = 0;
+	u16 uBit = 0;
+
+	u16 nRemoveCount = 0;
+	s16 nRemoveTarget[TET_SPACE_MAX] = { -1 };
+	for(nY = 23; nY >= 0; nY--) {
+		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
+		if(uBit == TET_FIELD_MASK) {
+			nRemoveTarget[nY] = 1;
+			nRemoveCount++;
+		}
 	}
 #endif //! ENABLED_NODE
 
