@@ -294,6 +294,7 @@ void CurrentGames::UpdateLineFilled(void)
 	for(nY = 23; nY >= 0; nY--) {
 		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
 		if(uBit == TET_FIELD_MASK) {
+			//! 1行すべて揃った場所の削除
 			nRemoveTarget[nY] = 1;
 			nRemoveCount++;
 		}
