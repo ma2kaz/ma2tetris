@@ -21,6 +21,8 @@
 #endif //! _WIN32
 #include "tetspace.h"
 
+#include "debug.h"
+
 
 extern const TETPTN tetpat[ 8 ];
 
@@ -34,6 +36,10 @@ extern const TETPTN tetpat[ 8 ];
  */
 int CurrentGames::GameProc(void)
 {
+
+//	mappylog("GameProc() called\n");
+	mgbalog(DEBUG, "ABC");
+
 	int nRes = 0;
 	if( nReset != 0 ){
 		nRes = Reset();

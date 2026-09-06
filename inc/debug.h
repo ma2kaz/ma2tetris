@@ -28,6 +28,25 @@ typedef	int32_t		s32;	/**< Signed 32 bit value	*/
 #endif //! _WIN32
 
 
+//! mGBA Debug Logging
+#define REG_LOG_ENABLE		(vu32*)(0x4FFF780)
+#define REG_LOG_BUFFER		(vu32*)(0x4FFF600)
+#define REG_LOG_SEND		(vu32*)(0x4FFF700)
+
+#define REG_LOG_ENABLE		(vu32*)(0x4FFF780)
+#define REG_LOG_BUFFER		(vu32*)(0x4FFF600)
+#define REG_LOG_SEND		(vu32*)(0x4FFF700)
+#define MGBA_LOG_MAX_LINE	256
+
+#define ERROR				0x101
+#define WARNING				0x102
+#define INFO 				0x103
+#define DEBUG 				0x104
+
+extern void mgbalog(u32 level, const char *msg);
+extern void vbalog(char* buf);
+extern void mappylog(char* buf);
+
 //! Each Debug value(各デバッグ値)
 #define TET_START_LV	4	//! ゲーム開始時のレベル(0から19)
 #define TET_CUR_X   	0//3	//! (位置):X(0-9)

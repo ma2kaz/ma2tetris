@@ -286,7 +286,7 @@ static inline void SetTileASCII( LPTBL lpTbl, const char* str )
  *  @note   表示する数値は、0以上の整数である必要がある
  *
  */
- static inline void SetTilePrintf( LPTBL lpTbl, const int nNum, const int nDigits )
+static inline void SetTilePrintf( LPTBL lpTbl, const int nNum, const int nDigits )
 {
     int i = 0;
     int d = 0;

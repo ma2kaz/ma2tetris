@@ -24,6 +24,8 @@ INCLUDES	:=	inc -Igfx -Iaudio
 GRAPHICS	:=	gfx
 AUDIO	    :=  audio
 
+LIBTONC		:=	$(DEVKITPRO)/libtonc
+
 #---------------------------------------------------------------------------------
 # grit settings
 #---------------------------------------------------------------------------------
@@ -52,11 +54,13 @@ CFLAGS	:=	-Wall -O3 \
 			$(ARCH)
 # ※ CFLAGS は、debug: 使用の際は '-g -O0' に変更される
 
-CFLAGS	+=	$(INCLUDE)
+CFLAGS		+=	$(INCLUDE)
+#CFLAGS  	+= -I$(LIBTONC)/include
 CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions -fcoroutines
 
-ASFLAGS	:=	$(ARCH)
-LDFLAGS	=	-g $(ARCH) -Wl,-Map,$(notdir $@).map
+ASFLAGS		:=	$(ARCH)
+LDFLAGS		=	-g $(ARCH) -Wl,-Map,$(notdir $@).map
+#LDFLAGS   	+=	-L$(LIBTONC)/lib -ltonc
 
 #---------------------------------------------------------------------------------
 # path to tools - this can be deleted if you set the path to the toolchain in windows

@@ -10,6 +10,68 @@
 #ifdef _WIN32
 #else
 #include <gba.h>
+#include <debug.h>
+
+#include <string.h> // memcpy を使うために必要
+
+
+/*!
+ *  @fn     mgbalog
+ *  @brief  Debug logging function for MGBA
+ *  @param  level - log level
+ * 			(debug.h: ERROR(0x101), WARNING(0x102), INFO(0x103), DEBUG(0x104))
+ *  @param  msg - message to log
+ *
+ */
+void mgbalog(u32 level, const char *msg)
+{
+	*REG_LOG_ENABLE = 0xC0DE;
+	memcpy((void *)REG_LOG_BUFFER, msg, MGBA_LOG_MAX_LINE);
+	*REG_LOG_SEND = level;
+}
+
+
+/*!
+ *  @fn     vbalog
+ *  @brief  Debug logging function for VBA
+ *  @param  buf - buffer containing the debug message
+ *
+ */
+void vbalog(char* buf)
+{
+	asm("mov r0, %0\n"
+		"swi 0xff" 
+		:: "r"(buf) : "r0");
+}
+
+
+/*!
+ *  @fn     mappylog
+ *  @brief  Debug logging function for map data
+ *  @param  buf - buffer containing the debug message
+ *
+ */
+void mappylog(char* buf)
+{
+/*	asm(
+        "mov r2, %0\n"
+        "ldr r0, =0xc0ded00d\n"
+        "and r0, r0" 
+        :: "r"(buf) : "r2", "r0"
+    );
+*/
+
+	unsigned int magic = 0xc0ded00d;
+	asm(
+		"mov r2, %0\n"
+		"mov r0, %1\n"
+		"and r0, r0"
+		:: "r"(buf), "r"(magic) : "r2", "r0"
+    );
+}
+
+
+
 
 /*!
  *  @fn
