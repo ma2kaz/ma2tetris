@@ -614,6 +614,7 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
  *	@note
  *
  */
+#ifdef _WIN32
 s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 {
 	const TETSPACE* pTetSpace = &p;
@@ -679,4 +680,4 @@ s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 	OutputDebugString(_T("---\n"));
 	return 0;
 }
-
+#endif //! _WIN32

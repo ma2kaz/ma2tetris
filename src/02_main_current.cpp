@@ -451,11 +451,12 @@ void CurrentGames::KeyMainGame(void)
 	}
 
 	u16 nRes = 0;
+/*
 	if(nPause == 0){
 		//! 操作の感度を調整する
 		if(nSensitivityCount > (nSensitivity + 1)){
 			nSensitivityCount = 0;
-
+*/
 			//! ミノの回転と移動の処理
 			if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
 				nRes = UpdateFall();
@@ -497,9 +498,11 @@ void CurrentGames::KeyMainGame(void)
 				//! ハードドロップ(一瞬で落とす)
 				KeyDirectional(0,-1);
 			}
+/*
 		}
 		nSensitivityCount++;
 	}
+*/
 }
 
 
