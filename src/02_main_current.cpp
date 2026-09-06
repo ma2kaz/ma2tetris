@@ -167,9 +167,9 @@ void CurrentGames::InitTetField( void )
 
 		uTetSpace.SetTetSpace(4, 0b0000000000);
 		uTetSpace.SetTetSpace(5, 0b0000000000);
-		uTetSpace.SetTetSpace(6, 0b0000111111);
-		uTetSpace.SetTetSpace(7, 0b1000011111);
-		uTetSpace.SetTetSpace(8, 0b0000111111);
+//		uTetSpace.SetTetSpace(6, 0b0000111111);
+//		uTetSpace.SetTetSpace(7, 0b1000011111);
+//		uTetSpace.SetTetSpace(8, 0b0000111111);
 
 		uTetSpace.SetTetSpace(9, 0b0000000000);
 
@@ -286,18 +286,35 @@ void CurrentGames::UpdateLineFilled(void)
 	//! ノードの操作
 	uTetSpace.MoveNode();
 #else
+	s16 n = 0;
 	s16 nY = 0;
 	u16 uBit = 0;
+	u16 uBitFirst = 0;
+	u16 uBitLast = 0;
 
 	u16 nRemoveCount = 0;
-	s16 nRemoveTarget[TET_SPACE_MAX] = { -1 };
-	for(nY = 23; nY >= 0; nY--) {
+	//! 初期化
+	for(n = 0;n < TET_SPACE_MAX;n++) {
+		uTetSpace.nRemSpace[n] = -1;
+	}
+
+
+	for(nY = 23; nY >= 4; nY--) {
 		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
 		if(uBit == TET_FIELD_MASK) {
-			nRemoveTarget[nY] = 1;
+			//! 消す行
+//			uTetSpace.nRemSpace[nY] = 1;
 			nRemoveCount++;
+
+			uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - nRemoveCount];
+			nY = 23;
+			continue;
+		}
+		else {
+			uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - nRemoveCount];
 		}
 	}
+
 #endif //! ENABLED_NODE
 
 }

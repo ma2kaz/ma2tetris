@@ -44,6 +44,7 @@ typedef struct tagTETSPACE
 	Node	uSpace[TET_SPACE_MAX];
 #else
 	u16 uSpace[TET_SPACE_MAX];
+	s16 nRemSpace[TET_SPACE_MAX] = {-1};
 #endif //! ENABLED_NODE
 
 	//! メンバ関数
