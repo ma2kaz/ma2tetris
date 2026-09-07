@@ -455,6 +455,8 @@ void CurrentGames::KeyMainGame(void)
 		DrawPause();
 	}
 
+	mgbalog(DEBUG, "KeyMainGame");
+
 	u16 nRes = 0;
 /*
 	if(nPause == 0){
