@@ -25,9 +25,12 @@
  */
 void mgbalog(u32 level, const char *msg)
 {
-	*REG_LOG_ENABLE = 0xC0DE;
-	memcpy((void *)REG_LOG_BUFFER, msg, MGBA_LOG_MAX_LINE);
-	*REG_LOG_SEND = level;
+    *REG_LOG_ENABLE = 0xC0DE;
+    // msg の実際の長さだけを安全にコピーし、最大サイズを超えないようにする
+    strncpy((char *)REG_LOG_BUFFER, msg, MGBA_LOG_MAX_LINE - 1);
+    // 文字列の終端に必ずヌル文字(\0)を入れて安全性を保証する
+    ((char *)REG_LOG_BUFFER)[MGBA_LOG_MAX_LINE - 1] = '\0';
+    *REG_LOG_SEND = level;
 }
 
 

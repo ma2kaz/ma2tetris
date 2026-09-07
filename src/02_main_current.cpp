@@ -37,7 +37,6 @@ extern const TETPTN tetpat[ 8 ];
 int CurrentGames::GameProc(void)
 {
 
-//	mappylog("GameProc() called\n");
 	mgbalog(DEBUG, "ABC");
 
 	int nRes = 0;
