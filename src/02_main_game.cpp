@@ -761,9 +761,10 @@ void MainGameScene::onUpdate( void )
     currentGames.uKeyUps = uKeyUps;
     currentGames.uKeyDowns = uKeyDowns;
     currentGames.uKeyHelds = uKeyHelds;
-char str[256] = "\0";			
-sprintf(str, ">>uKeyDowns: 0x%x", currentGames.uKeyDowns);
-mgbalog(DEBUG, str);
+
+//char str[256] = "\0";			
+//sprintf(str, ">>uKeyDowns: 0x%x", currentGames.uKeyDowns);
+//mgbalog(DEBUG, str);
 
     //! 状態テーブル
     DrawInfo();

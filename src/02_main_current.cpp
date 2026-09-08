@@ -250,7 +250,7 @@ u16 CurrentGames::UpdateFall(void)
 	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 	//! 現在動かしているミノの状態更新
 
-//	mgbalog(DEBUG, "UpdateFall");
+//mgbalog(DEBUG, "UpdateFall");
 
 	s16 nChk = 0;
 #if 1
@@ -305,7 +305,6 @@ void CurrentGames::UpdateLineFilled(void)
 	for(n = 0;n < TET_SPACE_MAX;n++) {
 		uTetSpace.nRemSpace[n] = -1;
 	}
-
 
 	for(nY = 23; nY >= 4; nY--) {
 		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
@@ -459,9 +458,9 @@ void CurrentGames::KeyMainGame(void)
 	}
 
 //	mgbalog(DEBUG, "KeyMainGame");
-char str[256] = "\0";			
-sprintf(str, "uKeyDowns: 0x%x", uKeyDowns);
-mgbalog(DEBUG, str);
+//char str[256] = "\0";			
+//sprintf(str, "uKeyDowns: 0x%x", uKeyDowns);
+//mgbalog(DEBUG, str);
 
 	u16 nRes = 0;
 /*
@@ -484,37 +483,36 @@ mgbalog(DEBUG, str);
 			}
 */
 			if(uKeyDowns & KEY_A){
-//mgbalog(DEBUG, "KEY_A");
+mgbalog(DEBUG, "KEY_A");
 				//! 時計周り
 				KeyRotate(1);
 			}
 			if(uKeyDowns & KEY_B){
-//mgbalog(DEBUG, "KEY_B");
+mgbalog(DEBUG, "KEY_B");
 				//! 逆周り
 				KeyRotate(-1);
 			}
 
 			//! KEY_RIGHT or KEY_LEFT ではない。
 			if(uKeyDowns & KEY_LEFT ){
-//mgbalog(DEBUG, str);
+mgbalog(DEBUG, "<-");
 				//! 左に移動
 				KeyDirectional(-1,0);
 			}
 			if(uKeyDowns & (KEY_RIGHT)){
-//mgbalog(DEBUG, "KEY_->");
+mgbalog(DEBUG, "->");
 				//! 右に移動
 				KeyDirectional(1,0);
 			}
 
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			if(uKeyDowns & KEY_DOWN){
-//mgbalog(DEBUG, "KEY_DOWN");
+mgbalog(DEBUG, "DOWN");
 				//! ソフトドロップ(速く落とす)
 				KeyDirectional(0, 1);
 			}
-//mgbalog(DEBUG, ">>");
 			if(uKeyDowns & KEY_UP){
-//mgbalog(DEBUG, "KEY_UP");
+mgbalog(DEBUG, "UP");
 				//! ハードドロップ(一瞬で落とす)
 				KeyDirectional(0,-1);
 			}
@@ -696,7 +694,7 @@ void CurrentGames::DrawTet(void)
 #else
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
-				SetOneTile(&lpTblTet,nX,nY,2);
+				SetOneTile(&lpTblTet,nX,nY,3);
 			}
 			else {
 				//! 空きのタイルを配置する
@@ -757,6 +755,17 @@ void CurrentGames::DrawTetSpt(void)
 	int nBit = 0;
 	int nSpt = 0;
 /*
+
+	//! ミノの形状・位置を取得
+//	currentGames.uCurTet.SetOpsType(0);
+//	currentGames.uCurTet.pOps = currentGames.uCurTet.SetOps(
+//									currentGames.uCurTet.nType,
+//									currentGames.uCurTet.nRot);
+
+//	u16 uBits = 0;	//! 描画
+//	uBits = *currentGames.uCurTet.pOps;
+
+
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPosX = nBaseX;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
@@ -766,7 +775,7 @@ void CurrentGames::DrawTetSpt(void)
 #else
 				SetOAM_Disable( nColor + nSpt, SPT_VISIBLE );
 				SetOAM_Move( nColor + nSpt, nPosX, nPosY );
-#endif //! _WIN@!
+#endif //! _WIN32
 				if( nSpt == TET_SRT_MAX ) {
 					break;
 				}
