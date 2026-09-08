@@ -37,7 +37,7 @@ extern const TETPTN tetpat[ 8 ];
 int CurrentGames::GameProc(void)
 {
 
-	mgbalog(DEBUG, "ABC");
+//	mgbalog(DEBUG, "ABC");
 
 	int nRes = 0;
 	if( nReset != 0 ){
@@ -249,6 +249,9 @@ u16 CurrentGames::UpdateFall(void)
 {
 	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 	//! 現在動かしているミノの状態更新
+
+//	mgbalog(DEBUG, "UpdateFall");
+
 	s16 nChk = 0;
 #if 1
 	//! 衝突判定(縦:自然落下, ソフトドロップ, ハードドロップ)
@@ -455,7 +458,10 @@ void CurrentGames::KeyMainGame(void)
 		DrawPause();
 	}
 
-	mgbalog(DEBUG, "KeyMainGame");
+//	mgbalog(DEBUG, "KeyMainGame");
+char str[256] = "\0";			
+sprintf(str, "uKeyDowns: 0x%x", uKeyDowns);
+mgbalog(DEBUG, str);
 
 	u16 nRes = 0;
 /*
@@ -478,30 +484,37 @@ void CurrentGames::KeyMainGame(void)
 			}
 */
 			if(uKeyDowns & KEY_A){
+//mgbalog(DEBUG, "KEY_A");
 				//! 時計周り
 				KeyRotate(1);
 			}
 			if(uKeyDowns & KEY_B){
+//mgbalog(DEBUG, "KEY_B");
 				//! 逆周り
 				KeyRotate(-1);
 			}
 
 			//! KEY_RIGHT or KEY_LEFT ではない。
 			if(uKeyDowns & KEY_LEFT ){
+//mgbalog(DEBUG, str);
 				//! 左に移動
 				KeyDirectional(-1,0);
 			}
 			if(uKeyDowns & (KEY_RIGHT)){
+//mgbalog(DEBUG, "KEY_->");
 				//! 右に移動
 				KeyDirectional(1,0);
 			}
 
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			if(uKeyDowns & KEY_DOWN){
+//mgbalog(DEBUG, "KEY_DOWN");
 				//! ソフトドロップ(速く落とす)
 				KeyDirectional(0, 1);
 			}
+//mgbalog(DEBUG, ">>");
 			if(uKeyDowns & KEY_UP){
+//mgbalog(DEBUG, "KEY_UP");
 				//! ハードドロップ(一瞬で落とす)
 				KeyDirectional(0,-1);
 			}
@@ -736,14 +749,14 @@ void CurrentGames::DrawTetSpt(void)
 //	u16 nColor = oamRngTet.start + (4 * tetpat[ nCurTetOps.uColor ].uColor);
 //	pCurTetOps;
 #endif //! _WIN/32
-/*
+
 	//! OAMへの配置だけに専念する
     //! ミノの形(X:4/Y:4)で書く
 	int nX = 0;
 	int nY = 0;
 	int nBit = 0;
 	int nSpt = 0;
-
+/*
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPosX = nBaseX;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
