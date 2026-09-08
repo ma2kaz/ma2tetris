@@ -758,6 +758,10 @@ void MainGameScene::onUpdate( void )
     uKeyDowns = keysDown();
 	uKeyHelds = keysHeld();
 
+    currentGames.uKeyUps = uKeyUps;
+    currentGames.uKeyDowns = uKeyDowns;
+    currentGames.uKeyHelds = uKeyHelds;
+
     //! 状態テーブル
     DrawInfo();
 
