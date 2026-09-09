@@ -140,6 +140,31 @@ int CurrentGames::Reset( void )
  */
 void CurrentGames::InitTetSpt( void )
 {
+#ifdef _WIN32
+#else
+    OAMRNG oamRngTet;
+    oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
+#endif //! _WIN32
+    //! 各ミノの番号
+    //! oamRngTet.start == 12
+    //! Grey(ホールド後) +0-3
+    //! I ... +4-7
+    //! O ... +8-11
+    //! S ... +12-15
+    //! Z ... +16-19
+    //! J ... +20-23
+    //! L ... +24-27
+    //! T ... +28-31
+
+    //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
+    //! ミノの基準X座標(左側X:0 →  9:右側X)
+    u16 nBaseX = 80 + (uCurTet.GetPosX() * 8);
+    //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
+    u16 nBaseY = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
+//	u16 nBaseY = ((uCurTet.GetPosY() - 2) * 8);
+
+
+
 	//! 配列のリセット
 	int n = 0;
 }
@@ -713,30 +738,7 @@ void CurrentGames::DrawTet(void)
  */
 void CurrentGames::DrawTetSpt(void)
 {
-#ifdef _WIN32
-#else
-    OAMRNG oamRngTet;
-    oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
-#endif //! _WIN32
-
-    //! 各ミノの番号
-    //! oamRngTet.start == 12
-    //! Grey(ホールド後) +0-3
-    //! I ... +4-7
-    //! O ... +8-11
-    //! S ... +12-15
-    //! Z ... +16-19
-    //! J ... +20-23
-    //! L ... +24-27
-    //! T ... +28-31
-
-    //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
-    //! ミノの基準X座標(左側X:0 →  9:右側X)
-    u16 nBaseX = 80 + (uCurTet.GetPosX() * 8);
-    //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
-    u16 nBaseY = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
-//	u16 nBaseY = ((uCurTet.GetPosY() - 2) * 8);
-
+	//! TODO: スプライトの初期値関連の記述は InitTetSpt関数 に移動する
 	u16 nPosX = nBaseX;
     u16 nPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 
@@ -754,18 +756,19 @@ void CurrentGames::DrawTetSpt(void)
 	int nY = 0;
 	int nBit = 0;
 	int nSpt = 0;
+	// ↑移動されるのここまで
+
+
+
+	//! ミノの形状を取得する
+	uCurTet.SetOpsType(0);
+	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
+	u16 uBits = 0;
+	uBits = *uCurTet.pOps;
+
+
+
 /*
-
-	//! ミノの形状・位置を取得
-//	currentGames.uCurTet.SetOpsType(0);
-//	currentGames.uCurTet.pOps = currentGames.uCurTet.SetOps(
-//									currentGames.uCurTet.nType,
-//									currentGames.uCurTet.nRot);
-
-//	u16 uBits = 0;	//! 描画
-//	uBits = *currentGames.uCurTet.pOps;
-
-
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPosX = nBaseX;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {

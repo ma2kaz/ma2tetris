@@ -108,7 +108,7 @@ class CurrentGames /*: public MainGameScene*/
 		//!  - GameProc関数
 		int  GameProc(void);
 		int  Reset( void );
-		void InitTetSpt( void );				//! 最初のミノ
+		void InitTetSpt(void);				//! //! スプライト描画の設定(初期値)・最初のミノ
 		void InitTetField(void);			//! フィールドの初期化
 
 		//! 画面にゲーム中の情報を描画する関数類
