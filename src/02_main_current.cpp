@@ -791,26 +791,22 @@ void CurrentGames::DrawTetSpt(void)
 	}
 */
 #ifdef _WIN32
+	u16 uBits = 0;	//! 描画
+	uBits = *currentGames.uCurTet.pOps;
+
+	//! TODO: ミノの形は uCurTet.pOps から取得する
 	int drawX = 0;
 	int drawY = 0;
 	for(nSptY = 0; nSptY < 4; nSptY++) {
-		for(nSptX = 0; nSptX < 4; nSptX++) {
-			// 16ビットデータの上位から1ビットずつチェック (4x4 = 16マス)
-			if(	(uBits >> (15 - (nSptY * 4 + nSptX)) & 0x1) ) {		// ミノの基準座標(nSptX, nSptY)に、4x4内のオフセットを加算
-				drawX = nSptBaseX + nSptX;
-				drawY = nSptBaseY + nSptY;
+		// 16ビットデータの上位から1ビットずつチェック (4x4 = 16マス)
+		if(	(uBits >> (15 - (nSptY * 4)) & 0xf) ) {
+			// ミノの基準座標(nSptX, nSptY)に、4x4内のオフセットを加算
+			drawX = nSptBaseX;
+			drawY = nSptBaseY + nSptY;
 
-				// 画面外（バッファ外）を描画しないようにガード
-				if(drawX >= 0 && drawX < 10 && drawY >= 0 && drawY < 25) {
-					rt = {
-						(drawX * RT_SIZE) + 1,
-						(drawY * RT_SIZE) + 1,
-						(drawX * RT_SIZE) + RT_SIZE - 2,
-						(drawY * RT_SIZE) + RT_SIZE - 2
-					};
-					FillRect(hMemDC,&rt,hBrs_spt);
-				}
-			}
+			// 画面外（バッファ外）を描画しないようにガード
+//			if(drawX >= 0 && drawX < 10 && drawY >= 0 && drawY < 25) {
+//			}
 		}
 	}
 #endif //! _WIN32
