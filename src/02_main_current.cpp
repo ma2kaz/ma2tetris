@@ -140,11 +140,6 @@ int CurrentGames::Reset( void )
  */
 void CurrentGames::InitTetSpt( void )
 {
-#ifdef _WIN32
-#else
-    OAMRNG oamRngTet;
-    oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
-#endif //! _WIN32
     //! 各ミノの番号
     //! oamRngTet.start == 12
     //! Grey(ホールド後) +0-3
@@ -158,10 +153,11 @@ void CurrentGames::InitTetSpt( void )
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
-    u16 nBaseX = 80 + (uCurTet.GetPosX() * 8);
+	POINTS	nBase;
+    nBase.x = 80 + (uCurTet.GetPosX() * 8);
     //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
-    u16 nBaseY = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
-//	u16 nBaseY = ((uCurTet.GetPosY() - 2) * 8);
+    nBase.y = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
+//	nBase.y = ((uCurTet.GetPosY() - 2) * 8);
 
 
 
@@ -739,26 +735,24 @@ void CurrentGames::DrawTet(void)
 void CurrentGames::DrawTetSpt(void)
 {
 	//! TODO: スプライトの初期値関連の記述は InitTetSpt関数 に移動する
-	u16 nPosX = nBaseX;
-    u16 nPosY = nBaseY;		//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+    OAMRNG oamRngTet;
+    oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
 
-	//! nCurTetOps = tetpat[8] を参照
-//	u16 uBaseTet = nCurTetOps.uBase;
-#ifdef _WIN32
-#else
-//	u16 nColor = oamRngTet.start + (4 * tetpat[ nCurTetOps.uColor ].uColor);
-//	pCurTetOps;
-#endif //! _WIN/32
+    //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
+    //! ミノの基準X座標(左側X:0 →  9:右側X)
+	POINTS	nBase;
+    nBase.x = 80 + (uCurTet.GetPosX() * 8);
+    nBase.y = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
+
+	POINTS	nPos;	//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 
 	//! OAMへの配置だけに専念する
     //! ミノの形(X:4/Y:4)で書く
-	int nX = 0;
-	int nY = 0;
-	int nBit = 0;
-	int nSpt = 0;
-	// ↑移動されるのここまで
+	int	nX, nY;
+	int nSptCount = 0;
 
-
+	POINTS	nSptBase;
+	nSptBase = uCurTet.nPos;
 
 	//! ミノの形状を取得する
 	uCurTet.SetOpsType(0);
@@ -766,48 +760,45 @@ void CurrentGames::DrawTetSpt(void)
 	u16 uBits = 0;
 	uBits = *uCurTet.pOps;
 
-
-
-/*
-	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
-		nPosX = nBaseX;
-		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			nBit = (uTetShp[nCurTetOps.uBase] >> ((15 - nY * TET_SQUARE_SIZE_X) - nX)) & 0x1;
-			if( nBit != 0 ){
-#ifdef _WIN32
-#else
-				SetOAM_Disable( nColor + nSpt, SPT_VISIBLE );
-				SetOAM_Move( nColor + nSpt, nPosX, nPosY );
-#endif //! _WIN32
-				if( nSpt == TET_SRT_MAX ) {
-					break;
-				}
-				nSpt++;
-			}
-			nPosX += 8;
-		}
-		if( nSpt == TET_SRT_MAX ) break;
-		nPosY += 8;
-	}
-*/
+//	uCurTet.nTet.uColor = uCurTet.nType;
+	u16 nColor = oamRngTet.start + (4 * tetpat[ uCurTet.nTet.uColor ].uColor);
 #ifdef _WIN32
 	u16 uBits = 0;	//! 描画
 	uBits = *currentGames.uCurTet.pOps;
 
 	//! TODO: ミノの形は uCurTet.pOps から取得する
-	int drawX = 0;
-	int drawY = 0;
-	for(nSptY = 0; nSptY < 4; nSptY++) {
-		// 16ビットデータの上位から1ビットずつチェック (4x4 = 16マス)
-		if(	(uBits >> (15 - (nSptY * 4)) & 0xf) ) {
-			// ミノの基準座標(nSptX, nSptY)に、4x4内のオフセットを加算
-			drawX = nSptBaseX;
-			drawY = nSptBaseY + nSptY;
+	POINTS	draw;
+	for(nSpt.y = 0; nSpt.y < TET_SQUARE_SIZE_Y; nSpt.y++) {
+		for(nSpt.x = 0; nSpt.x < TET_SQUARE_SIZE_X; nSpt.x++) {
+			// 16ビットデータの上位から1ビットずつチェック (4x4 = 16マス)
+			if(	(uBits >> (15 - (nSpt.y * TET_SQUARE_SIZE_X + nSpt.x)) & 0x1) ) {
+				// ミノの基準座標(nSptX, nSptY)に、4x4内のオフセットを加算
+				draw.x = nSptBase.x + nSpt.x;
+				draw.y = nSptBase.y + nSpt.y;
 
-			// 画面外（バッファ外）を描画しないようにガード
-//			if(drawX >= 0 && drawX < 10 && drawY >= 0 && drawY < 25) {
-//			}
+				// 画面外（バッファ外）を描画しないようにガード
+				if(draw.x >= 0 && draw.x < 10 && draw.y >= 0 && draw.y < 25) {
+				}
+			}
 		}
+	}
+#else
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		nPos.x = nBase.x;
+		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			uBits = *uCurTet.pOps;
+			if(	(uBits >> (15 - (nSpt.y * TET_SQUARE_SIZE_X + nSpt.x)) & 0x1) ) {
+				SetOAM_Disable( nColor + nSptCount, SPT_VISIBLE );
+				SetOAM_Move( nColor + nSptCount, nPos.x, nPos.y );
+				if( nSptCount == TET_SRT_MAX ) {
+					break;
+				}
+				nSptCount++;
+			}
+			nPos.x += 8;
+		}
+		if( nSptCount == TET_SRT_MAX ) break;
+		nPos.y += 8;
 	}
 #endif //! _WIN32
 

@@ -76,10 +76,12 @@ void SetOAM_Move( int n, int nX, int nY )
 void SetOAM_Disable( int n, int nDisable )
 {
     if( nDisable == 0 ){
-        OAM[ n ].attr0 &= ~OBJ_DISABLE;      //! 表示する
+		//! 表示する
+        OAM[ n ].attr0 &= ~OBJ_DISABLE;
     }
     else{
-        OAM[ n ].attr0 |= OBJ_DISABLE;       //! 表示しない
+		//! 表示しない
+        OAM[ n ].attr0 |= OBJ_DISABLE;
     }
 }
 
