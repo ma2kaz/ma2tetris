@@ -72,7 +72,7 @@ int CurrentGames::GameProc(void)
 
 		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
 		DrawTet();
-//		DrawTetSpt();
+		DrawTetSpt();
 	}
 	return nRes;
 }
@@ -151,18 +151,7 @@ void CurrentGames::InitTetSpt( void )
     //! L ... +24-27
     //! T ... +28-31
 
-    //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
-    //! ミノの基準X座標(左側X:0 →  9:右側X)
-	POINTS	nBase;
-    nBase.x = 80 + (uCurTet.GetPosX() * 8);
-    //! ミノの基準Y座標(上側Y:0 ↓ 19:下側) / 画面外あり(上側に5行分、下側に1行分)
-    nBase.y = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
-//	nBase.y = ((uCurTet.GetPosY() - 2) * 8);
-
-
-
 	//! 配列のリセット
-	int n = 0;
 }
 
 
@@ -318,8 +307,8 @@ void CurrentGames::UpdateLineFilled(void)
 	s16 n = 0;
 	s16 nY = 0;
 	u16 uBit = 0;
-	u16 uBitFirst = 0;
-	u16 uBitLast = 0;
+//	u16 uBitFirst = 0;
+//	u16 uBitLast = 0;
 
 	u16 nRemoveCount = 0;
 	//! 初期化
@@ -740,11 +729,11 @@ void CurrentGames::DrawTetSpt(void)
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
-	POINTS	nBase;
-    nBase.x = 80 + (uCurTet.GetPosX() * 8);
-    nBase.y = ((uCurTet.GetPosY() - VERTOUTSIDE) * 8);
-
-	POINTS	nPos;	//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+	POINTS	nBase = {
+		80 + (uCurTet.GetPosX() * 8),
+		((uCurTet.GetPosY() - VERTOUTSIDE) * 8)
+	};
+	POINTS	nPos = nBase;	//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
 
 	//! OAMへの配置だけに専念する
     //! ミノの形(X:4/Y:4)で書く
@@ -755,40 +744,19 @@ void CurrentGames::DrawTetSpt(void)
 	nSptBase = uCurTet.nPos;
 
 	//! ミノの形状を取得する
+	u16 uBits = 0;
+	u16 nColor = oamRngTet.start + (4 * tetpat[ uCurTet.nTet.uColor ].uColor);
 	uCurTet.SetOpsType(0);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
-	u16 uBits = 0;
 	uBits = *uCurTet.pOps;
 
-//	uCurTet.nTet.uColor = uCurTet.nType;
-	u16 nColor = oamRngTet.start + (4 * tetpat[ uCurTet.nTet.uColor ].uColor);
-#ifdef _WIN32
-	u16 uBits = 0;	//! 描画
-	uBits = *currentGames.uCurTet.pOps;
-
-	//! TODO: ミノの形は uCurTet.pOps から取得する
-	POINTS	draw;
-	for(nSpt.y = 0; nSpt.y < TET_SQUARE_SIZE_Y; nSpt.y++) {
-		for(nSpt.x = 0; nSpt.x < TET_SQUARE_SIZE_X; nSpt.x++) {
-			// 16ビットデータの上位から1ビットずつチェック (4x4 = 16マス)
-			if(	(uBits >> (15 - (nSpt.y * TET_SQUARE_SIZE_X + nSpt.x)) & 0x1) ) {
-				// ミノの基準座標(nSptX, nSptY)に、4x4内のオフセットを加算
-				draw.x = nSptBase.x + nSpt.x;
-				draw.y = nSptBase.y + nSpt.y;
-
-				// 画面外（バッファ外）を描画しないようにガード
-				if(draw.x >= 0 && draw.x < 10 && draw.y >= 0 && draw.y < 25) {
-				}
-			}
-		}
-	}
-#else
+	//! ミノの形状をスプライトで描画する
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPos.x = nBase.x;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uBits = *uCurTet.pOps;
-			if(	(uBits >> (15 - (nSpt.y * TET_SQUARE_SIZE_X + nSpt.x)) & 0x1) ) {
-				SetOAM_Disable( nColor + nSptCount, SPT_VISIBLE );
+			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
+				SetOAM_Disable( nColor + nSptCount, /*SPT_DISABLE*/SPT_VISIBLE );
 				SetOAM_Move( nColor + nSptCount, nPos.x, nPos.y );
 				if( nSptCount == TET_SRT_MAX ) {
 					break;
@@ -800,8 +768,6 @@ void CurrentGames::DrawTetSpt(void)
 		if( nSptCount == TET_SRT_MAX ) break;
 		nPos.y += 8;
 	}
-#endif //! _WIN32
-
 
 }
 
