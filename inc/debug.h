@@ -8,8 +8,8 @@
 
 
 // #pragma once
-#ifndef DEGUR_H
-#define DEGUR_H
+#ifndef DEBUG_H
+#define DEBUG_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,15 +47,16 @@ extern void mgbalog(u32 level, const char *msg);
 extern void vbalog(char* buf);
 extern void mappylog(char* buf);
 
+
 //! Each Debug value(各デバッグ値)
 #define TET_START_LV	4	//! ゲーム開始時のレベル(0から19)
 #define TET_CUR_X   	0//3	//! (位置):X(0-9)
 #define TET_CUR_Y   	0//5	//! (位置):Y(0-24)
-#define TET_PTN	    	0	//! (形) tetriminos_date.h - tetpat を参照する
+#define TET_PTN	    	1	//! (形) tetriminos_date.h - tetpat を参照する
 
 
 
 #ifdef __cplusplus
 };
 #endif //! __cplusplus
-#endif //! DEGUR_H
+#endif //! DEBUG_H

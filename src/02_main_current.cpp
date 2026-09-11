@@ -374,9 +374,9 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//! デバッグモード
 	n = 2;
 #endif //!
-//	uCurTet.pOps = uCurTet.SetOps(n,0);
-	uCurTet.pOps = uCurTet.SetOps(n,1);
-//	uCurTet.nTet.uBase = 0;
+	uCurTet.pOps = uCurTet.SetOps(n,0);
+//	uCurTet.pOps = uCurTet.SetOps(n,1);
+	uCurTet.nTet.uBase = TET_PTN;
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
@@ -704,7 +704,7 @@ void CurrentGames::DrawTet(void)
 #else
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
-				SetOneTile(&lpTblTet,nX,nY,3);
+				SetOneTile(&lpTblTet,nX,nY,TET_PTN);
 			}
 			else {
 				//! 空きのタイルを配置する
@@ -746,7 +746,7 @@ void CurrentGames::DrawTetSpt(void)
 	//! ミノの形状を取得する
 	u16 uBits = 0;
 	u16 nColor = oamRngTet.start + (4 * tetpat[ uCurTet.nTet.uColor ].uColor);
-	uCurTet.SetOpsType(0);
+	uCurTet.SetOpsType(TET_PTN);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
 	uBits = *uCurTet.pOps;
 
@@ -756,7 +756,7 @@ void CurrentGames::DrawTetSpt(void)
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uBits = *uCurTet.pOps;
 			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
-				SetOAM_Disable( nColor + nSptCount, /*SPT_DISABLE*/SPT_VISIBLE );
+				SetOAM_Disable( nColor + nSptCount, SPT_VISIBLE );
 				SetOAM_Move( nColor + nSptCount, nPos.x, nPos.y );
 				if( nSptCount == TET_SRT_MAX ) {
 					break;
