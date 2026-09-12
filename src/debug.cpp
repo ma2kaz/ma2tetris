@@ -8,6 +8,12 @@
 
 
 #ifdef _WIN32
+
+#include <debug.h>
+void mgbalog(u32 level,const char *msg)
+{
+}
+
 #else
 #include <gba.h>
 #include <debug.h>

@@ -316,9 +316,17 @@ void CurrentGames::UpdateLineFilled(void)
 		uTetSpace.nRemSpace[n] = -1;
 	}
 
+char str[256] = "\0";
+mgbalog(DEBUG, "UpdateLineFilled");
+sprintf(str, "uBit: %d", uBit);
+mgbalog(DEBUG, str);
+//mgbalog(DEBUG, str);
+
+
 	for(nY = 23; nY >= 4; nY--) {
-		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
-		if(uBit == TET_FIELD_MASK) {
+		uBit = uTetSpace.GetTetSpaceBitAll(nY);
+//		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
+		if(uBit == TET_FIELD/*_MASK*/) {
 			//! 消す行
 //			uTetSpace.nRemSpace[nY] = 1;
 			nRemoveCount++;
@@ -374,8 +382,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//! デバッグモード
 	n = 2;
 #endif //!
-	uCurTet.pOps = uCurTet.SetOps(n,0);
-//	uCurTet.pOps = uCurTet.SetOps(n,1);
+	uCurTet.pOps = uCurTet.SetOps(n,TET_PTN);
 	uCurTet.nTet.uBase = TET_PTN;
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
@@ -467,11 +474,6 @@ void CurrentGames::KeyMainGame(void)
 		DrawPause();
 	}
 
-//	mgbalog(DEBUG, "KeyMainGame");
-//char str[256] = "\0";			
-//sprintf(str, "uKeyDowns: 0x%x", uKeyDowns);
-//mgbalog(DEBUG, str);
-
 	u16 nRes = 0;
 /*
 	if(nPause == 0){
@@ -493,36 +495,36 @@ void CurrentGames::KeyMainGame(void)
 			}
 */
 			if(uKeyDowns & KEY_A){
-mgbalog(DEBUG, "KEY_A");
+//mgbalog(DEBUG, "KEY_A");
 				//! 時計周り
 				KeyRotate(1);
 			}
 			if(uKeyDowns & KEY_B){
-mgbalog(DEBUG, "KEY_B");
+//mgbalog(DEBUG, "KEY_B");
 				//! 逆周り
 				KeyRotate(-1);
 			}
 
 			//! KEY_RIGHT or KEY_LEFT ではない。
 			if(uKeyDowns & KEY_LEFT ){
-mgbalog(DEBUG, "<-");
+//mgbalog(DEBUG, "<-");
 				//! 左に移動
 				KeyDirectional(-1,0);
 			}
 			if(uKeyDowns & (KEY_RIGHT)){
-mgbalog(DEBUG, "->");
+//mgbalog(DEBUG, "->");
 				//! 右に移動
 				KeyDirectional(1,0);
 			}
 
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			if(uKeyDowns & KEY_DOWN){
-mgbalog(DEBUG, "DOWN");
+//mgbalog(DEBUG, "DOWN");
 				//! ソフトドロップ(速く落とす)
 				KeyDirectional(0, 1);
 			}
 			if(uKeyDowns & KEY_UP){
-mgbalog(DEBUG, "UP");
+//mgbalog(DEBUG, "UP");
 				//! ハードドロップ(一瞬で落とす)
 				KeyDirectional(0,-1);
 			}
@@ -724,8 +726,13 @@ void CurrentGames::DrawTet(void)
 void CurrentGames::DrawTetSpt(void)
 {
 	//! TODO: スプライトの初期値関連の記述は InitTetSpt関数 に移動する
-    OAMRNG oamRngTet;
+#ifdef _WIN32
+#else
+	OAMRNG oamRngTet;
     oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
+#endif //! _WIN32
+
+
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
@@ -745,7 +752,12 @@ void CurrentGames::DrawTetSpt(void)
 
 	//! ミノの形状を取得する
 	u16 uBits = 0;
-	u16 nColor = oamRngTet.start + (4 * tetpat[ uCurTet.nTet.uColor ].uColor);
+#ifdef _WIN32
+	u16 nColor = 4 * tetpat[uCurTet.nTet.uColor].uColor;
+#else
+	u16 nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
+#endif //! _WIN32
+
 	uCurTet.SetOpsType(TET_PTN);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
 	uBits = *uCurTet.pOps;
@@ -756,8 +768,11 @@ void CurrentGames::DrawTetSpt(void)
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			uBits = *uCurTet.pOps;
 			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
+#ifdef _WIN32
+#else
 				SetOAM_Disable( nColor + nSptCount, SPT_VISIBLE );
 				SetOAM_Move( nColor + nSptCount, nPos.x, nPos.y );
+#endif //! _WIN32
 				if( nSptCount == TET_SRT_MAX ) {
 					break;
 				}
