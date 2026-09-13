@@ -27,6 +27,9 @@ typedef	int16_t		s16;	/**< Signed 16 bit value	*/
 typedef	int32_t		s32;	/**< Signed 32 bit value	*/
 #endif //! _WIN32
 
+#include <string.h>
+extern /*char **/void sprintb(char *buf, unsigned int v);
+
 
 //! mGBA Debug Logging
 #define REG_LOG_ENABLE		(vu32*)(0x4FFF780)

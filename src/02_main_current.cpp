@@ -317,18 +317,23 @@ void CurrentGames::UpdateLineFilled(void)
 	}
 
 char str[256] = "\0";
-mgbalog(DEBUG, "UpdateLineFilled");
-sprintf(str, "uBit: %d", uBit);
-mgbalog(DEBUG, str);
+char buf[256] = "\0";
 //mgbalog(DEBUG, str);
 
 
 	for(nY = 23; nY >= 4; nY--) {
 		uBit = uTetSpace.GetTetSpaceBitAll(nY);
 //		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
-		if(uBit == TET_FIELD/*_MASK*/) {
+		if(uBit == TET_FIELD_MASK) {
 			//! 消す行
 //			uTetSpace.nRemSpace[nY] = 1;
+
+//mgbalog(DEBUG, "UpdateLineFilled");
+sprintb(buf, uBit);		//! 2進数
+sprintf(str, "nY:%d,uBit:0b%s", nY, buf);
+mgbalog(DEBUG, str);
+
+
 			nRemoveCount++;
 
 			uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - nRemoveCount];

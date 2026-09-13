@@ -21,6 +21,20 @@ void mgbalog(u32 level,const char *msg)
 #include <string.h> // memcpy を使うために必要
 
 
+void sprintb(char *buf, unsigned int v)
+{
+	u16 INT_BIT = 16;;
+	u16 mask = (int)1 << (INT_BIT - 1);
+	char *p = buf;
+
+	do *p++ = mask & v ? '1' : '0';
+	while (mask >>= 1);
+	*p = '\0';
+
+//	return buf;
+}
+
+
 /*!
  *  @fn     mgbalog
  *  @brief  Debug logging function for MGBA
