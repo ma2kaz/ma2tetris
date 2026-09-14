@@ -304,6 +304,47 @@ void CurrentGames::UpdateLineFilled(void)
 	//! ノードの操作
 	uTetSpace.MoveNode();
 #else
+/*
+(Function creation by 'Gemini AI')
+
+// BOARD_HEIGHT: 盤面の高さ, BOARD_WIDTH: 盤面の幅（壁を除く）
+
+void delete_lines() {
+    // 下の行から上に向かって走査する
+    for (int y = BOARD_HEIGHT - 1; y >= 0; y--) {
+        
+        // 【ステップ1】その行が揃っているかチェック
+        int is_line_full = 1; 
+        for (int x = 0; x < BOARD_WIDTH; x++) {
+            if (board[y][x] == 0) { // 空きマスがあれば
+                is_line_full = 0;   // 揃っていない
+                break;
+            }
+        }
+
+        // 【ステップ2＆3】揃っていたら、上の行をすべて1段下にコピー
+        if (is_line_full) {
+            // 消去と落下を「上の行のコピー」で同時に行う
+            for (int ty = y; ty > 0; ty--) {
+                for (int tx = 0; tx < BOARD_WIDTH; tx++) {
+                    board[ty][tx] = board[ty - 1][tx];
+                }
+            }
+            // 最上段（新しく空いた行）をクリア
+            for (int tx = 0; tx < BOARD_WIDTH; tx++) {
+                board[0][tx] = 0;
+            }
+
+            // 【重要】上の行が降ってきたので、同じ行（y）をもう一度チェックする
+            y++; 
+        }
+    }
+}
+*/
+
+
+
+
 	s16 n = 0;
 	s16 nY = 0;
 	u16 uBit = 0;
