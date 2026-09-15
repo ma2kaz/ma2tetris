@@ -188,6 +188,9 @@ void CurrentGames::InitTetField( void )
 
 		uTetSpace.SetTetSpace(9, 0b0000000000);
 
+		uTetSpace.SetTetSpace(18, 0b1001111111);
+		uTetSpace.SetTetSpace(19, 0b1001111111);
+
 		uTetSpace.SetTetSpace(20,0b1101111111);
 		uTetSpace.SetTetSpace(21,0b1101111111);
 		uTetSpace.SetTetSpace(22,0b0000111111);
@@ -306,51 +309,46 @@ void CurrentGames::UpdateLineFilled(void)
 #else
 	//(Function creation by 'Gemini AI')
 	int n = 0;
-	int n = 0;
 	int nY = 0;
-	int tX = 0;
-	int tY = 0;
+	int nErtY = 0;
 	int isLineFull = 0;
 	u16 uBit = 0;
 
+char str[256] = "\0";
+char buf[256] = "\0";
+sprintf(str, "UpdateLineFilled");
+//mgbalog(DEBUG, str);
+
+	
 	//! 初期化
 	for(n = 0;n < TET_SPACE_MAX;n++) {
 		uTetSpace.nRemSpace[n] = -1;
 	}
 
-//	for (int y = BOARD_HEIGHT - 1; y >= 0; y--) {
-	for(nY = 23; nY >= 4; nY--) {
+	for(nY = 23; nY >= 0; nY--) {
+        //! 1. その行が揃っているかチェック
+		uBit = 0;
 		uBit = uTetSpace.GetTetSpaceBitAll(nY);
 		if(uBit == TET_FIELD_MASK) {
-			//! 消す行
-			uTetSpace.nRemSpace[nY] = 1;
+sprintf(str, "nY:%d 1", nY);
+mgbalog(DEBUG, str);
+			//! 2. 揃っていたら、上の行をすべて1段下にコピー
+			//! 消去と落下を「上の行のコピー」で同時に行う
+			for(nErtY = nY; nErtY > 0; nErtY--) {
+sprintf(str, "nY:%d 2", nY);
+mgbalog(DEBUG, str);
+
+				uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - 1];
+			}
+
+			//! 最上段（新しく空いた行）をクリア
+			uTetSpace.uSpace[0] = TET_FIELD;
+
+			//! 【重要】上の行が降ってきたので、同じ行（y）をもう一度チェックする
+sprintf(str, "nY:%d 3", nY);
+mgbalog(DEBUG, str);
+			nY++;
 		}
-		else {
-			uTetSpace.nRemSpace[nY] = -1;
-		}
-
-        //! 1. その行が揃っているかチェック
-		if(uBit == TET_FIELD_MASK) {}
-
-		}
-
-		//! 2. 揃っていたら、上の行をすべて1段下にコピー
-        if (isLineFull) {
-            //! 消去と落下を「上の行のコピー」で同時に行う
-            for (int ty = nY; ty > 0; ty--) {
-                for (int tx = 0; tx < BOARD_WIDTH; tx++) {
-                    board[ty][tx] = board[ty - 1][tx];
-                }
-            }
-            //! 最上段（新しく空いた行）をクリア
-            for (int tx = 0; tx < BOARD_WIDTH; tx++) {
-                board[0][tx] = 0;
-            }
-
-            //! 【重要】上の行が降ってきたので、同じ行（y）をもう一度チェックする
-            nY++; 
-        }
-
 	}
 
 
@@ -394,7 +392,7 @@ void delete_lines() {
 
 
 
-
+/*
 	s16 n = 0;
 	s16 nY = 0;
 	u16 uBit = 0;
@@ -435,7 +433,7 @@ mgbalog(DEBUG, str);
 			uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - nRemoveCount];
 		}
 	}
-
+*/
 #endif //! ENABLED_NODE
 
 }
