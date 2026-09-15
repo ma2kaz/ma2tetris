@@ -304,8 +304,58 @@ void CurrentGames::UpdateLineFilled(void)
 	//! ノードの操作
 	uTetSpace.MoveNode();
 #else
+	//(Function creation by 'Gemini AI')
+	int n = 0;
+	int n = 0;
+	int nY = 0;
+	int tX = 0;
+	int tY = 0;
+	int isLineFull = 0;
+	u16 uBit = 0;
+
+	//! 初期化
+	for(n = 0;n < TET_SPACE_MAX;n++) {
+		uTetSpace.nRemSpace[n] = -1;
+	}
+
+//	for (int y = BOARD_HEIGHT - 1; y >= 0; y--) {
+	for(nY = 23; nY >= 4; nY--) {
+		uBit = uTetSpace.GetTetSpaceBitAll(nY);
+		if(uBit == TET_FIELD_MASK) {
+			//! 消す行
+			uTetSpace.nRemSpace[nY] = 1;
+		}
+		else {
+			uTetSpace.nRemSpace[nY] = -1;
+		}
+
+        //! 1. その行が揃っているかチェック
+		if(uBit == TET_FIELD_MASK) {}
+
+		}
+
+		//! 2. 揃っていたら、上の行をすべて1段下にコピー
+        if (isLineFull) {
+            //! 消去と落下を「上の行のコピー」で同時に行う
+            for (int ty = nY; ty > 0; ty--) {
+                for (int tx = 0; tx < BOARD_WIDTH; tx++) {
+                    board[ty][tx] = board[ty - 1][tx];
+                }
+            }
+            //! 最上段（新しく空いた行）をクリア
+            for (int tx = 0; tx < BOARD_WIDTH; tx++) {
+                board[0][tx] = 0;
+            }
+
+            //! 【重要】上の行が降ってきたので、同じ行（y）をもう一度チェックする
+            nY++; 
+        }
+
+	}
+
+
+
 /*
-(Function creation by 'Gemini AI')
 
 // BOARD_HEIGHT: 盤面の高さ, BOARD_WIDTH: 盤面の幅（壁を除く）
 
