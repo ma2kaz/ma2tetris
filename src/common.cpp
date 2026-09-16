@@ -34,6 +34,15 @@ void print_fixed( fixed x )
 
 
 //! --------------------------------------------------------------------------
+/*!
+ *  @fn
+ *  @brief  タイルを描画する関数
+ *	@param  lpTbl   ... 描画に必要な情報を格納した構造体(TBL)へのポインタ
+ *	@param  x       ... 描画する位置(X)
+ *	@param  y       ... 描画する位置(Y)
+ *	@param  tileID  ... 描画するタイルのID
+ *
+ */
 void SetOneTile( LPTBL lpTbl, int x, int y, u16 tileID )
 {
     //! タイルは1行に32個までしか配置できないため、

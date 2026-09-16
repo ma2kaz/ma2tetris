@@ -313,26 +313,27 @@ void CurrentGames::UpdateLineFilled(void)
     u16 uBit = 0;
     u16 uNewSpace[24]; //! [24] を追加しました（0〜23行分の作業領域）
 
-    //! 【ステップ1】消さない行だけを、下から順に一時バッファに詰める
+    //! 1. 消さない行だけを、下から順に一時バッファに詰める
     for (nY = 23; nY >= 0; nY--) {
         uBit = uTetSpace.GetTetSpaceBitAll(nY);
 
         if (uBit == TET_FIELD_MASK) {
-            continue; // 揃っている行はスキップして消去
+			//! 揃っている行はスキップして消去
+            continue;
         }
 
-        // 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
+        //! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
         uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
         nWriteY--;
     }
 
-    //! 【ステップ2】上部に残った空行を初期状態（壁のみ）で埋める
+    //! 2. 上部に残った空行を初期状態（壁のみ）で埋める
     while (nWriteY >= 0) {
         uNewSpace[nWriteY] = TET_FIELD; 
         nWriteY--;
     }
 
-    //! 【ステップ3】一時バッファから元の uSpace へ書き戻す
+    //! 3. 一時バッファから元の uSpace へ書き戻す
     for (nY = 23; nY >= 0; nY--) {
         uTetSpace.uSpace[nY] = uNewSpace[nY];
     }
@@ -378,7 +379,7 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//! デバッグモード
 	n = 2;
 #endif //!
-	uCurTet.pOps = uCurTet.SetOps(n,TET_PTN);
+	uCurTet.pOps = uCurTet.SetOps(TET_PTN,0);
 	uCurTet.nTet.uBase = TET_PTN;
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
@@ -702,7 +703,9 @@ void CurrentGames::DrawTet(void)
 #else
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
-				SetOneTile(&lpTblTet,nX,nY,TET_PTN);
+				//! 4つ目の引数は、タイルの色番号
+				//! (0:空き, 1:灰色, 2:I, 3:O, 4:S, 5:Z, 6:J, 7:L, 8:T)
+				SetOneTile(&lpTblTet,nX,nY,2);
 			}
 			else {
 				//! 空きのタイルを配置する
@@ -727,8 +730,6 @@ void CurrentGames::DrawTetSpt(void)
 	OAMRNG oamRngTet;
     oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
 #endif //! _WIN32
-
-
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
@@ -776,7 +777,9 @@ void CurrentGames::DrawTetSpt(void)
 			}
 			nPos.x += 8;
 		}
-		if( nSptCount == TET_SRT_MAX ) break;
+		if( nSptCount == TET_SRT_MAX ){
+			break;
+		}
 		nPos.y += 8;
 	}
 
