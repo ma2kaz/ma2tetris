@@ -308,6 +308,39 @@ void CurrentGames::UpdateLineFilled(void)
 	uTetSpace.MoveNode();
 #else
 	//(Function creation by 'Gemini AI')
+    int nY = 0;
+    int nWriteY = 23; 
+    u16 uBit = 0;
+    u16 uNewSpace[24]; // 💡 [24] を追加しました（0〜23行分の作業領域）
+
+    // 【ステップ1】消さない行だけを、下から順に一時バッファに詰める
+    for (nY = 23; nY >= 0; nY--) {
+        uBit = uTetSpace.GetTetSpaceBitAll(nY);
+
+        if (uBit == TET_FIELD_MASK) {
+            continue; // 揃っている行はスキップして消去
+        }
+
+        // 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
+        uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
+        nWriteY--;
+    }
+
+    // 【ステップ2】上部に残った空行を初期状態（壁のみ）で埋める
+    while (nWriteY >= 0) {
+        uNewSpace[nWriteY] = TET_FIELD; 
+        nWriteY--;
+    }
+
+    // 【ステップ3】一時バッファから元の uSpace へ書き戻す
+    for (nY = 23; nY >= 0; nY--) {
+        uTetSpace.uSpace[nY] = uNewSpace[nY];
+    }
+
+
+
+
+/*
 	int n = 0;
 	int nY = 0;
 	int nErtY = 0;
@@ -352,7 +385,7 @@ mgbalog(DEBUG, str);
 	}
 
 
-
+*/
 /*
 
 // BOARD_HEIGHT: 盤面の高さ, BOARD_WIDTH: 盤面の幅（壁を除く）
