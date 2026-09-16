@@ -102,7 +102,7 @@ int CurrentGames::Reset( void )
 	//! デバッグモード
 	n = 2;
 #endif //!
-	uCurTet.SetOps(n,1);
+	uCurTet.SetOps(n,2);
 
 	for ( n = 0; n < 3; n++) {
 		nNext[ n ] = 0;
@@ -307,13 +307,13 @@ void CurrentGames::UpdateLineFilled(void)
 	//! ノードの操作
 	uTetSpace.MoveNode();
 #else
-	//(Function creation by 'Gemini AI')
+	//! (Function creation by 'Gemini AI')
     int nY = 0;
     int nWriteY = 23; 
     u16 uBit = 0;
-    u16 uNewSpace[24]; // 💡 [24] を追加しました（0〜23行分の作業領域）
+    u16 uNewSpace[24]; //! [24] を追加しました（0〜23行分の作業領域）
 
-    // 【ステップ1】消さない行だけを、下から順に一時バッファに詰める
+    //! 【ステップ1】消さない行だけを、下から順に一時バッファに詰める
     for (nY = 23; nY >= 0; nY--) {
         uBit = uTetSpace.GetTetSpaceBitAll(nY);
 
@@ -326,147 +326,16 @@ void CurrentGames::UpdateLineFilled(void)
         nWriteY--;
     }
 
-    // 【ステップ2】上部に残った空行を初期状態（壁のみ）で埋める
+    //! 【ステップ2】上部に残った空行を初期状態（壁のみ）で埋める
     while (nWriteY >= 0) {
         uNewSpace[nWriteY] = TET_FIELD; 
         nWriteY--;
     }
 
-    // 【ステップ3】一時バッファから元の uSpace へ書き戻す
+    //! 【ステップ3】一時バッファから元の uSpace へ書き戻す
     for (nY = 23; nY >= 0; nY--) {
         uTetSpace.uSpace[nY] = uNewSpace[nY];
     }
-
-
-
-
-/*
-	int n = 0;
-	int nY = 0;
-	int nErtY = 0;
-	int isLineFull = 0;
-	u16 uBit = 0;
-
-char str[256] = "\0";
-char buf[256] = "\0";
-sprintf(str, "UpdateLineFilled");
-//mgbalog(DEBUG, str);
-
-	
-	//! 初期化
-	for(n = 0;n < TET_SPACE_MAX;n++) {
-		uTetSpace.nRemSpace[n] = -1;
-	}
-
-	for(nY = 23; nY >= 0; nY--) {
-        //! 1. その行が揃っているかチェック
-		uBit = 0;
-		uBit = uTetSpace.GetTetSpaceBitAll(nY);
-		if(uBit == TET_FIELD_MASK) {
-sprintf(str, "nY:%d 1", nY);
-mgbalog(DEBUG, str);
-			//! 2. 揃っていたら、上の行をすべて1段下にコピー
-			//! 消去と落下を「上の行のコピー」で同時に行う
-			for(nErtY = nY; nErtY > 0; nErtY--) {
-sprintf(str, "nY:%d 2", nY);
-mgbalog(DEBUG, str);
-
-				uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - 1];
-			}
-
-			//! 最上段（新しく空いた行）をクリア
-			uTetSpace.uSpace[0] = TET_FIELD;
-
-			//! 【重要】上の行が降ってきたので、同じ行（y）をもう一度チェックする
-sprintf(str, "nY:%d 3", nY);
-mgbalog(DEBUG, str);
-			nY++;
-		}
-	}
-
-
-*/
-/*
-
-// BOARD_HEIGHT: 盤面の高さ, BOARD_WIDTH: 盤面の幅（壁を除く）
-
-void delete_lines() {
-    // 下の行から上に向かって走査する
-    for (int y = BOARD_HEIGHT - 1; y >= 0; y--) {
-        
-        // 【ステップ1】その行が揃っているかチェック
-        int is_line_full = 1; 
-        for (int x = 0; x < BOARD_WIDTH; x++) {
-            if (board[y][x] == 0) { // 空きマスがあれば
-                is_line_full = 0;   // 揃っていない
-                break;
-            }
-        }
-
-        // 【ステップ2＆3】揃っていたら、上の行をすべて1段下にコピー
-        if (is_line_full) {
-            // 消去と落下を「上の行のコピー」で同時に行う
-            for (int ty = y; ty > 0; ty--) {
-                for (int tx = 0; tx < BOARD_WIDTH; tx++) {
-                    board[ty][tx] = board[ty - 1][tx];
-                }
-            }
-            // 最上段（新しく空いた行）をクリア
-            for (int tx = 0; tx < BOARD_WIDTH; tx++) {
-                board[0][tx] = 0;
-            }
-
-            // 【重要】上の行が降ってきたので、同じ行（y）をもう一度チェックする
-            y++; 
-        }
-    }
-}
-*/
-
-
-
-/*
-	s16 n = 0;
-	s16 nY = 0;
-	u16 uBit = 0;
-//	u16 uBitFirst = 0;
-//	u16 uBitLast = 0;
-
-	u16 nRemoveCount = 0;
-	//! 初期化
-	for(n = 0;n < TET_SPACE_MAX;n++) {
-		uTetSpace.nRemSpace[n] = -1;
-	}
-
-char str[256] = "\0";
-char buf[256] = "\0";
-//mgbalog(DEBUG, str);
-
-
-	for(nY = 23; nY >= 4; nY--) {
-		uBit = uTetSpace.GetTetSpaceBitAll(nY);
-//		uBit = uTetSpace.GetTetSpaceGUIAll(nY);
-		if(uBit == TET_FIELD_MASK) {
-			//! 消す行
-//			uTetSpace.nRemSpace[nY] = 1;
-
-//mgbalog(DEBUG, "UpdateLineFilled");
-sprintb(buf, uBit);		//! 2進数
-sprintf(str, "nY:%d,uBit:0b%s", nY, buf);
-mgbalog(DEBUG, str);
-
-
-			nRemoveCount++;
-
-			uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - nRemoveCount];
-			nY = 23;
-			continue;
-		}
-		else {
-			uTetSpace.uSpace[nY] = uTetSpace.uSpace[nY - nRemoveCount];
-		}
-	}
-*/
 #endif //! ENABLED_NODE
 
 }
