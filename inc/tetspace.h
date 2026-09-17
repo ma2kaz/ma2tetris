@@ -45,6 +45,14 @@ typedef struct tagTETSPACE
 #else
 	u16 uSpace[TET_SPACE_MAX];
 	s16 nRemSpace[TET_SPACE_MAX] = {-1};	//! 各行のクリア判定(-1:処理なし、)
+
+	typedef struct tagYMD
+	{
+		//! ミノの色表示(灰色(ホールド済み) or 色付き)
+		unsigned char uGray : 1;	//! 灰色
+		unsigned char uTat : 7;		//! I,O,S,Z,J,L,T
+	} YMD;
+
 #endif //! ENABLED_NODE
 
 	//! メンバ関数
