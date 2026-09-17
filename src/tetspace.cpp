@@ -303,6 +303,29 @@ u16 TETSPACE::GetTetSpaceGUIAll(u16 nY) const
 
 /*!
  *  @fn
+ *  @brief  固定されたミノの色を取得する
+ *  @param  nY ... 盤面の列番号(0-27)
+ *  @param  nX ... 行の値
+ *
+ */
+u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
+{
+	if(uGray != NULL) {
+		*uGray = uColor[nY][nX].uGray;
+	}
+	return uColor[nY][nX].uTat;
+}
+
+
+void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray)
+{
+	uColor[nY][nX].uTat = uTet;
+	uColor[nY][nX].uGray = uGray;
+}
+
+
+/*!
+ *  @fn
  *  @brief  ミノの盤面・底辺の特定の値を設定する
  *  @param  nY ... 盤面の列番号(0-27)
  *  @param  uValue ... 設定したい値

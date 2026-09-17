@@ -706,6 +706,7 @@ void CurrentGames::DrawTet(void)
 				//! 4つ目の引数は、タイルの色番号
 				//! (0:空き, 1:灰色, 2:I, 3:O, 4:S, 5:Z, 6:J, 7:L, 8:T)
 				SetOneTile(&lpTblTet,nX,nY,2);
+				uTetSpace.GetTetSpaceColor( nX, nY);
 			}
 			else {
 				//! 空きのタイルを配置する

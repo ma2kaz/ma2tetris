@@ -45,13 +45,14 @@ typedef struct tagTETSPACE
 #else
 	u16 uSpace[TET_SPACE_MAX];
 	s16 nRemSpace[TET_SPACE_MAX] = {-1};	//! 各行のクリア判定(-1:処理なし、)
-
-	typedef struct tagYMD
+	typedef struct tagColor
 	{
 		//! ミノの色表示(灰色(ホールド済み) or 色付き)
 		unsigned char uGray : 1;	//! 灰色
-		unsigned char uTat : 7;		//! I,O,S,Z,J,L,T
-	} YMD;
+		unsigned char uTat : 7;		//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+	} Color;
+	Color	uColor[TET_SPACE_MAX][10];	//! 各行の色情報
+
 
 #endif //! ENABLED_NODE
 
@@ -66,9 +67,11 @@ typedef struct tagTETSPACE
 	u16  GetTetSpaceBitAll(u16 nY) const;
 	u16  GetTetSpaceGUI(u16 nY,u16 uPosX) const;
 	u16  GetTetSpaceGUIAll(u16 nY) const;
+	u8   GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const;
 	void SetTetSpace(u16 nY,u16 uValue);
 	void SetTetSpaceAll(u16 nY,u16 uValue);			//! １行すべて
-	void SetCurTetPos(u16 nY,u16 uPosX,u16 uValue);
+	void SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray);
+	void SetCurTetPos(u16 nY,u16 uPosX,u16 uValue);/
 
 } TETSPACE;
 
