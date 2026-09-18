@@ -165,8 +165,16 @@ void CurrentGames::InitTetSpt( void )
 void CurrentGames::InitTetField( void )
 {
 	u16 n = 0;
+	u16 nX, nY;
 
 	uTetSpace.Initialization();
+
+	for(nY = 0; nY < 24; nY++){
+		for(nX = 0; nX < 10; nX++){
+			uTetSpace.SetTetSpaceColor(nY, nX, 0, 1);
+		}
+	}
+	uTetSpace.SetTetSpaceColor(0, 0, 0, 1);
 	for(n = 0; n < 24; n++) {
 		uTetSpace.SetTetSpace( n, 0 );
 	}
@@ -689,6 +697,8 @@ void CurrentGames::DrawTet(void)
 
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 	u16 nX, nY;
+	u8 uGray = 0;
+	u8 uTet = 0;
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
@@ -704,9 +714,13 @@ void CurrentGames::DrawTet(void)
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
-				//! (0:空き, 1:灰色, 2:I, 3:O, 4:S, 5:Z, 6:J, 7:L, 8:T)
-				SetOneTile(&lpTblTet,nX,nY,2);
-				uTetSpace.GetTetSpaceColor( nX, nY);
+				uTet = uTetSpace.GetTetSpaceColor( nX, nY, &uGray );
+				if(uGray != 0) {
+					SetOneTile(&lpTblTet,nX,nY,uGray);
+				}
+				else {
+					SetOneTile(&lpTblTet,nX,nY,uTet);
+				}
 			}
 			else {
 				//! 空きのタイルを配置する
