@@ -169,7 +169,7 @@ void CurrentGames::InitTetField( void )
 
 	uTetSpace.Initialization();
 
-	for(nY = 0; nY < 24; nY++){
+	for(nY = 0; nY < TET_SPACE_MAX; nY++){
 		for(nX = 0; nX < 10; nX++){
 			uTetSpace.SetTetSpaceColor(nY, nX, 0, 1);
 		}
