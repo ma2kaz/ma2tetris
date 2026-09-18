@@ -71,7 +71,7 @@ typedef struct tagTETSPACE
 	void SetTetSpace(u16 nY,u16 uValue);
 	void SetTetSpaceAll(u16 nY,u16 uValue);			//! １行すべて
 	void SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray);
-	void SetCurTetPos(u16 nY,u16 uPosX,u16 uValue);/
+	void SetCurTetPos(u16 nY,u16 uPosX,u16 uValue);
 
 } TETSPACE;
 
