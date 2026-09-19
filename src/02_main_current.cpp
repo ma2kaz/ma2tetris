@@ -72,7 +72,7 @@ int CurrentGames::GameProc(void)
 
 		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
 		DrawTet();
-		DrawTetSpt();
+//		DrawTetSpt();
 	}
 	return nRes;
 }
@@ -651,7 +651,6 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return uIsCW;
 		}
-
 	}
 	return uIsCW;
 }
@@ -699,6 +698,11 @@ void CurrentGames::DrawTet(void)
 	u16 nX, nY;
 	u8 uGray = 0;
 	u8 uTet = 0;
+
+char str[256] = "\0";			
+//sprintf(str, ">>uKeyDowns: 0x%x", currentGames.uKeyDowns);
+//mgbalog(DEBUG, str);
+
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
@@ -711,21 +715,28 @@ void CurrentGames::DrawTet(void)
 
 			}
 #else
+/*
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
 				uTet = uTetSpace.GetTetSpaceColor( nX, nY, &uGray );
 				if(uGray != 0) {
+					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
+					mgbalog(DEBUG, str);
 					SetOneTile(&lpTblTet,nX,nY,uGray);
 				}
 				else {
+					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
+					mgbalog(DEBUG, str);
 					SetOneTile(&lpTblTet,nX,nY,uTet);
 				}
 			}
 			else {
 				//! 空きのタイルを配置する
+				mgbalog(DEBUG, "0");
 				SetOneTile(&lpTblTet,nX,nY,0);
 			}
+*/				
 #endif //! _WIN32
 		}
 	}
