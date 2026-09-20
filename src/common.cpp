@@ -10,6 +10,7 @@
 
 #include "ma2tetris.h"
 #include "common.h"
+#include "tetspace.h"
 
 
 
@@ -53,9 +54,6 @@ void SetOneTile( LPTBL lpTbl, int x, int y, u16 tileID )
         tileID | CHAR_PALETTE(lpTbl->pal);
 
 }
-
-
-
 
 
 //! --------------------------------------------------------------------------

@@ -317,10 +317,22 @@ u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
 }
 
 
+/*!
+ *  @fn
+ *  @brief  固定されたミノの色を設定する
+ *  @param  nY ... 盤面の列番号(0-27)
+ *  @param  nX ... 行の値(0-9)
+ *
+ */
 void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray)
 {
 	uColor[nY][nX].uTat = uTet;
-	uColor[nY][nX].uGray = uGray;
+	if(uGray == 0) {
+		uColor[nY][nX].uGray = 0;
+	}
+	else {
+		uColor[nY][nX].uGray = 1;
+	}
 }
 
 

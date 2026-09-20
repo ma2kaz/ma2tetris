@@ -72,7 +72,7 @@ int CurrentGames::GameProc(void)
 
 		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
 		DrawTet();
-//		DrawTetSpt();
+		DrawTetSpt();
 	}
 	return nRes;
 }
@@ -165,16 +165,22 @@ void CurrentGames::InitTetSpt( void )
 void CurrentGames::InitTetField( void )
 {
 	u16 n = 0;
-	u16 nX, nY;
+	u8 nX = 0;
+	u8 nY = 0;
 
 	uTetSpace.Initialization();
 
+char str[256] = "\0";
+//sprintf(str, ">>InitTetField");
+//mgbalog(DEBUG, str);
+	
 	for(nY = 0; nY < TET_SPACE_MAX; nY++){
 		for(nX = 0; nX < 10; nX++){
-			uTetSpace.SetTetSpaceColor(nY, nX, 0, 1);
+			//! 4引数目 ... 0:透明, 1-15:各テトの色
+			uTetSpace.SetTetSpaceColor(nY, nX, 2, 0);
 		}
 	}
-	uTetSpace.SetTetSpaceColor(0, 0, 0, 1);
+
 	for(n = 0; n < 24; n++) {
 		uTetSpace.SetTetSpace( n, 0 );
 	}
@@ -321,12 +327,16 @@ void CurrentGames::UpdateLineFilled(void)
     u16 uBit = 0;
     u16 uNewSpace[24]; //! [24] を追加しました（0〜23行分の作業領域）
 
+char str[256] = "\0";			
+
     //! 1. 消さない行だけを、下から順に一時バッファに詰める
     for (nY = 23; nY >= 0; nY--) {
         uBit = uTetSpace.GetTetSpaceBitAll(nY);
 
         if (uBit == TET_FIELD_MASK) {
 			//! 揃っている行はスキップして消去
+sprintf(str, "UpdateLineFilled: %d",nY);
+mgbalog(DEBUG, "");
             continue;
         }
 
@@ -345,6 +355,8 @@ void CurrentGames::UpdateLineFilled(void)
     for (nY = 23; nY >= 0; nY--) {
         uTetSpace.uSpace[nY] = uNewSpace[nY];
     }
+
+
 #endif //! ENABLED_NODE
 
 }
@@ -696,11 +708,11 @@ void CurrentGames::DrawTet(void)
 
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 	u16 nX, nY;
+	u8 uTet = 2;
 	u8 uGray = 0;
-	u8 uTet = 0;
 
 char str[256] = "\0";			
-//sprintf(str, ">>uKeyDowns: 0x%x", currentGames.uKeyDowns);
+//sprintf(str, ">>DrawTet");
 //mgbalog(DEBUG, str);
 
 	for(nY = 0; nY < 20; nY++){
@@ -715,28 +727,32 @@ char str[256] = "\0";
 
 			}
 #else
-/*
+
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
-				uTet = uTetSpace.GetTetSpaceColor( nX, nY, &uGray );
+				//! GetTetSpaceColor関数は、引数１が nY
+				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
+
+//				uTet = 3;
 				if(uGray != 0) {
-					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
-					mgbalog(DEBUG, str);
-					SetOneTile(&lpTblTet,nX,nY,uGray);
+//					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
+//					mgbalog(DEBUG, str);
+//					SetOneTile(&lpTblTet,nX,nY,uGray);
 				}
 				else {
-					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
-					mgbalog(DEBUG, str);
+//					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
+//					mgbalog(DEBUG, str);
 					SetOneTile(&lpTblTet,nX,nY,uTet);
 				}
 			}
+
 			else {
 				//! 空きのタイルを配置する
-				mgbalog(DEBUG, "0");
+//				mgbalog(DEBUG, "0");
 				SetOneTile(&lpTblTet,nX,nY,0);
 			}
-*/				
+
 #endif //! _WIN32
 		}
 	}

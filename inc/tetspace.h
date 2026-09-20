@@ -48,9 +48,14 @@ typedef struct tagTETSPACE
 	typedef struct tagColor
 	{
 		//! ミノの色表示(灰色(ホールド済み) or 色付き)
+#if 1
 		u8 uGray : 1;	//! 灰色
 		u8 uTat  : 7;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
-	} Color;
+#else
+		u8 uGray;	//! 灰色
+		u8 uTat;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+#endif	//!		
+	} __attribute__((aligned(4))) Color; // 4バイトアライメントを強制
 	Color	uColor[TET_SPACE_MAX][10];	//! 各行の色情報
 
 
@@ -73,7 +78,7 @@ typedef struct tagTETSPACE
 	void SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray);
 	void SetCurTetPos(u16 nY,u16 uPosX,u16 uValue);
 
-} TETSPACE;
+} TETSPACE, *LPTETSPACE;
 
 
 //! -----------------------------------------------------------------
