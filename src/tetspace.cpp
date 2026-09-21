@@ -537,6 +537,7 @@ void TETCUR::ToTetSpace(TETSPACE& p) const
 			nTet = (*pOps >> (uBit[nY] - nX)) & 1;
 			if(nTet != 0) {
 				p.SetCurTetPos(nBaseY,nBaseX,1/*壁*/);
+//				p.SetTetSpaceColor(nY, nX, uTet, uGray);
 			}
 			nBaseX++;
 		}
