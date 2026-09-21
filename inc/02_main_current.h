@@ -25,6 +25,10 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#define LV_MAX				19			//! 表示では +1 される
+#define SCORE_MAX			99999999	//! 0x05F5E0FF
+#define LINE_NAX			SCORE_MAX
+
 #define VERTOUTSIDE         4   //! 画面外の行数
 #define LOWEST              23  //! 盤面の一番下の更に下側(底辺)のラインを表す値
 
@@ -47,7 +51,7 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! ゲームのプレイヤーに関係する状態
 		int     nLv = TET_START_LV;     //! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
-		int     nLines = 0;             //! 消したライン数(レベルアップの条件に使用する)
+		u32     nLines = 0;             //! 消したライン数(レベルアップの条件に使用する)
 		u32     nScore = 0;             //! スコア
 		int     nHold = 0;              //! ホールドしているミノの種類(0はホールドしていない状態を表す)
 		int     nPause = 0;             //! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
@@ -135,6 +139,8 @@ class CurrentGames /*: public MainGameScene*/
 		s16  KeyDirectional(const s16 uIsLR,const s16 uIsUB);
 		s16  KeyRotate(const s16 uIsCW);
 
+		//! Lv・スコア・消したライン数 の管理
+		void SetScoreInc(u32 uAddLine, u32 uAddScore);
 
 		//! 操作関係の処理
 		u16 uKeyUps;

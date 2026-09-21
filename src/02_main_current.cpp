@@ -326,6 +326,8 @@ void CurrentGames::UpdateLineFilled(void)
     int nWriteY = 23; 
     u16 uBit = 0;
     u16 uNewSpace[24]; //! [24] を追加しました（0〜23行分の作業領域）
+	u32 uTotalScore = 0;
+	u32 uTotalLine = 0;
 
 char str[256] = "\0";			
 
@@ -335,8 +337,12 @@ char str[256] = "\0";
 
         if (uBit == TET_FIELD_MASK) {
 			//! 揃っている行はスキップして消去
-sprintf(str, "UpdateLineFilled: %d",nY);
-mgbalog(DEBUG, "");
+//sprintf(str, "UpdateLineFilled: %d",nY);
+//mgbalog(DEBUG, "");
+
+			//! スコアカウント
+			uTotalScore += 10;
+			uTotalLine += 1;
             continue;
         }
 
@@ -356,8 +362,10 @@ mgbalog(DEBUG, "");
         uTetSpace.uSpace[nY] = uNewSpace[nY];
     }
 
-
 #endif //! ENABLED_NODE
+
+	//! スコア・消去数
+	SetScoreInc(uTotalLine,uTotalScore);
 
 }
 
@@ -665,6 +673,37 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 		}
 	}
 	return uIsCW;
+}
+
+
+/*!
+ *  @fn
+ *  @brief  Lv・スコア・消したライン数 の管理
+ *	@note	カンストも、この関数で行う
+ *
+ */
+void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
+{
+	//! 消したライン数(レベルアップの条件に使用する)
+	nLines += uAddLine;
+	if(nLines >= LINE_NAX) {
+		nLines = LINE_NAX;
+	}
+	nLv = TET_START_LV + (nLines / 10);
+		
+	//! レベル(ミノが落ちる速さ
+	//!  = 1から20まで) -> 0から始まるので表示するときは +1 する
+	if(nLv >= LV_MAX) {
+		nLv = LV_MAX;
+	}
+
+	//! スコア
+	//! SCORE_MAX = 99999999(0x05F5E0FF)
+	nScore += uAddScore;
+	if(nScore >= SCORE_MAX) {
+		nScore = SCORE_MAX;
+	}
+
 }
 
 
