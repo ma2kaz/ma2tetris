@@ -524,8 +524,7 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
  */
 void TETCUR::ToTetSpace(TETSPACE& p) const
 {
-	u16 nTet = 0;
-	nTet = 0;
+	u16 uTet = 0;
 
 	int nX = 0;
 	int nY = 0;
@@ -534,10 +533,12 @@ void TETCUR::ToTetSpace(TETSPACE& p) const
 	s16 nFirstX = nBaseX;
 	for(nY = 0;nY < TET_SQUARE_SIZE_Y;nY++){
 		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
-			nTet = (*pOps >> (uBit[nY] - nX)) & 1;
-			if(nTet != 0) {
+			uTet = (*pOps >> (uBit[nY] - nX)) & 0b1;
+			if(uTet != 0) {
 				p.SetCurTetPos(nBaseY,nBaseX,1/*壁*/);
-//				p.SetTetSpaceColor(nY, nX, uTet, uGray);
+
+				//! 3引数目は、1 からに補正すること
+				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, 0);
 			}
 			nBaseX++;
 		}

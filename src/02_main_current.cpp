@@ -708,7 +708,7 @@ void CurrentGames::DrawTet(void)
 
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 	u16 nX, nY;
-	u8 uTet = 2;
+	u8 uTet = 0;
 	u8 uGray = 0;
 
 char str[256] = "\0";			
