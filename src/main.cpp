@@ -51,6 +51,9 @@ int main( void )
 	mgr.init( &mainGame );	// ゲームメインのシーン
 
 	while (1) {
+		//! 乱数の元(seek)
+		rand() % 2026;
+
 		VBlankIntrWait();
 		mmFrame();
 

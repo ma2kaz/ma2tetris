@@ -82,9 +82,10 @@ extern "C" {
 
 #define TET_SRT_MAX             4
 
-
 #define TET_LEVEL_MIN           1
 #define TET_LEVEL_MAX           20
+
+#define TET_NEXT_SHUFFLE		(8 * 2)
 
 extern const u16 uTetShp[ TET_ALL_PATTERNS ];
 #ifdef _WIN32

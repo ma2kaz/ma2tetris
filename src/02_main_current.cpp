@@ -378,8 +378,11 @@ char str[256] = "\0";
  */
 void CurrentGames::UpdateConfirm(void)
 {
-
+	//! 
 	uCurTet.ToTetSpace(uTetSpace);
+
+	//! 
+	SetTetNext();
 
 /*
 	//! 盤面側(BG1)にテトを書き込む
@@ -703,6 +706,65 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 	if(nScore >= SCORE_MAX) {
 		nScore = SCORE_MAX;
 	}
+
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ミノのランダム化
+ *	@note	
+ *
+ */
+void CurrentGames::SetFisherYatesShuffle(void)
+{
+	int nSize = 7;
+	int nNum[10];
+
+	int	n;
+	for (n = 0; n < 7; n++) {
+		nNum[n] = n + 1;
+	}
+
+	uTetNext[0];
+
+	//! フィッシャー・イェーツのシャッフル(配列の後ろから順に入れ替えていく)
+	int nYates = 0;
+	int temp = 0;
+	for (n = nSize - 1; n > 0; n--) {
+		// 0 から i までのランダムなインデックスを選択
+		nYates = rand() % (n + 1);
+		
+		// 要素 nNum[n] と numbers[nYates] を入れ替える
+		temp = nNum[n];
+		nNum[n] = nNum[nYates];
+		nNum[nYates] = temp;
+	}		
+}
+
+
+/*!
+ *  @fn
+ *  @brief  次のミノを決定する関数
+ *
+ */
+void CurrentGames::SetTetNext(void)
+{
+	//! 次のテト
+	uTetNextPlace++;
+	if(uTetNextPlace == 7) {
+		//! 前半の配列(0-6)を変える
+//		uTetNext[];
+	}
+	else if(uTetNextPlace >= 14) {
+		//! 後半の配列(7-14)を変える
+//		uTetNext[];
+		//! カウントをゼロに戻す
+		uTetNextPlace = 0;
+	}
+
+
+
 
 }
 
