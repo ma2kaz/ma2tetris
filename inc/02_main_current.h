@@ -57,8 +57,8 @@ class CurrentGames /*: public MainGameScene*/
 		int     nPause = 0;      				//! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
 		int		nSensitivity = 4;				//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
 		int		nSensitivityCount = 0;			//! 操作の感度カウント
-		u8		uTetNextPlace = 0;
-		u8		uTetNext[TET_NEXT_SHUFFLE];		//! 次のテト(順番セット: 2xセット)
+		u16		uTetNextPlace = 0;
+		u16		uTetNext[TET_NEXT_SHUFFLE];		//! 次のテト(順番セット: 2xセット)
 
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
 		int nNext[3] = {

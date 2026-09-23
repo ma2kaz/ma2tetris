@@ -102,7 +102,8 @@ int CurrentGames::Reset( void )
 	//! デバッグモード
 	n = 2;
 #endif //!
-	uCurTet.SetOps(n,2);
+	n = uTetNext[uTetNextPlace];
+	uCurTet.SetOps(n,0);
 
 	for ( n = 0; n < 3; n++) {
 		nNext[ n ] = 0;
@@ -403,8 +404,10 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 	//! 次のテトに変更
 	SetTetNext();
 
-	uCurTet.pOps = uCurTet.SetOps(TET_PTN,0);
-	uCurTet.nTet.uBase = TET_PTN;
+	uCurTet.pOps = uCurTet.SetOps(uTetNext[uTetNextPlace],0);
+
+	//! Debug: -> TET_PTN*/
+	uCurTet.nTet.uBase = uTetNext[uTetNextPlace];
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
@@ -711,7 +714,7 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
  */
 void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 {
-	int nSize = 7;
+	int nSize = 6;
 	int nNum[10];
 
 	int	n;
@@ -721,21 +724,21 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 
 	//! フィッシャー・イェーツのシャッフル(配列の後ろから順に入れ替えていく)
 	int nYates = 0;
-	int temp = 0;
+	int nTemp = 0;
 	for (n = nSize - 1; n > 0; n--) {
 		// 0 から i までのランダムなインデックスを選択
 		nYates = rand() % (n + 1);
 		
 		// 要素 nNum[n] と numbers[nYates] を入れ替える
-		temp = nNum[n];
+		nTemp = nNum[n];
 		nNum[n] = nNum[nYates];
-		nNum[nYates] = temp;
+		nNum[nYates] = nTemp;
 
 		if(nChange == 0) {
 			uTetNext[n] = nNum[n];
 		}
 		else{
-			uTetNext[7 + n] = nNum[n];
+			uTetNext[n + 7] = nNum[n];
 		}
 	}
 }
@@ -749,17 +752,17 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 void CurrentGames::SetTetNext(void)
 {
 	//! 次のテト
-	uTetNextPlace++;
-	if(uTetNextPlace == 7) {
+	if( (uTetNextPlace == 0) || (uTetNextPlace >= 14) ) {
 		//! 前半の配列(0-6)を変える
 		SetFisherYatesShuffle(0);
-	}
-	else if(uTetNextPlace >= 14) {
-		//! 後半の配列(7-14)を変える
-		SetFisherYatesShuffle(1);
 		//! カウントをゼロに戻す
 		uTetNextPlace = 0;
 	}
+	else if(uTetNextPlace == 7) {
+		//! 後半の配列(7-14)を変える
+		SetFisherYatesShuffle(1);
+	}
+	uTetNextPlace++;
 }
 
 
@@ -892,7 +895,8 @@ void CurrentGames::DrawTetSpt(void)
 	u16 nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
 #endif //! _WIN32
 
-	uCurTet.SetOpsType(TET_PTN);
+	//! TET_PTN
+	uCurTet.SetOpsType(uTetNext[uTetNextPlace]);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
 	uBits = *uCurTet.pOps;
 
