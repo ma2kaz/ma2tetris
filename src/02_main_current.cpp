@@ -726,8 +726,6 @@ void CurrentGames::SetFisherYatesShuffle(void)
 		nNum[n] = n + 1;
 	}
 
-	uTetNext[0];
-
 	//! フィッシャー・イェーツのシャッフル(配列の後ろから順に入れ替えていく)
 	int nYates = 0;
 	int temp = 0;
@@ -739,7 +737,10 @@ void CurrentGames::SetFisherYatesShuffle(void)
 		temp = nNum[n];
 		nNum[n] = nNum[nYates];
 		nNum[nYates] = temp;
-	}		
+
+		uTetNext[0] = nNum[n];
+
+	}
 }
 
 
