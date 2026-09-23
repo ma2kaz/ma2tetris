@@ -96,8 +96,8 @@ int CurrentGames::Reset( void )
 	nHold = 0;
 
 	int n = 0;
-#if 0
-	n = rand() % 6;
+#if 1
+	SetTetNext();
 #else
 	//! デバッグモード
 	n = 2;
@@ -382,8 +382,6 @@ void CurrentGames::UpdateConfirm(void)
 	uCurTet.ToTetSpace(uTetSpace);
 
 	//! 
-	SetTetNext();
-
 /*
 	//! 盤面側(BG1)にテトを書き込む
 	UpdateLineFilled();
@@ -403,13 +401,8 @@ void CurrentGames::UpdateConfirm(void)
 void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 {
 	//! 次のテトに変更
-	u16 n = 0;
-#if 0
-	n = rand() % 6;
-#else
-	//! デバッグモード
-	n = 2;
-#endif //!
+	SetTetNext();
+
 	uCurTet.pOps = uCurTet.SetOps(TET_PTN,0);
 	uCurTet.nTet.uBase = TET_PTN;
 
@@ -716,7 +709,7 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
  *	@note	
  *
  */
-void CurrentGames::SetFisherYatesShuffle(void)
+void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 {
 	int nSize = 7;
 	int nNum[10];
@@ -738,8 +731,12 @@ void CurrentGames::SetFisherYatesShuffle(void)
 		nNum[n] = nNum[nYates];
 		nNum[nYates] = temp;
 
-		uTetNext[0] = nNum[n];
-
+		if(nChange == 0) {
+			uTetNext[n] = nNum[n];
+		}
+		else{
+			uTetNext[7 + n] = nNum[n];
+		}
 	}
 }
 
@@ -755,18 +752,14 @@ void CurrentGames::SetTetNext(void)
 	uTetNextPlace++;
 	if(uTetNextPlace == 7) {
 		//! 前半の配列(0-6)を変える
-//		uTetNext[];
+		SetFisherYatesShuffle(0);
 	}
 	else if(uTetNextPlace >= 14) {
 		//! 後半の配列(7-14)を変える
-//		uTetNext[];
+		SetFisherYatesShuffle(1);
 		//! カウントをゼロに戻す
 		uTetNextPlace = 0;
 	}
-
-
-
-
 }
 
 

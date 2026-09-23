@@ -143,7 +143,7 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! Lv・スコア・消したライン数 の管理
 		void SetScoreInc(u32 uAddLine, u32 uAddScore);
-		void SetFisherYatesShuffle(void);
+		void SetFisherYatesShuffle(u16 nChange);
 		void SetTetNext(void);
 
 		//! 操作関係の処理
