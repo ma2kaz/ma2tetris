@@ -721,9 +721,9 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 	int nYates = 0;
 	int nTemp = 0;
 
-	//! 1. 1〜7の数字を初期化 (1:I, 2:O, 3:T, 4:S, 5:Z, 6:J, 7:L など)
+	//! 1. 0-6 の数字を初期化
 	for(n = 0; n < nSize; n++) {
-		nNum[n] = n + 1;
+		nNum[n] = n; // + 1;
 	}
 
 	//! 2. フィッシャー・イェーツのシャッフル

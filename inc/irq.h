@@ -21,6 +21,8 @@ extern volatile u32 frame_processed;    //! フレーム処理の回数をカウ
 extern void RepVBlankHandler( void );
 extern void VBlankIntr( void );
 
+extern u32 seed;
+
 
 
 #ifdef __cplusplus

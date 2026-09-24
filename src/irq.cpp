@@ -26,6 +26,11 @@ volatile u32 frame_processed = 0;
 volatile u32 current_fps = 0;
 
 
+//! 乱数の種
+u32 seed = 0;
+
+
+
 /*!
  *  @fn
  *  @brief  VBlank割り込みを使ったFPS計測の例
@@ -90,8 +95,6 @@ u32 get_timer_seed( void )
  */
 void init_rand( void )
 {
-	u32 seed = 0;
-
 	seed += get_timer_seed();
 	//! 決定したシードを srand に渡す
 	srand( seed );
