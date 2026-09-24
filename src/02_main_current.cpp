@@ -709,9 +709,44 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 /*!
  *  @fn
  *  @brief  ミノのランダム化
- *	@note	
+ *	@note	(Function creation by 'Gemini AI')
  *
  */
+void CurrentGames::SetFisherYatesShuffle(u16 nChange)
+{
+	//! テトリミノは7種類なのでサイズは7
+	const int nSize = 7;
+	int n = 0;
+	int nNum[7];
+	int nYates = 0;
+	int nTemp = 0;
+
+	//! 1. 1〜7の数字を初期化 (1:I, 2:O, 3:T, 4:S, 5:Z, 6:J, 7:L など)
+	for(n = 0; n < nSize; n++) {
+		nNum[n] = n + 1;
+	}
+
+	//! 2. フィッシャー・イェーツのシャッフル
+	for(n = nSize - 1; n > 0; n--) {
+		nYates = rand() % (n + 1);
+
+		// 要素の入れ替え
+		nTemp = nNum[n];
+		nNum[n] = nNum[nYates];
+		nNum[nYates] = nTemp;
+	}
+
+	//! 3. シャッフルが「完全に終わった後」で、結果をまとめてコピーする
+	//! ループの中で格納しようとすると、インデックス0番がコピー漏れします。
+	int nOffset = (nChange == 0) ? 0 : 7;
+
+	for(n = 0; n < nSize; n++) {
+		uTetNext[nOffset + n] = nNum[n];
+	}
+}
+
+
+/*
 void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 {
 	int nSize = 6;
@@ -742,6 +777,7 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 		}
 	}
 }
+*/
 
 
 /*!
