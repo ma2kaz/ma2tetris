@@ -131,33 +131,6 @@ const TETPTN tetpat[ 8 ] = {
 #define TET_SPACE_MAX           28
 
 
-/*!
- *  スコア表(例)
- *    Lv. 1  40点
- *    Lv. 2  80点
- *    Lv. 3 120点
- *    Lv. 4 160点
- *    Lv. 5 200点
- *    Lv. 6 240点
- *    Lv. 7 280点
- *    Lv. 8 320点
- *    Lv. 9 360点
- *    Lv.10 400点
- *    Lv.11 440点
- *    Lv.12 480点
- *    Lv.13 520点
- *    Lv.14 560点
- *    Lv.15 600点
- *    Lv.16 640点
- *    Lv.17 680点
- *    Lv.18 720点
- *    Lv.19 760点
- *    Lv.20 800点
- *
- */
-
-
-
 #ifdef __cplusplus
 };
 #endif //! __cplusplus

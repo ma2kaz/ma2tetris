@@ -746,40 +746,6 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 }
 
 
-/*
-void CurrentGames::SetFisherYatesShuffle(u16 nChange)
-{
-	int nSize = 6;
-	int nNum[10];
-
-	int	n;
-	for (n = 0; n < 7; n++) {
-		nNum[n] = n + 1;
-	}
-
-	//! フィッシャー・イェーツのシャッフル(配列の後ろから順に入れ替えていく)
-	int nYates = 0;
-	int nTemp = 0;
-	for (n = nSize - 1; n > 0; n--) {
-		// 0 から i までのランダムなインデックスを選択
-		nYates = rand() % (n + 1);
-		
-		// 要素 nNum[n] と numbers[nYates] を入れ替える
-		nTemp = nNum[n];
-		nNum[n] = nNum[nYates];
-		nNum[nYates] = nTemp;
-
-		if(nChange == 0) {
-			uTetNext[n] = nNum[n];
-		}
-		else{
-			uTetNext[n + 7] = nNum[n];
-		}
-	}
-}
-*/
-
-
 /*!
  *  @fn
  *  @brief  次のミノを決定する関数
