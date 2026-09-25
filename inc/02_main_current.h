@@ -50,15 +50,16 @@ class CurrentGames /*: public MainGameScene*/
 		int		nReset = 1;						//! ゲーム本編の初期化(初期値は"0"以外)
 
 		//! ゲームのプレイヤーに関係する状態
-		int     nLv = TET_START_LV;     		//! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
-		u32     nLines = 0;             		//! 消したライン数(レベルアップの条件に使用する)
-		u32     nScore = 0;             		//! スコア
-		int     nHold = 0;              		//! ホールドしているミノの種類(0はホールドしていない状態を表す)
-		int     nPause = 0;      				//! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
-		int		nSensitivity = 4;				//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
-		int		nSensitivityCount = 0;			//! 操作の感度カウント
-		u16		uTetNextPlace = 0;
-		u16		uTetNext[TET_NEXT_SHUFFLE];		//! 次のテト(順番セット: 2xセット)
+		int     nLv = TET_START_LV;					//! レベル(ミノが落ちる速さ = 1から20まで) -> 0から始まるので表示するときは +1 する
+		u32     nLines = 0;             			//! 消したライン数(レベルアップの条件に使用する)
+		u32     nScore = 0;				     		//! スコア
+		int     nHold = 0;			         		//! ホールドしているミノの種類(0はホールドしていない状態を表す)
+		int     nPause = 0;			 				//! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
+		u16		uMovingPeriod = TET_MOVING_PERIOD;	//! ミノ衝突後の移動猶予時間(FPS単位)
+		int		nSensitivity = 4;					//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
+		int		nSensitivityCount = 0;				//! 操作の感度カウント
+		u16		uTetNextPlace = 0;					//! 次のテトの順番セットの参照位置
+		u16		uTetNext[TET_NEXT_SHUFFLE];			//! 次のテト(順番セット: 2xセット)
 
 		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
 		int nNext[3] = {

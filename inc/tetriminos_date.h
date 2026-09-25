@@ -85,6 +85,7 @@ extern "C" {
 #define TET_LEVEL_MIN           1
 #define TET_LEVEL_MAX           20
 
+#define TET_MOVING_PERIOD       30          //! FPS単位(例:30 -> 0.5秒)
 #define TET_NEXT_SHUFFLE		(8 * 2)
 
 extern const u16 uTetShp[ TET_ALL_PATTERNS ];

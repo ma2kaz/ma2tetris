@@ -459,29 +459,14 @@ int CurrentGames::CheckFall(void)
  */
 int CurrentGames::CanMoveDown( void )
 {
-/*
-    int n = 0;
-    int x = 0;
-    int y = 0;
-    int newY = 0;
+	int nRes = 0;
+	if( 1 ) {
+		//! 移動猶予がある場合は、テトを動かす事ができる
 
-    for ( n = 0; n < 4; n++) {
-        x = block[ n ].x;
-        y = block[ n ].y;
-        newY = y + 1;
-
-        // 1. 画面外チェック
-        if (newY >= FIELD_HEIGHT) {
-            return 0;
-        }
-
-        // 2. フィールド衝突チェック
-        if (field[newY][x] != EMPTY) {
-            return 0;
-        }
-    }
-*/
-    return 0; //1;
+		nRes = 0;
+//		uMovingPeriod = TET_MOVING_PERIOD;
+	}
+    return nRes;
 }
 
 

@@ -565,12 +565,12 @@ void TETCUR::ToTetSpaceAll(TETSPACE& p) const
  *  @brief  盤面とミノを判定チェック関数
  *	@param	const TETSPACE& p
  *	@param	s16 uIsLR
- *	@param	s16 uBottom
+ *	@param	s16 uIsUB
  *	@return	s16 ... 0(衝突なし) / 1(衝突あり)
  *	@note	
  *
  */
-s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
+s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uIsUB,s16 uIsNewRot)
 {
 	const TETSPACE* pTetSpace = &p;
 
@@ -593,9 +593,15 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uBottom,s16 uIsNewRot)
 		}
 	}
 
-	//! 下
-	if(uBottom != 0) {
-		nBaseY += 1;
+	//! 上下
+	if(uIsUB != 0) {
+		if(uIsUB >= 1) {
+			//! TODO: KEY_DOWN -> ソフトドロップ(速く落とす)
+			nBaseY += 1;
+		}
+		else {
+			//! TODO: KEY_UP -> ハードドロップ(一瞬で落とす)
+		}
 	}
 	nFirstX = nBaseX;
 
