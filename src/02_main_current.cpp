@@ -401,6 +401,9 @@ void CurrentGames::UpdateConfirm(void)
  */
 void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 {
+	//! 初期化 - ミノ衝突後の移動猶予時間(FPS単位)
+	nMovingPeriod = TET_MOVING_PERIOD;
+
 	//! 次のテトに変更
 	SetTetNext();
 
@@ -448,7 +451,7 @@ int CurrentGames::CheckFall(void)
 		//! 移動猶予がある場合は、テトを動かす事ができる
 		return 1;
 	}
-	return 0;
+	return 0;	//! ここには来ない
 }
 
 
@@ -456,21 +459,19 @@ int CurrentGames::CheckFall(void)
  *  @fn
  *  @brief  ミノの移動猶予判定
  *	@return	CheckFall関数からの続き
- *			0 ... 衝突していない
- *			1 ... 衝突しているがまだ移動猶予がある
- *			2 ... 衝突していて、もう移動猶予の時間も無い
+ *			0 ... 衝突していて、もう移動猶予の時間も無い
+ *			0以外 ... 衝突しているがまだ移動猶予がある
  *
  */
 int CurrentGames::CanMoveDown( void )
 {
-	int nRes = 0;
-	if( 1 ) {
+	int nRes = 1;
+	if(nMovingPeriod > 0 ) {
 		//! 移動猶予がある場合は、テトを動かす事ができる
-
-		nRes = 0;
 		nMovingPeriod--;
 		if(nMovingPeriod <= 0) {
 			nMovingPeriod = 0;
+			nRes = 0;	//! もう移動猶予の時間も無い
 		}
 	}
     return nRes;
