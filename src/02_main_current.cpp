@@ -455,6 +455,10 @@ int CurrentGames::CheckFall(void)
 /*!
  *  @fn
  *  @brief  ミノの移動猶予判定
+ *	@return	CheckFall関数からの続き
+ *			0 ... 衝突していない
+ *			1 ... 衝突しているがまだ移動猶予がある
+ *			2 ... 衝突していて、もう移動猶予の時間も無い
  *
  */
 int CurrentGames::CanMoveDown( void )
@@ -464,7 +468,10 @@ int CurrentGames::CanMoveDown( void )
 		//! 移動猶予がある場合は、テトを動かす事ができる
 
 		nRes = 0;
-//		uMovingPeriod = TET_MOVING_PERIOD;
+		nMovingPeriod--;
+		if(nMovingPeriod <= 0) {
+			nMovingPeriod = 0;
+		}
 	}
     return nRes;
 }
@@ -734,10 +741,15 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 /*!
  *  @fn
  *  @brief  次のミノを決定する関数
+ *	@note	
  *
  */
 void CurrentGames::SetTetNext(void)
 {
+	//! ミノの移動猶予時間
+	//! (FPS単位)
+	nMovingPeriod = TET_MOVING_PERIOD;		//! 初期化
+
 	//! 次のテト
 	if( (uTetNextPlace == 0) || (uTetNextPlace >= 14) ) {
 		//! 前半の配列(0-6)を変える
