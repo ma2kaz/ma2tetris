@@ -146,6 +146,7 @@ class CurrentGames /*: public MainGameScene*/
 		void SetScoreInc(u32 uAddLine, u32 uAddScore);
 		void SetFisherYatesShuffle(u16 nChange);
 		void SetTetNext(void);
+		void SetHold(void);
 
 		//! 操作関係の処理
 		u16 uKeyUps;

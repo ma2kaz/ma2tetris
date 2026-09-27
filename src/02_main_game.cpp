@@ -625,37 +625,66 @@ void MainGameScene::DrawInfo( void )
         .pal = 0
     };
 
+	//! ミノ(ホールド表示)
+	TBL lpTblBG1 = {
+		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+		.src = (u16*)tetriminosMap,
+        .pal = 2				
+	};
+
+	const u16 uAscBaseY = 1; 
+	const u16 uHoldY = uAscBaseY + 1;
+	const u16 uAscLv = uHoldY + 4;
+	const u16 uAscLvNumY = uAscLv + 1;
+	const u16 uAscNineY = uAscLvNumY + 2;
+	const u16 uAscNinrNumY = uAscNineY + 1;
+	const u16 uAscScoreY = uAscNinrNumY + 2;
+	const u16 uAscScoreNumY = uAscScoreY + 1;
+
+	const u16 uAscNextY = uAscBaseY + 1;
+	const u16 uNextY = uAscNextY + 1;
+	u16 nNextNum = 0;
+
     //! 左側
     //! ホールド(落下中のミノを1つだけストックし、後で使える機能)
     lpTblASCII.dstX = 1;
-    lpTblASCII.dstY = 1;
+    lpTblASCII.dstY = uAscBaseY;
     SetTileASCII( &lpTblASCII, "Hold:" );
-//    currentGames.nHold
+
+	lpTblBG1.dstX = 0;
+	lpTblBG1.dstY = 0;
+	SetOneTile(&lpTblBG1,2,uHoldY,1);
+	if(currentGames.nHold == 0) {
+		//! ホールド機能を使える状態の表示
+	}
+	else {
+		//! 使えない状態の表示
+	}
 
     //! レベル(ミノの落下速度 = 1から20まで)
     lpTblASCII.dstX = 1;
-    lpTblASCII.dstY = 4;
+    lpTblASCII.dstY = uAscLv;
     SetTileASCII( &lpTblASCII, "Level:" );
     lpTblASCII.dstX = 7;
-    lpTblASCII.dstY = 5;
+    lpTblASCII.dstY = uAscLvNumY;
     SetTilePrintf( &lpTblASCII, currentGames.nLv + 1, 2 );
 
     //! ライン(消したライン数)
     lpTblASCII.dstX = 1;
-    lpTblASCII.dstY = 7;
+    lpTblASCII.dstY = uAscNineY;
     SetTileASCII( &lpTblASCII, "Lines:" );
     lpTblASCII.dstX = 1;
-    lpTblASCII.dstY = 8;
+    lpTblASCII.dstY = uAscNinrNumY;
     SetTilePrintf( &lpTblASCII, currentGames.nLines, 8 );
 
     //! スコア
     //! 0から8桁(1000万点)まで表示できるようにする予定
     //! SCORE_MAX = 99999999(0x05F5E0FF) カンスト(カウンターストップ)させる予定 
     lpTblASCII.dstX = 1;
-    lpTblASCII.dstY = 10;
+    lpTblASCII.dstY = uAscScoreY;
     SetTileASCII( &lpTblASCII, "Score:" );
     lpTblASCII.dstX = 1;
-    lpTblASCII.dstY = 11;
+    lpTblASCII.dstY = uAscScoreNumY;
     SetTilePrintf( &lpTblASCII, currentGames.nScore, 8 );
 
     //! 右側
@@ -664,8 +693,12 @@ void MainGameScene::DrawInfo( void )
     lpTblASCII.dstY = 1;
     SetTileASCII( &lpTblASCII, "Next:" );
 
-//    currentGames.nNext[ 0 ]
-
+	lpTblBG1.dstX = 0;
+	lpTblBG1.dstY = 0;
+	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
+		SetOneTile(&lpTblBG1,22,uNextY + (nNextNum * 5),1);
+//    currentGames.nNext[ nNextNum ]
+	}
 }
 
 

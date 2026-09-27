@@ -504,13 +504,14 @@ void CurrentGames::KeyMainGame(void)
 			}
 
 			//! 
-/*
+
 			if( uKeyDowns & (KEY_L | KEY_R) ){
 				// ホールド機能
 				if( nHold == 0 ){
+					SetHold();
 				}
 			}
-*/
+
 			if(uKeyDowns & KEY_A){
 //mgbalog(DEBUG, "KEY_A");
 				//! 時計周り
@@ -751,6 +752,9 @@ void CurrentGames::SetTetNext(void)
 	//! (FPS単位)
 	nMovingPeriod = TET_MOVING_PERIOD;		//! 初期化
 
+	//! ホールド機能(既に使っている場合は解放)
+	nHold = 0;
+
 	//! 次のテト
 	if( (uTetNextPlace == 0) || (uTetNextPlace >= 14) ) {
 		//! 前半の配列(0-6)を変える
@@ -763,6 +767,17 @@ void CurrentGames::SetTetNext(void)
 		SetFisherYatesShuffle(1);
 	}
 	uTetNextPlace++;
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ミノのホールド処理を行う関数
+ *  @note	
+ */
+void CurrentGames::SetHold(void)
+{
+
 }
 
 
