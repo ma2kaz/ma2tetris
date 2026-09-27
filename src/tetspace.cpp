@@ -444,6 +444,13 @@ s16 TETCUR::GetPosY(void)
 }
 
 
+/*!
+ *	@fn
+ *  @brief  GetOps関数
+ *	@return	u16 *pOps
+ *	@note
+ *
+ */
 u16 TETCUR::GetOps(void)
 {
 	return *pOps;
@@ -466,7 +473,7 @@ u16 TETCUR::GetOps(void)
  *					 T型の場合、0から3
  *
  */
-const u16* TETCUR::SetOps(u16 uIdx,u16 uRot)
+const u16* TETCUR::SetOps(u16 uIdx, u16 uRot)
 {
 	//! ミノの形状パターン
 	u16 uBaseIdx = tetpat[uIdx].uBase;

@@ -643,7 +643,6 @@ void MainGameScene::DrawInfo( void )
 
 	const u16 uAscNextY = uAscBaseY + 1;
 	const u16 uNextY = uAscNextY + 1;
-	u16 nNextNum = 0;
 
     //! 左側
     //! ホールド(落下中のミノを1つだけストックし、後で使える機能)
@@ -653,7 +652,10 @@ void MainGameScene::DrawInfo( void )
 
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
-	SetOneTile(&lpTblBG1,2,uHoldY,1);
+
+//	SetOneTile(&lpTblBG1,2,uHoldY,1);
+	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY, 2 );
+
 	if(currentGames.nHold == 0) {
 		//! ホールド機能を使える状態の表示
 	}
@@ -695,10 +697,12 @@ void MainGameScene::DrawInfo( void )
 
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
-	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
-		SetOneTile(&lpTblBG1,22,uNextY + (nNextNum * 5),1);
+
+	currentGames.DrawTetNext( &lpTblBG1, 2, uNextY, 2 );
+//	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
+//		SetOneTile(&lpTblBG1,22,uNextY + (nNextNum * 5),1);
 //    currentGames.nNext[ nNextNum ]
-	}
+//	}
 }
 
 

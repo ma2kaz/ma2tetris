@@ -672,6 +672,8 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 /*!
  *  @fn
  *  @brief  Lv・スコア・消したライン数 の管理
+ *	@param	u32 uAddLine
+ *	@param	u32 uAddScore
  *	@note	カンストも、この関数で行う
  *
  */
@@ -703,6 +705,7 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 /*!
  *  @fn
  *  @brief  ミノのランダム化
+ *	@param	u16 nChange ... 
  *	@note	(Function creation by 'Gemini AI')
  *
  */
@@ -874,6 +877,80 @@ char str[256] = "\0";
 
 /*!
  *  @fn
+ *  @brief  補助情報(Hold / Next)
+ *	@param	LPTBL lpTbl
+ *	@param	s16 nBaseX
+ *	@param	s16 nBaseY
+ *	@param	u16 uColor
+ *  @note	
+ *
+ */
+void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
+{
+	u16 nTetX, nTetY;
+	u16 uBits = 0; //= tetpat[uIdx].uBase;
+	u16 uRes = 0;
+
+	//! tetpat からミノの形を参照
+	uBits = uTetShp[tetpat[ 0 ].uBase];
+	for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
+		for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
+			if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
+				uRes = uColor;
+			}
+			else {
+				uRes = 0;
+			}
+			SetOneTile(lpTbl, nBaseX + nTetX, nBaseY + nTetY, uRes);
+		}
+	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  補助情報(Hold / Next)
+ *	@param	LPTBL lpTbl
+ *	@param	s16 nBaseX
+ *	@param	s16 nBaseY
+ *	@param	u16 uColor
+ *  @note	
+ *
+ */
+void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
+{
+	if( 1 ) {
+		//! ホールドがある場合
+		DrawTetSupport(lpTbl, nBaseX, nBaseY, uColor);
+	}
+	
+}
+
+
+/*!
+ *  @fn
+ *  @brief  補助情報(Hold / Next)
+ *	@param	LPTBL lpTbl
+ *	@param	s16 nBaseX
+ *	@param	s16 nBaseY
+ *	@param	u16 uColor
+ *  @note	
+ *
+ */
+void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
+{
+	u16 nNextNum = 0;
+	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
+		DrawTetSupport(lpTbl, 22, nBaseY, uColor);
+		nBaseY += 5;
+//		SetOneTile(&lpTblBG1,22,uNextY + (nNextNum * 5),1);
+//    currentGames.nNext[ nNextNum ]
+	}
+}
+
+
+/*!
+ *  @fn
  *  @brief  ミノを描画する関数 - 動いているミノはスプライトで書く
  *
  */
@@ -919,7 +996,7 @@ void CurrentGames::DrawTetSpt(void)
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		nPos.x = nBase.x;
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			uBits = *uCurTet.pOps;
+//			uBits = *uCurTet.pOps;
 			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
 #ifdef _WIN32
 #else

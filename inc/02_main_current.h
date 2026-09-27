@@ -99,7 +99,7 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! NESスタイルで使用する変数 --------------------------------------
 		//! 現在の重力(１フレームあたりの落下量)
-		s16     uFallCount = 60;         //! 落下のカウンタ - GB版テーブル(uGravitrTable)のLv.1が初期値
+		s16     uFallCount = 60;   			//! 落下のカウンタ - GB版テーブル(uGravitrTable)のLv.1が初期値
 
 		//! ガイドラインスタイルで使用する変数 ------------------------------
 		//! 現在(Lv毎に設定された値)の重力
@@ -119,8 +119,11 @@ class CurrentGames /*: public MainGameScene*/
 		void InitTetField(void);			//! フィールドの初期化
 
 		//! 画面にゲーム中の情報を描画する関数類
-		void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG2)を描画する関数
+		void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG1)を描画する関数
 		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
+		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor);	//! 補助情報(共通部分)
+		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor);		//! Hold
+		void DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor);		//! Next
 		void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
 
 		//! ミノの自然落下
@@ -128,7 +131,7 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateFall_NES(void);
 		void UpdateFall_Guidelines( void );
 		void UpdateConfirm(void);
-		void UpdateLineFilled(void);        //! 盤面側(BG2)にテトを書き込む
+		void UpdateLineFilled(void);        //! 盤面側(BG1)にテトを書き込む
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
 		//! ミノの衝突判定
