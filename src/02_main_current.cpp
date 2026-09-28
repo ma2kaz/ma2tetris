@@ -780,7 +780,12 @@ void CurrentGames::SetTetNext(void)
  */
 void CurrentGames::SetHold(void)
 {
+	//! 処理パターン
+	//!  - 今の動かしているミノをホールドに回す
+	//!  - Nextから移動
+	if( 0 ) {
 
+	}
 }
 
 
