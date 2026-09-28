@@ -94,6 +94,7 @@ int CurrentGames::Reset( void )
 	nLines = 0;
 	nScore = 0;
 	nHold = 0;
+	nHoldTet = HOLD_NONE;
 
 	int n = 0;
 #if 1
@@ -783,8 +784,14 @@ void CurrentGames::SetHold(void)
 	//! 処理パターン
 	//!  - 今の動かしているミノをホールドに回す
 	//!  - Nextから移動
-	if( 0 ) {
-
+	if( nHold == 0 ) {
+		if(nHoldTet == HOLD_NONE) {
+			//! ホールドされてるミノが無い
+			//! 現在動かしているミノをホールドさせる
+			//! ミノ(Next)をひとつ進める)
+			
+		}
+//		nHoldTet = 1;	//! 
 	}
 }
 
@@ -924,23 +931,23 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColo
  */
 void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
 {
-	if( 1 ) {
+	if( (nHoldTet >= 0)&&(nHoldTet <= 6) ) {
 		//! ホールドがある場合
 		//! 色の変更
 		if( 1 ) {
 			//! まだ変更していない
-			uColor = 1;
+			uColor = 1 + nHoldTet;
 		}
 		else {
 			//! 既に変更した
-			uColor = 0;
+			uColor = 1;
 		}
-		DrawTetSupport(lpTbl, nBaseX, nBaseY, uColor);
 	}
 	else {
 		//! ホールドが無い場合(表示を消す)
+		uColor = 0;
 	}
-	
+	DrawTetSupport(lpTbl, nBaseX, nBaseY, uColor);	
 }
 
 

@@ -652,17 +652,15 @@ void MainGameScene::DrawInfo( void )
 
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
-
-//	SetOneTile(&lpTblBG1,2,uHoldY,1);
-	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY, 2 );
-
+	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY, currentGames.nHoldTet );
+/*
 	if(currentGames.nHold == 0) {
 		//! ホールド機能を使える状態の表示
 	}
 	else {
 		//! 使えない状態の表示
 	}
-
+*/
     //! レベル(ミノの落下速度 = 1から20まで)
     lpTblASCII.dstX = 1;
     lpTblASCII.dstY = uAscLv;
