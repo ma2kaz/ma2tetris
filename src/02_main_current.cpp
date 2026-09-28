@@ -921,7 +921,19 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
 {
 	if( 1 ) {
 		//! ホールドがある場合
+		//! 色の変更
+		if( 1 ) {
+			//! まだ変更していない
+			uColor = 1;
+		}
+		else {
+			//! 既に変更した
+			uColor = 0;
+		}
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uColor);
+	}
+	else {
+		//! ホールドが無い場合(表示を消す)
 	}
 	
 }
@@ -941,10 +953,9 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
 {
 	u16 nNextNum = 0;
 	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
+//		currentGames.nNext[ nNextNum ]
 		DrawTetSupport(lpTbl, 22, nBaseY, uColor);
 		nBaseY += 5;
-//		SetOneTile(&lpTblBG1,22,uNextY + (nNextNum * 5),1);
-//    currentGames.nNext[ nNextNum ]
 	}
 }
 
