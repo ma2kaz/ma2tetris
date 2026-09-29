@@ -52,6 +52,9 @@ int CurrentGames::GameProc(void)
 			//! 自然落下の処理(UpdateFall関数)では以下の処理を呼んでいる
 
 			if( UpdateFall() != 0 ) {
+				//!  - ホールド
+				//!		SetHold
+				//!
 				//!  - 落下タイプ(NES or Guidelines)
 				//!		UpdateFall_*関数
 				//!
@@ -781,6 +784,7 @@ void CurrentGames::SetTetNext(void)
  */
 void CurrentGames::SetHold(void)
 {
+	s16 nTemp = -1;
 	//! 処理パターン
 	//!  - 今の動かしているミノをホールドに回す
 	//!  - Nextから移動
@@ -789,9 +793,21 @@ void CurrentGames::SetHold(void)
 			//! ホールドされてるミノが無い
 			//! 現在動かしているミノをホールドさせる
 			//! ミノ(Next)をひとつ進める)
-			
+			nHoldTet = uCurTet.nType;
+
+			//! Nextのミノに進む
+			UpdateNext();
 		}
-//		nHoldTet = 1;	//! 
+		else {
+			//! ホールドしているミノと選んでいるミノを交換する
+			nTemp = nHoldTet;
+			nHoldTet = uCurTet.nType;
+			uCurTet.nType = nTemp;
+		}
+		nHold = 1;	//! ホールド機能を使った
+	}
+	else {
+		//! 既にホールドをしているので、色をグレーにする
 	}
 }
 
@@ -904,7 +920,7 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColo
 	u16 uRes = 0;
 
 	//! tetpat からミノの形を参照
-	uBits = uTetShp[tetpat[ 0 ].uBase];
+	uBits = uTetShp[tetpat[ uColor ].uBase];
 	for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
 		for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
 			if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
@@ -936,7 +952,7 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uColor)
 		//! 色の変更
 		if( 1 ) {
 			//! まだ変更していない
-			uColor = 1 + nHoldTet;
+			uColor = nHoldTet;
 		}
 		else {
 			//! 既に変更した

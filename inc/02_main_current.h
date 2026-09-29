@@ -56,7 +56,7 @@ class CurrentGames /*: public MainGameScene*/
 		u32     nLines = 0;             			//! 消したライン数(レベルアップの条件に使用する)
 		u32     nScore = 0;				     		//! スコア
 		int     nHold = 0;			         		//! ホールド機能の状態(0はホールドしていない状態を表す)
-		s16     nHoldTet = HOLD_NONE;						//! ホールドしているミノの種類(-1: はホールドしていない状態を表す / 0-6:ミノの種類)
+		s16     nHoldTet = HOLD_NONE;				//! ホールドしているミノの種類(-1: はホールドしていない状態を表す / 0-6:ミノの種類)
 		int     nPause = 0;			 				//! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
 		s16		nMovingPeriod = TET_MOVING_PERIOD;	//! ミノ衝突後の移動猶予時間(FPS単位)
 		int		nSensitivity = 4;					//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
