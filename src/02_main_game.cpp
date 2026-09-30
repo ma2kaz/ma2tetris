@@ -652,7 +652,12 @@ void MainGameScene::DrawInfo( void )
 
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
-	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY, currentGames.nHoldTet );
+
+char str[256] = "\0";
+sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
+//mgbalog(DEBUG, str);
+
+	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY, currentGames.nHoldTet, currentGames.uCurTet.nTet.uColor );
 /*
 	if(currentGames.nHold == 0) {
 		//! ホールド機能を使える状態の表示
@@ -695,12 +700,9 @@ void MainGameScene::DrawInfo( void )
 
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
+	currentGames.DrawTetNext( &lpTblBG1, 22, uNextY, 1 + currentGames.uTetNext[currentGames.uTetNextPlace], 3 );
 
-	currentGames.DrawTetNext( &lpTblBG1, 2, uNextY, 2 );
-//	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
-//		SetOneTile(&lpTblBG1,22,uNextY + (nNextNum * 5),1);
-//    currentGames.nNext[ nNextNum ]
-//	}
+//	uTetNext[uTetNextPlace]
 }
 
 

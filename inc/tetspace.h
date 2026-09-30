@@ -49,11 +49,11 @@ typedef struct tagTETSPACE
 	{
 		//! ミノの色表示(灰色(ホールド済み) or 色付き)
 #if 1
-		u8 uGray : 1;	//! 灰色
 		u8 uTat  : 7;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+		u8 uGray : 1;	//! 灰色
 #else
-		u8 uGray;	//! 灰色
 		u8 uTat;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+		u8 uGray;	//! 灰色
 #endif	//!
 	} /*ALIGN(4)*/ Color; // 4バイトアライメントを強制
 	Color	uColor[TET_SPACE_MAX][10];	//! 各行の色情報
