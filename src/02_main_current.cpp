@@ -763,7 +763,7 @@ void CurrentGames::SetTetNext(void)
 	nHold = 0;
 
 	//! 次のテト
-	if( (uTetNextPlace == 0) || (uTetNextPlace >= 14) ) {
+	if( (uTetNextPlace == 0) || (uTetNextPlace >= 13) ) {
 		//! 前半の配列(0-6)を変える
 		SetFisherYatesShuffle(0);
 		//! カウントをゼロに戻す
@@ -774,6 +774,11 @@ void CurrentGames::SetTetNext(void)
 		SetFisherYatesShuffle(1);
 	}
 	uTetNextPlace++;
+
+char str[256] = "\0";
+sprintf(str, "SetTetNext: %d", uTetNextPlace);
+mgbalog(DEBUG, str);
+
 }
 
 
@@ -1015,7 +1020,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uTet, u1
 
 char str[256] = "\0";
 sprintf(str, "DrawTetNext(%d): %d", nNextNum, uTet);
-mgbalog(DEBUG, str);
+//mgbalog(DEBUG, str);
 
 
 		nBaseY += 5;
