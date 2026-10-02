@@ -657,7 +657,7 @@ char str[256] = "\0";
 sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
 //mgbalog(DEBUG, str);
 
-	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY, currentGames.nHoldTet, currentGames.uCurTet.nTet.uColor );
+	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY );
 /*
 	if(currentGames.nHold == 0) {
 		//! ホールド機能を使える状態の表示

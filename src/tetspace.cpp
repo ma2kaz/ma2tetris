@@ -464,7 +464,7 @@ u16 TETCUR::GetOps(void)
  */
 Color TETCUR::GetColor(void)
 {
-	return ;
+	return uColor;
 }
 
 

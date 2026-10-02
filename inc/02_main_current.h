@@ -57,7 +57,6 @@ class CurrentGames /*: public MainGameScene*/
 		u32     nScore = 0;				     		//! スコア
 		int     nHold = 0;			         		//! ホールド機能の状態(0はホールドをまだ使用していないしていない状態を表す)
 		s16     nHoldTet = HOLD_NONE;				//! ホールドしているミノの種類(-1: はホールドしていない状態を表す / 0-6:ミノの種類)
-//		int		nHoldMoved = 0;						//! 
 		int     nPause = 0;			 				//! ゲーム中の一時停止(GameProcessing時に有効 / True(ゼロ以外)で停止中)
 		s16		nMovingPeriod = TET_MOVING_PERIOD;	//! ミノ衝突後の移動猶予時間(FPS単位)
 		int		nSensitivity = 4;					//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
@@ -125,9 +124,9 @@ class CurrentGames /*: public MainGameScene*/
 		//! 画面にゲーム中の情報を描画する関数類
 		void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG1)を描画する関数
 		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
-		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uTet, u16 uColor);	//! 補助情報(共通部分)
-		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uTet, u16 uColor);		//! Hold
-		void DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uTet, u16 uColor);		//! Next
+		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, s16 nTet);	//! 補助情報(共通部分)
+		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Hold
+		void DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Next
 		void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
 
 		//! ミノの自然落下
