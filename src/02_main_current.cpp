@@ -740,7 +740,6 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 	//! 3. シャッフルが「完全に終わった後」で、結果をまとめてコピーする
 	//! ループの中で格納しようとすると、インデックス0番がコピー漏れします。
 	int nOffset = (nChange == 0) ? 0 : 7;
-
 	for(n = 0; n < nSize; n++) {
 		uTetNext[nOffset + n] = nNum[n];
 	}
@@ -773,11 +772,19 @@ void CurrentGames::SetTetNext(void)
 		//! 後半の配列(7-14)を変える
 		SetFisherYatesShuffle(1);
 	}
-	uTetNextPlace++;
+
+	if( uTetNextPlace >= 14 ) {
+		//! 配列の範囲を超えた場合は、0に戻す
+		uTetNextPlace = 0;
+	}
+	else {
+		//! 次のミノの場所を進める
+		uTetNextPlace++;
+	}
 
 char str[256] = "\0";
-sprintf(str, "SetTetNext: %d", uTetNextPlace);
-mgbalog(DEBUG, str);
+//sprintf(str, "SetTetNext: %d", uTetNextPlace);
+//mgbalog(DEBUG, str);
 
 }
 
@@ -804,7 +811,6 @@ void CurrentGames::SetHold(void)
 char str[256] = "\0";
 //sprintf(str, "SetHold: %d", nHoldTet);
 //mgbalog(DEBUG, str);
-
 
 			//! Nextのミノに進む
 			UpdateNext();
@@ -931,18 +937,23 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uTet,
 	u16 uBits = 0; //= tetpat[uIdx].uBase;
 	u16 uRes = 0;
 
-	//! tetpat からミノの形(4x4=16)を参照
-	uBits = uTetShp[tetpat[ uTet ].uBase];
-//	uBits = tetpat[uTet].uBase;
-	for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
-		for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
-			if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
-				uRes = uTet;
+	if( (uTet >= 0)&&(uTet <= 6) ) {
+		//! tetpat からミノの形(4x4=16)を参照
+		uBits = uTetShp[tetpat[ uTet ].uBase];
+	//	uBits = tetpat[uTet].uBase;
+		for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
+			for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
+				if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
+					uRes = uTet;
+				}
+				else {
+					uRes = 0;
+				}
+	#ifdef _WIN32
+	#else
+				SetOneTile(lpTbl, nBaseX + nTetX, nBaseY + nTetY, uRes);
+	#endif //! _WIN32
 			}
-			else {
-				uRes = 0;
-			}
-			SetOneTile(lpTbl, nBaseX + nTetX, nBaseY + nTetY, uRes);
 		}
 	}
 }
@@ -981,6 +992,8 @@ char str[256] = "\0";
 			//! 既に変更した
 			uColor = 7;			//! ミノの形に限らずグレーにする
 		}
+		//! DrawTetSupportでは、uTetは tetpat[ uTet ] として使われる
+		DrawTetSupport(lpTbl,nBaseX,nBaseY,uTet,uColor);
 	}
 	else {
 		//! HOLD_NONE
@@ -993,8 +1006,6 @@ char str[256] = "\0";
 //mgbalog(DEBUG, str);
 
 	}
-	//! DrawTetSupportでは、uTetは tetpat[ uTet ] として使われる
-	DrawTetSupport(lpTbl, nBaseX, nBaseY, uTet, uColor);	
 }
 
 
@@ -1019,7 +1030,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uTet, u1
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uTet, uColor);
 
 char str[256] = "\0";
-sprintf(str, "DrawTetNext(%d): %d", nNextNum, uTet);
+//sprintf(str, "DrawTetNext(%d): %d", nNextNum, uTet);
 //mgbalog(DEBUG, str);
 
 

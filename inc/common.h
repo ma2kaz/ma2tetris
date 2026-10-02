@@ -115,6 +115,30 @@ extern void print_fixed(fixed f);
 #ifdef _WIN32
 
 #define RT_SIZE 28 //32
+#define FIELDBASEX  122
+
+
+/*!
+ *  テーブル方式で呼び出し機能を変更する際の引数
+ *
+ */
+typedef struct {
+    u16* dst;
+    const u16* src;
+    u16 tileID;
+    u16 pal;            //! 16色対応: 0ならパレット0、1ならパレット1(0x1000) ...
+    int x;
+    int y;
+    int srcX;
+    int srcY;
+    int width;
+    int height;
+    u16 dstX;
+    u16 dstY;
+
+    //    void* extra;
+} TBL,*LPTBL;
+
 
 #else
 #include "gba_dma.h"

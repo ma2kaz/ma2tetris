@@ -26,6 +26,28 @@ extern "C" {
 #endif //! ENABLED_NODE
 
 
+//! -----------------------------------------------------------------
+/*!
+ *  @struct tagColor
+ *  @brief  ミノの色表示(灰色(ホールド済み) or 色付き)
+ *  @note   
+ *
+ */
+typedef struct tagColor
+{
+	//! ミノの色表示(灰色(ホールド済み) or 色付き)
+#if 1
+	u8 uTat  : 7;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+	u8 uGray : 1;	//! 灰色
+#else
+	u8 uTat;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+	u8 uGray;	//! 灰色
+#endif	//!
+} /*ALIGN(4)*/ Color; // 4バイトアライメントを強制
+
+
+
+//! -----------------------------------------------------------------
 /*!
  *  @struct tagTETSPACE
  *  @brief  ミノの盤面・底辺の構造体
@@ -45,17 +67,6 @@ typedef struct tagTETSPACE
 #else
 	u16 uSpace[TET_SPACE_MAX];
 	s16 nRemSpace[TET_SPACE_MAX] = {-1};	//! 各行のクリア判定(-1:処理なし、)
-	typedef struct tagColor
-	{
-		//! ミノの色表示(灰色(ホールド済み) or 色付き)
-#if 1
-		u8 uTat  : 7;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
-		u8 uGray : 1;	//! 灰色
-#else
-		u8 uTat;	//! 0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
-		u8 uGray;	//! 灰色
-#endif	//!
-	} /*ALIGN(4)*/ Color; // 4バイトアライメントを強制
 	Color	uColor[TET_SPACE_MAX][10];	//! 各行の色情報
 
 
@@ -99,15 +110,18 @@ typedef struct tegTETCUR
 	TETPTN			nTet;		//! ミノの(形・回転・色)
 	s16				nType;		//! 今の(形)
 	s16				nRot;		//! 今の(回転)
+	Color			uColor;		//! ミノの色表示(灰色(ホールド済み) or 色付き)
 
 	//! メンバ関数
 	s16 GetPosY(void);
 	s16 GetPosX(void);
 	u16 GetOps(void);
+	Color GetColor(void);
 
 	const u16* SetOps(u16 uIdx,u16 uRot);
 	const u16* SetOpsType(u16 uType);
 	const u16* SetOpsRot(const TETSPACE& p,s16 uRot);
+	void SetColor(u8 uTat, u8 uGray);
 
 	void ToTetSpace(TETSPACE& p) const;
 	void ToTetSpaceAll(TETSPACE& p) const;

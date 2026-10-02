@@ -456,6 +456,30 @@ u16 TETCUR::GetOps(void)
 	return *pOps;
 }
 
+
+/*!
+ *	@fn
+ *	@note	
+ *
+ */
+Color TETCUR::GetColor(void)
+{
+	return ;
+}
+
+
+/*!
+ *	@fn
+ *	@note
+ *
+ */
+void TETCUR::SetColor(u8 uTat,u8 uGray)
+{
+	uColor.uTat = uTat;
+	uColor.uGray = uGray;
+}
+
+
 /*!
  *	@fn
  *  @brief  (旧TetShp関数) - ミノの形状パターンを返す関数
