@@ -107,12 +107,8 @@ int CurrentGames::Reset( void )
 	n = 2;
 #endif //!
 	n = uTetNext[uTetNextPlace];
+
 	uCurTet.SetOps(n,0);
-
-	for ( n = 0; n < 3; n++) {
-		nNext[ n ] = 0;
-	}
-
 	uCurTet.nPos.x = TET_CUR_X;
 	uCurTet.nPos.y = TET_CUR_Y;
 
@@ -330,7 +326,7 @@ void CurrentGames::UpdateLineFilled(void)
     int nY = 0;
     int nWriteY = 23; 
     u16 uBit = 0;
-    u16 uNewSpace[24]; //! [24] を追加しました（0〜23行分の作業領域）
+    u16 uNewSpace[24] = { 0 }; //! [24] を追加しました（0-23行分の作業領域）
 	u32 uTotalScore = 0;
 	u32 uTotalLine = 0;
 
@@ -931,20 +927,20 @@ char str[256] = "\0";
  *  @note	※ ミノの形番号 と 形そのもの を混同しないように
  *
  */
-void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, s16 nTet)
+void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, s16 nTetType)
 {
 	u16 nTetX, nTetY;
 	u16 uBits = 0; //= tetpat[uIdx].uBase;
 	u16 uRes = 0;
 
-	if( (nTet >= 0)&&(nTet <= 6) ) {
+	if( (nTetType >= 0)&&(nTetType <= 6) ) {
 		//! tetpat からミノの形(4x4=16)を参照
-		uBits = uTetShp[tetpat[ nTet ].uBase];
+		uBits = uTetShp[tetpat[nTetType].uBase];
 	//	uBits = tetpat[uTet].uBase;
 		for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
 			for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
 				if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
-					uRes = nTet;
+					uRes = 1;//tetpat[nTetType].uBase;
 				}
 				else {
 					uRes = 0;
@@ -1025,7 +1021,8 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 {
 	u16 nNextNum = 0;
 	for(nNextNum = 0;nNextNum < 3;nNextNum++) {
-		uCurTet.nType = nNext[ nNextNum ];
+//		uCurTet.nType = nNext[uTetNextPlace];
+		uCurTet.nType = uTetNext[uTetNextPlace];
 
 		//! DrawTetSupportでは、uTetは tetpat[ uTet ] として使われる
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uCurTet.nType);

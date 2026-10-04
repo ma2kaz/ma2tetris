@@ -63,12 +63,16 @@ class CurrentGames /*: public MainGameScene*/
 		int		nSensitivityCount = 0;				//! 操作の感度カウント
 		u16		uTetNextPlace = 0;					//! 次のテトの順番セットの参照位置
 		u16		uTetNext[TET_NEXT_SHUFFLE];			//! 次のテト(順番セット: 2xセット)
+													//! データ内容は、0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
 
-		//! ネクスト(次に落ちてくるミノの種類を3つまで表示する機能)
-		int nNext[3] = {
+		//! Next
+		//! (次に落ちてくるミノを3つまで表示する機能)
+		//! データ内容は、0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
+/*
+		u16 nNext[3] = {
 			0
 		};
-
+*/
 		//! 現在持っているミノ
 		TETCUR	uCurTet = {
 			{0,0},			//! (位置) X:0 - 9 / Y:0 - 24

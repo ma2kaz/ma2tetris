@@ -116,6 +116,7 @@ extern void print_fixed(fixed f);
 
 #define RT_SIZE 28 //32
 #define FIELDBASEX  122
+#define NEXTBASEY   128
 
 
 /*!

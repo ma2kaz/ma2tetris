@@ -700,7 +700,7 @@ sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
 
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
-	currentGames.DrawTetNext( &lpTblBG1, 22, uNextY, 1 + currentGames.uTetNext[currentGames.uTetNextPlace], 3 );
+	currentGames.DrawTetNext( &lpTblBG1, 22, uNextY );
 
 //	uTetNext[uTetNextPlace]
 }
