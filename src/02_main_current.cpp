@@ -1012,8 +1012,6 @@ char str[256] = "\0";
  *	@param	LPTBL lpTbl
  *	@param	s16 nBaseX
  *	@param	s16 nBaseY
- *	@param	s16 nTet
- *	@param	u16 uColor
  *  @note	※ この関数では nTet はミノの番号として使われる
  *
  */

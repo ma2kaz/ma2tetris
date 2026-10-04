@@ -101,7 +101,8 @@ extern const s16 uGravitrTable[TET_LEVEL_MAX + 1];
 
 
 
-typedef struct tagTETPTN{
+typedef struct tagTETPTN
+{
     u16 uBase;
     u16 uRot;
     u16 uColor;
