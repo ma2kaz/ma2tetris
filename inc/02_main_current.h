@@ -128,7 +128,7 @@ class CurrentGames /*: public MainGameScene*/
 		//! 画面にゲーム中の情報を描画する関数類
 		void DrawTet(void);                 //! 既に盤面に書き込まれたミノ(BG1)を描画する関数
 		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
-		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, s16 nTet);	//! 補助情報(共通部分)
+		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits);	//! 補助情報(共通部分)
 		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Hold
 		void DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Next
 		void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
