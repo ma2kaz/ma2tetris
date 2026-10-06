@@ -65,14 +65,6 @@ class CurrentGames /*: public MainGameScene*/
 		u16		uTetNext[TET_NEXT_SHUFFLE];			//! 次のテト(順番セット: 2xセット)
 													//! データ内容は、0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
 
-		//! Next
-		//! (次に落ちてくるミノを3つまで表示する機能)
-		//! データ内容は、0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
-/*
-		u16 nNext[3] = {
-			0
-		};
-*/
 		//! 現在持っているミノ
 		TETCUR	uCurTet = {
 			{0,0},			//! (位置) X:0 - 9 / Y:0 - 24
@@ -156,6 +148,7 @@ class CurrentGames /*: public MainGameScene*/
 		void SetScoreInc(u32 uAddLine, u32 uAddScore);
 		void SetFisherYatesShuffle(u16 nChange);
 		void SetTetNext(void);
+		void SetTetNextAll(void);
 		void SetHold(void);
 
 		//! 操作関係の処理

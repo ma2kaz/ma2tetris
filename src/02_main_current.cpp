@@ -101,7 +101,8 @@ int CurrentGames::Reset( void )
 
 	int n = 0;
 #if 1
-	SetTetNext();
+//	SetTetNext();
+	SetTetNextAll();
 #else
 	//! デバッグモード
 	n = 2;
@@ -125,6 +126,9 @@ int CurrentGames::Reset( void )
 	//! 最初のミノ作成
 	InitTetSpt();
 	InitTetField();
+
+	//! 次のミノの順番セットの参照位置を初期化
+	uTetNextPlace += 1;
 
 	//! 初期化完了
 	nReset = 0;
@@ -153,6 +157,7 @@ void CurrentGames::InitTetSpt( void )
     //! T ... +28-31
 
 	//! 配列のリセット
+//	uTetNextPlace = 1;
 }
 
 
@@ -782,6 +787,19 @@ char str[256] = "\0";
 //sprintf(str, "SetTetNext: %d", uTetNextPlace);
 //mgbalog(DEBUG, str);
 
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ミノのNextを前半・後半共にシャッフルする関数
+ *	@note
+ *
+ */
+void CurrentGames::SetTetNextAll(void)
+{
+	SetFisherYatesShuffle(0);
+	SetFisherYatesShuffle(1);
 }
 
 
