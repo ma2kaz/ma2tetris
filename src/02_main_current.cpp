@@ -73,7 +73,7 @@ int CurrentGames::GameProc(void)
 			
 		}
 
-		//! 画面にゲーム中のテトリミノを描画する・状態の変化処理を行う関数
+		//! 画面にゲーム中のミノを描画する・状態の変化処理を行う関数
 		DrawTet();
 		DrawTetSpt();
 	}
@@ -101,15 +101,17 @@ int CurrentGames::Reset( void )
 
 	int n = 0;
 #if 1
-//	SetTetNext();
 	SetTetNextAll();
 #else
 	//! デバッグモード
 	n = 2;
 #endif //!
+	uTetNextPlace = 1;
 	n = uTetNext[uTetNextPlace];
 
-	uCurTet.SetOps(n,0);
+	//! 現在のミノのNext状の位置を初期化
+	SetTetNextUpdate();
+	uCurTet.SetOps(uTetNextPrev,0);
 	uCurTet.nPos.x = TET_CUR_X;
 	uCurTet.nPos.y = TET_CUR_Y;
 
@@ -126,9 +128,6 @@ int CurrentGames::Reset( void )
 	//! 最初のミノ作成
 	InitTetSpt();
 	InitTetField();
-
-	//! 次のミノの順番セットの参照位置を初期化
-	uTetNextPlace += 1;
 
 	//! 初期化完了
 	nReset = 0;
@@ -157,7 +156,6 @@ void CurrentGames::InitTetSpt( void )
     //! T ... +28-31
 
 	//! 配列のリセット
-//	uTetNextPlace = 1;
 }
 
 
@@ -749,6 +747,18 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 
 /*!
  *  @fn
+ *  @brief  現在のミノとNextのミノの更新をする関数
+ *	@note
+ *
+ */
+void CurrentGames::SetTetNextUpdate(void)
+{
+	uTetNextPrev = (uTetNextPlace - 1) % (TET_NEXT_SHUFFLE - 1);
+}
+
+
+/*!
+ *  @fn
  *  @brief  次のミノを決定する関数
  *	@note	
  *
@@ -1091,8 +1101,10 @@ void CurrentGames::DrawTetSpt(void)
 	u16 nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
 #endif //! _WIN32
 
-	//! TET_PTN
-	uCurTet.SetOpsType(uTetNext[uTetNextPlace]);
+	//! ミノの形と回転状態
+	//! ※ ここで使われるのは uTetNextPrev である
+	SetTetNextUpdate();
+	uCurTet.SetOpsType(uTetNext[uTetNextPrev]);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
 	uBits = *uCurTet.pOps;
 
