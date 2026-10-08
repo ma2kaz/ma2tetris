@@ -748,7 +748,7 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 /*!
  *  @fn
  *  @brief  現在のミノとNextのミノの更新をする関数
- *	@note
+ *	@note   更新は Reset関数・DrawTetSpt関数 で行う
  *
  */
 void CurrentGames::SetTetNextUpdate(void)
