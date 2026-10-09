@@ -110,7 +110,7 @@ int CurrentGames::Reset( void )
 	n = uTetNext[uTetNextPlace];
 
 	//! 現在のミノのNext状の位置を初期化
-	SetTetNextUpdate();
+	SetTetNextUpdate(&uTetNextPrev,&uTetNextPlace);
 	uCurTet.SetOps(uTetNextPrev,0);
 	uCurTet.nPos.x = TET_CUR_X;
 	uCurTet.nPos.y = TET_CUR_Y;
@@ -751,9 +751,14 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
  *	@note   更新は Reset関数・DrawTetSpt関数 で行う
  *
  */
-void CurrentGames::SetTetNextUpdate(void)
+void CurrentGames::SetTetNextUpdate(s16* puTetNextPrev,s16* puTetNextPlace)
 {
-	uTetNextPrev = (uTetNextPlace - 1) % (TET_NEXT_SHUFFLE - 1);
+	*puTetNextPrev = ((*puTetNextPlace - 1) % (TET_NEXT_SHUFFLE - 1));
+	if(*puTetNextPrev < 0 ) {
+		//! uTetNextPlace が 0 の場合は、uTetNextPrev を
+		//! uTetNextPlace の最後にする
+		*puTetNextPrev = (TET_NEXT_SHUFFLE - 1);
+	}
 }
 
 
@@ -831,6 +836,7 @@ void CurrentGames::SetHold(void)
 			//! 現在動かしているミノをホールドさせる
 			//! ミノ(Next)をひとつ進める)
 			nHoldTet = uCurTet.nType;
+//			nHoldTet = uTetShp[tetpat[uTetNext[uTetNextPrev]].uBase];
 
 char str[256] = "\0";
 //sprintf(str, "SetHold: %d", nHoldTet);
@@ -841,9 +847,14 @@ char str[256] = "\0";
 		}
 		else {
 			//! ホールドしているミノと選んでいるミノを交換する
+			//! uTetNext[uTetNextPrev]
 			nTemp = nHoldTet;
 			nHoldTet = uCurTet.nType;
 			uCurTet.nType = nTemp;
+
+			//! 現在のミノの形を更新する
+			uTetNext[uTetNextPrev] = uCurTet.nType;
+//			uCurTet.nTet.uBase = uTetNext[uTetNextPrev];
 		}
 		nHold = 1;	//! ホールド機能を使った
 	}
@@ -996,10 +1007,8 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 		//! ホールドがある場合
 		//! 色の変更
 		uCurTet.nTet.uBase = nHoldTet;	//! ミノ形ごとの色
+		uBits = uTetShp[tetpat[nHoldTet].uBase];
 
-		uBits = uTetShp[ tetpat[nHoldTet].uBase ];
-
-/*
 		if( nHold == 0 ) {
 			//! まだ変更していない
 			uCurTet.uColor.uTat = nHoldTet;
@@ -1015,7 +1024,7 @@ char str[256] = "\0";
 			//! 既に変更した
 			uCurTet.uColor.uGray = 1;			//! ミノの形に限らずグレーにする
 		}
-*/			
+			
 		//! DrawTetSupportでは、uBitsは ミノの形状 として使われる
 		DrawTetSupport(lpTbl,nBaseX,nBaseY,uBits);
 	}
@@ -1103,7 +1112,7 @@ void CurrentGames::DrawTetSpt(void)
 
 	//! ミノの形と回転状態
 	//! ※ ここで使われるのは uTetNextPrev である
-	SetTetNextUpdate();
+	SetTetNextUpdate(&uTetNextPrev,&uTetNextPlace);
 	uCurTet.SetOpsType(uTetNext[uTetNextPrev]);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
 	uBits = *uCurTet.pOps;

@@ -61,8 +61,8 @@ class CurrentGames /*: public MainGameScene*/
 		s16		nMovingPeriod = TET_MOVING_PERIOD;	//! ミノ衝突後の移動猶予時間(FPS単位)
 		int		nSensitivity = 4;					//! 操作の感度(KeyMainGame関数で値は、1～ に変更される)
 		int		nSensitivityCount = 0;				//! 操作の感度カウント
-		u16		uTetNextPrev = uTetNextPlace - 1;	//! 現在のミノのNext状の位置
-		u16		uTetNextPlace = 1;					//! 次のテトの順番セットの参照位置
+		s16		uTetNextPrev = uTetNextPlace - 1;	//! 現在のミノのNext状の位置
+		s16		uTetNextPlace = 1;					//! 次のテトの順番セットの参照位置
 		u16		uTetNext[TET_NEXT_SHUFFLE];			//! 次のテト(順番セット: 2xセット)
 													//! データ内容は、0:I / 1:O / 2:S / 3:Z / 4:J / 5:L / 6:T
 
@@ -148,7 +148,7 @@ class CurrentGames /*: public MainGameScene*/
 		//! Lv・スコア・消したライン数 の管理
 		void SetScoreInc(u32 uAddLine, u32 uAddScore);
 		void SetFisherYatesShuffle(u16 nChange);
-		void SetTetNextUpdate(void);
+		void SetTetNextUpdate(s16* puTetNextPrev,s16* puTetNextPlace);
 		void SetTetNext(void);
 		void SetTetNextAll(void);
 		void SetHold(void);
