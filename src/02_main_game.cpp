@@ -148,7 +148,7 @@ void MainGameScene::Init_BGx(void)
 
     }
 
-    //! BG1(配置されたテトリミノ)
+    //! BG1(配置されたミノ)
     {
         REG_BG1CNT  = BG_16_COLOR | 
                       BG_SIZE_0 | 
@@ -702,7 +702,6 @@ sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
 	lpTblBG1.dstY = 0;
 	currentGames.DrawTetNext( &lpTblBG1, 22, uNextY );
 
-//	uTetNext[uTetNextPlace]
 }
 
 

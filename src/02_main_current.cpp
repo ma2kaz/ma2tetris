@@ -965,7 +965,7 @@ char str[256] = "\0";
  *  @note	※ ミノの形番号 と 形そのもの を混同しないように
  *
  */
-void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits)
+void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits, u16 uColor)
 {
 	u16 nTetX, nTetY;
 	u16 uRes = 0;
@@ -974,7 +974,8 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits
 	for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
 		for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
 			if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
-				uRes = 1;//tetpat[nTetType].uBase;
+				uRes = 3;// + uColor;
+				//tetpat[nTetType].uBase;
 			}
 			else {
 				uRes = 0;
@@ -1001,8 +1002,8 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits
  */
 void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 {
-//	uCurTet
 	u16 uBits = 0;
+	u16 uColor = 0;
 	if( (nHoldTet >= 0)&&(nHoldTet <= 6) ) {
 		//! ホールドがある場合
 		//! 色の変更
@@ -1022,11 +1023,12 @@ char str[256] = "\0";
 		}
 		else {
 			//! 既に変更した
-			uCurTet.uColor.uGray = 1;			//! ミノの形に限らずグレーにする
+			uCurTet.uColor.uGray = 1;
+			uColor = /*uCurTet.*/1;			//! ミノの形に限らずグレーにする
 		}
-			
+
 		//! DrawTetSupportでは、uBitsは ミノの形状 として使われる
-		DrawTetSupport(lpTbl,nBaseX,nBaseY,uBits);
+		DrawTetSupport(lpTbl,nBaseX,nBaseY,uBits,uColor);
 	}
 	else {
 		//! HOLD_NONE
@@ -1038,7 +1040,7 @@ char str[256] = "\0";
 //mgbalog(DEBUG, str);
 
 		uBits = 0;
-		DrawTetSupport(lpTbl,nBaseX,nBaseY,uBits);
+		DrawTetSupport(lpTbl,nBaseX,nBaseY,uBits,0/*uColor*/);
 	}
 }
 
@@ -1066,7 +1068,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 		uColor = uTetShp[ tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor ];
 
 		//! DrawTetSupportでは、uBitsは ミノの形状 として使われる
-		DrawTetSupport(lpTbl, nBaseX, nBaseY, uBits);
+		DrawTetSupport(lpTbl, nBaseX, nBaseY, uBits, uColor);
 		nBaseY += 5;
 	}
 }
