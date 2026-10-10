@@ -929,8 +929,6 @@ char str[256] = "\0";
 				//! 4つ目の引数は、タイルの色番号
 				//! GetTetSpaceColor関数は、引数１が nY
 				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
-
-//				uTet = 3;
 				if(uGray != 0) {
 //					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
 //					mgbalog(DEBUG, str);
@@ -939,6 +937,8 @@ char str[256] = "\0";
 				else {
 //					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
 //					mgbalog(DEBUG, str);
+
+//					uTet = uTetNext[uTetNextPrev];
 					SetOneTile(&lpTblTet,nX,nY,uTet);
 				}
 			}
@@ -974,8 +974,7 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits
 	for(nTetY = 0; nTetY < TET_SQUARE_SIZE_Y; nTetY++){
 		for(nTetX = 0; nTetX < TET_SQUARE_SIZE_X; nTetX++){
 			if(	(uBits >> (15 - (nTetY * TET_SQUARE_SIZE_X + nTetX)) & 0x1) ) {
-				uRes = 3;// + uColor;
-				//tetpat[nTetType].uBase;
+				uRes = uColor;
 			}
 			else {
 				uRes = 0;
@@ -1015,10 +1014,11 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 			uCurTet.uColor.uTat = nHoldTet;
 			uCurTet.uColor.uGray = 0;			//! ミノの形に限らずグレーにする
 
+			uColor = 5;
+
 char str[256] = "\0";
 //sprintf(str, "DrawTetHold: %d", uTet);
 //mgbalog(DEBUG, str);
-
 
 		}
 		else {
@@ -1065,9 +1065,9 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 			uTetNextPlace -= (TET_NEXT_SHUFFLE - nNextNum);
 		}
 		uBits = uTetShp[ tetpat[uTetNext[uTetNextPlace + nNextNum]].uBase ];
-		uColor = uTetShp[ tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor ];
+		uColor = tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor + 1;
 
-		//! DrawTetSupportでは、uBitsは ミノの形状 として使われる
+		//! DrawTetSupport でミノの形状を描画する
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uBits, uColor);
 		nBaseY += 5;
 	}
@@ -1077,6 +1077,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 /*!
  *  @fn
  *  @brief  ミノを描画する関数 - 動いているミノはスプライトで書く
+ *  @note	
  *
  */
 void CurrentGames::DrawTetSpt(void)
@@ -1085,7 +1086,7 @@ void CurrentGames::DrawTetSpt(void)
 #ifdef _WIN32
 #else
 	OAMRNG oamRngTet;
-    oamRngTet.start = 12;   //! テトリミノのスプライトの開始番号
+    oamRngTet.start = 12;   //! ミノのスプライトの開始番号
 #endif //! _WIN32
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
@@ -1106,11 +1107,16 @@ void CurrentGames::DrawTetSpt(void)
 
 	//! ミノの形状を取得する
 	u16 uBits = 0;
+	u16 nColor = 4;
 #ifdef _WIN32
-	u16 nColor = 4 * tetpat[uCurTet.nTet.uColor].uColor;
+	nColor = 4 * tetpat[uCurTet.nTet.uColor].uColor;
 #else
-	u16 nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
+//	nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
+	nColor = oamRngTet.start + (4 * tetpat[uTetNextPrev].uColor);
 #endif //! _WIN32
+//char str[256] = "\0";
+//sprintf(str, "DrawTetSpt: %d", nColor);
+//mgbalog(DEBUG, str);
 
 	//! ミノの形と回転状態
 	//! ※ ここで使われるのは uTetNextPrev である

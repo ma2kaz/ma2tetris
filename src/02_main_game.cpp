@@ -104,7 +104,8 @@ void MainGameScene::SetPalette ( void )
 
     //! BG1 - パレットパンク 2番
 //    dmaCopy( objectsPal, &BG_PALETTE[ 32 ], objectsPalLen );
-    dmaCopy( tabletopPal, &BG_PALETTE[ 32 ], tabletopPalLen );
+//    dmaCopy( tabletopPal, &BG_PALETTE[ 32 ], tabletopPalLen );
+	dmaCopy( tetriminosPal, &BG_PALETTE[ 32 ], tetriminosPalLen );
 
     //! BG2 - パレットパンク 1番
     dmaCopy( tabletopPal, &BG_PALETTE[ 16 ], tabletopPalLen );
@@ -476,9 +477,9 @@ void MainGameScene::Table_Init( void )
 	op_table[ 1 ] = &MainGameScene::GameProcessing;
     op_table[ 2 ] = &MainGameScene::GameOver;
 
-    nOp_current = 0;    //! 最初はゲーム前のカウントダウンからスタートする
+    nOp_current = 0;		//! 最初はゲーム前のカウントダウンからスタートする
     nOp_Prog_fps = 0;
-    nOp_Prog_Count = 0;   //! ゲーム前のカウントダウンの状態進行
+    nOp_Prog_Count = 0;		//! ゲーム前のカウントダウンの状態進行
 }
 
 
@@ -653,20 +654,13 @@ void MainGameScene::DrawInfo( void )
 	lpTblBG1.dstX = 0;
 	lpTblBG1.dstY = 0;
 
-char str[256] = "\0";
-sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
+//char str[256] = "\0";
+//sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
 //mgbalog(DEBUG, str);
 
 	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY );
-/*
-	if(currentGames.nHold == 0) {
-		//! ホールド機能を使える状態の表示
-	}
-	else {
-		//! 使えない状態の表示
-	}
-*/
-    //! レベル(ミノの落下速度 = 1から20まで)
+
+	//! レベル(ミノの落下速度 = 1から20まで)
     lpTblASCII.dstX = 1;
     lpTblASCII.dstY = uAscLv;
     SetTileASCII( &lpTblASCII, "Level:" );
@@ -698,9 +692,11 @@ sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
     lpTblASCII.dstY = 1;
     SetTileASCII( &lpTblASCII, "Next:" );
 
-	lpTblBG1.dstX = 0;
-	lpTblBG1.dstY = 0;
-	currentGames.DrawTetNext( &lpTblBG1, 22, uNextY );
+	if( nOp_current == 1 ) {
+		lpTblBG1.dstX = 0;
+		lpTblBG1.dstY = 0;
+		currentGames.DrawTetNext( &lpTblBG1, 22, uNextY );
+	}
 
 }
 
