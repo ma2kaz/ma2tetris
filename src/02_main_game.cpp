@@ -363,7 +363,7 @@ int MainGameScene::ArrgtSptCount( int nOAMBase )
  */
 int MainGameScene::ArrgtSptTet( int nOAMBase )
 {
-    //! テトリミノのスプライトを登録する
+    //! ミノのスプライトを登録する
     int nPalIndex = 1;
     int nChr = (20 + 1);      //! キャラクターデザイン(No.: 0 から 1023)
 //    int nOAM = 12;

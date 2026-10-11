@@ -152,6 +152,7 @@ class CurrentGames /*: public MainGameScene*/
 		void SetTetNext(void);
 		void SetTetNextAll(void);
 		void SetHold(void);
+		s16 GetCurrentTet(void);
 
 		//! 操作関係の処理
 		u16 uKeyUps;

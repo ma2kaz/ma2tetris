@@ -313,7 +313,7 @@ u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
 	if(uGray != NULL) {
 		*uGray = uColor[nY][nX].uGray;
 	}
-	return uColor[nY][nX].uTat;
+	return uColor[nY][nX].uTet;
 }
 
 
@@ -326,7 +326,7 @@ u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
  */
 void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray)
 {
-	uColor[nY][nX].uTat = uTet;
+	uColor[nY][nX].uTet = uTet;
 	if(uGray == 0) {
 		uColor[nY][nX].uGray = 0;
 	}
@@ -473,9 +473,9 @@ Color TETCUR::GetColor(void)
  *	@note
  *
  */
-void TETCUR::SetColor(u8 uTat,u8 uGray)
+void TETCUR::SetColor(u8 uTet,u8 uGray)
 {
-	uColor.uTat = uTat;
+	uColor.uTet = uTet;
 	uColor.uGray = uGray;
 }
 

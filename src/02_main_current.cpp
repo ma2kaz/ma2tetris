@@ -108,6 +108,10 @@ int CurrentGames::Reset( void )
 #endif //!
 	uTetNextPlace = 1;
 	n = uTetNext[uTetNextPlace];
+	
+	//! 現在のミノの種類を取得
+	s16 uTetColor = 0;
+	uTetColor = GetCurrentTet();
 
 	//! 現在のミノのNext状の位置を初期化
 	SetTetNextUpdate(&uTetNextPrev,&uTetNextPlace);
@@ -177,11 +181,21 @@ void CurrentGames::InitTetField( void )
 char str[256] = "\0";
 //sprintf(str, ">>InitTetField");
 //mgbalog(DEBUG, str);
-	
+
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+    lpTblTet.dstX = 10;
+    lpTblTet.dstY = 0;
+
 	for(nY = 0; nY < TET_SPACE_MAX; nY++){
 		for(nX = 0; nX < 10; nX++){
 			//! 4引数目 ... 0:透明, 1-15:各テトの色
-			uTetSpace.SetTetSpaceColor(nY, nX, 2, 0);
+//			uTetSpace.SetTetSpaceColor(nY, nX, 4, 0);
+//			SetOneTile(&lpTblTet,nX,nY,2);
+//			uTet = GetCurrentTet();
 		}
 	}
 
@@ -215,8 +229,12 @@ char str[256] = "\0";
 		uTetSpace.SetTetSpace(23,0b1101111111);
 
 		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
+/*
+		if(uGray != 0) {
+			SetOneTile(&lpTblTet,nX,nY,uGray);
+		}
+*/			
 	}
-
 }
 
 
@@ -384,14 +402,8 @@ void CurrentGames::UpdateConfirm(void)
 {
 	//! 
 	uCurTet.ToTetSpace(uTetSpace);
+	uCurTet.nType = GetCurrentTet();
 
-	//! 
-/*
-	//! 盤面側(BG1)にテトを書き込む
-	UpdateLineFilled();
-	//! 次のテトに変更
-	UpdateNext();
-*/
 }
 
 
@@ -747,6 +759,25 @@ void CurrentGames::SetFisherYatesShuffle(u16 nChange)
 
 /*!
  *  @fn
+ *  @brief  現在のミノ種類を取得(番号:1-7)する関数
+ *  @return	s16 ... 現在のミノ種類(番号:1-7)
+ *	@note   番号 0 は透明
+ *
+ */
+s16 CurrentGames::GetCurrentTet(void)
+{
+	uTetNextPrev = (uTetNextPlace - 1) % (TET_NEXT_SHUFFLE - 1);
+	if(uTetNextPrev < 0 ) {
+		//! uTetNextPlace が 0 の場合は、uTetNextPrev を
+		//! uTetNextPlace の最後にする
+		uTetNextPrev = (TET_NEXT_SHUFFLE - 1);
+	}
+	return uTetNext[uTetNextPrev] + 1;	//! 0-6 -> 1-7
+}
+
+
+/*!
+ *  @fn
  *  @brief  現在のミノとNextのミノの更新をする関数
  *	@note   更新は Reset関数・DrawTetSpt関数 で行う
  *
@@ -866,97 +897,6 @@ char str[256] = "\0";
 
 /*!
  *  @fn
- *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
- *
- */
-void CurrentGames::DrawTet(void)
-{
-	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
-
-	//! [変数のルール]
-	//!  - 0: 空き, 1: 塗りつぶし(壁も含む)
-	//!  - テトリミノの配置可能範囲は、X:1-10, Y:5-24
-	//!  - 変数は下位側を使う
-	//!  - 上側の画面外からテトリミノが落ちてくるため、Y:0は空きにする
-	//!    画面に表示される範囲は、Y:5-24である
-	//!  - テトリミノが揃ったラインを消すときは、上の行を下に落とす
-	//!    そのため、6行目から25行目までは動的に位置が変わる
-	//!  - uTetSpace[ 25 ] は移動しない
-	//!  - uTetSpace は、
-	//!	   左端がBit15になる(Bit11以下は壁)
-	//!    右端がBit0になる
-	//!  例)
-	//!      ＊■□□□□□□□□□＊  →  0b1111 1000 0000 0001
-	//!      ＊■■■□□□□□□□＊  →  0b1111 1110 0000 0001
-	//!
-
-	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
-#ifdef _WIN32
-#else
-	TBL lpTblTet = {
-        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
-        .src = (u16*)tetriminosMap,
-        .pal = 2
-    };
-    lpTblTet.dstX = 10;
-    lpTblTet.dstY = 0;
-#endif //! _WIN32
-
-	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
-	u16 nX, nY;
-	u8 uTet = 0;
-	u8 uGray = 0;
-
-char str[256] = "\0";			
-//sprintf(str, ">>DrawTet");
-//mgbalog(DEBUG, str);
-
-	for(nY = 0; nY < 20; nY++){
-		for(nX = 0; nX < 10; nX++){
-#ifdef _WIN32
-			if(	uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0 ){
-				//! 塗りつぶしのタイルを配置する
-
-			}
-			else {
-				//! 空きのタイルを配置する
-
-			}
-#else
-
-			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
-				//! 塗りつぶしのタイルを配置する
-				//! 4つ目の引数は、タイルの色番号
-				//! GetTetSpaceColor関数は、引数１が nY
-				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
-				if(uGray != 0) {
-//					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
-//					mgbalog(DEBUG, str);
-//					SetOneTile(&lpTblTet,nX,nY,uGray);
-				}
-				else {
-//					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
-//					mgbalog(DEBUG, str);
-
-//					uTet = uTetNext[uTetNextPrev];
-					SetOneTile(&lpTblTet,nX,nY,uTet);
-				}
-			}
-
-			else {
-				//! 空きのタイルを配置する
-//				mgbalog(DEBUG, "0");
-				SetOneTile(&lpTblTet,nX,nY,0);
-			}
-
-#endif //! _WIN32
-		}
-	}
-}
-
-
-/*!
- *  @fn
  *  @brief  補助情報(Hold / Next)
  *	@param	LPTBL lpTbl
  *	@param	s16 nBaseX
@@ -1011,7 +951,7 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 
 		if( nHold == 0 ) {
 			//! まだ変更していない
-			uCurTet.uColor.uTat = nHoldTet;
+			uCurTet.uColor.uTet = nHoldTet;
 			uCurTet.uColor.uGray = 0;			//! ミノの形に限らずグレーにする
 
 			uColor = 5;
@@ -1071,6 +1011,101 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uBits, uColor);
 		nBaseY += 5;
 	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
+ *
+ */
+void CurrentGames::DrawTet(void)
+{
+	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
+
+	//! [変数のルール]
+	//!  - 0: 空き, 1: 塗りつぶし(壁も含む)
+	//!  - テトリミノの配置可能範囲は、X:1-10, Y:5-24
+	//!  - 変数は下位側を使う
+	//!  - 上側の画面外からテトリミノが落ちてくるため、Y:0は空きにする
+	//!    画面に表示される範囲は、Y:5-24である
+	//!  - テトリミノが揃ったラインを消すときは、上の行を下に落とす
+	//!    そのため、6行目から25行目までは動的に位置が変わる
+	//!  - uTetSpace[ 25 ] は移動しない
+	//!  - uTetSpace は、
+	//!	   左端がBit15になる(Bit11以下は壁)
+	//!    右端がBit0になる
+	//!  例)
+	//!      ＊■□□□□□□□□□＊  →  0b1111 1000 0000 0001
+	//!      ＊■■■□□□□□□□＊  →  0b1111 1110 0000 0001
+	//!
+
+	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
+#ifdef _WIN32
+#else
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+    lpTblTet.dstX = 10;
+    lpTblTet.dstY = 0;
+#endif //! _WIN32
+
+	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
+	u16 nX, nY;
+	u8 uTet = 0;
+	u8 uGray = 0;
+
+char str[256] = "\0";			
+//sprintf(str, ">>DrawTet");
+//mgbalog(DEBUG, str);
+
+//	uTetSpace.uColor[nY + VERTOUTSIDE][nX];
+/*
+	for(nY = 0; nY < 20; nY++){
+		for(nX = 0; nX < 10; nX++){
+#ifdef _WIN32
+			if(	uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0 ){
+				//! 塗りつぶしのタイルを配置する
+
+			}
+			else {
+				//! 空きのタイルを配置する
+
+			}
+#else
+
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
+				//! 塗りつぶしのタイルを配置する
+				//! 4つ目の引数は、タイルの色番号
+				//! GetTetSpaceColor関数は、引数１が nY
+//				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
+				uTet = 8;
+				if(uGray != 0) {
+//					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
+//					mgbalog(DEBUG, str);
+//					SetOneTile(&lpTblTet,nX,nY,uGray);
+				}
+				else {
+//					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
+//					mgbalog(DEBUG, str);
+
+//					uTet = uTetNext[uTetNextPrev];
+					SetOneTile(&lpTblTet,nX,nY,uTet);
+				}
+			}
+
+			else {
+				//! 空きのタイルを配置する
+//				mgbalog(DEBUG, "0");
+				SetOneTile(&lpTblTet,nX,nY,0);
+			}
+
+#endif //! _WIN32
+		}
+	}
+*/
 }
 
 
