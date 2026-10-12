@@ -296,7 +296,7 @@ void CurrentGames::UpdateFall_Guidelines( void )
  */
 u16 CurrentGames::UpdateFall(void)
 {
-	// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+	//! TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 	//! 現在動かしているミノの状態更新
 
 //mgbalog(DEBUG, "UpdateFall");
