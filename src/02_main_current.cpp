@@ -181,7 +181,7 @@ void CurrentGames::InitTetField( void )
 char str[256] = "\0";
 //sprintf(str, ">>InitTetField");
 //mgbalog(DEBUG, str);
-
+/*
 	TBL lpTblTet = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
         .src = (u16*)tetriminosMap,
@@ -189,7 +189,7 @@ char str[256] = "\0";
     };
     lpTblTet.dstX = 10;
     lpTblTet.dstY = 0;
-
+*/
 	for(nY = 0; nY < TET_SPACE_MAX; nY++){
 		for(nX = 0; nX < 10; nX++){
 			//! 4引数目 ... 0:透明, 1-15:各テトの色
@@ -400,9 +400,46 @@ char str[256] = "\0";
  */
 void CurrentGames::UpdateConfirm(void)
 {
-	//! 
+	//! Spt -> BG1 に書き込む(場所)
+#ifdef _WIN32
 	uCurTet.ToTetSpace(uTetSpace);
-	uCurTet.nType = GetCurrentTet();
+#else
+	uCurTet.ToTetSpace(uTetSpace);
+
+	//! 
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+//    lpTblTet.dstX = 10;
+//    lpTblTet.dstY = 0;
+
+	int nX = 0;
+	int nY = 0;
+	int nBaseX = uCurTet.GetPosX();
+	int nBaseY = uCurTet.GetPosY();
+	u16 uTet = uTetNextPrev + 1;
+
+	for(nY = nBaseY; nY < (nBaseY + TET_SQUARE_SIZE_Y); nY++){
+		for(nX = nBaseX; nX < (nBaseX + TET_SQUARE_SIZE_X); nX++){
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
+//				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
+				SetOneTile(&lpTblTet,nX, nY, uTet);
+			}
+			else {
+				//! 空きのタイルを配置する
+				SetOneTile(&lpTblTet,nX,nY,0);
+			}
+		}
+	}
+
+
+
+#endif //! _WIN32
+
+	//!
+//	uCurTet.nType = GetCurrentTet();
 
 }
 
