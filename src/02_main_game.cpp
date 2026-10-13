@@ -156,6 +156,7 @@ void MainGameScene::Init_BGx(void)
                       BG_TILE_BASE(1) | 
                       BG_MAP_BASE(MAP01) | 
                       BG_PRIORITY(1);
+		SetBGxPos( 1, -80, 0 );
 
         // タイル
         dmaCopy( tetriminosTiles, CHAR_BASE_BLOCK(1), tetriminosTilesLen );
@@ -634,7 +635,7 @@ void MainGameScene::DrawInfo( void )
 	};
 
 	const u16 uAscBaseY = 1; 
-	const u16 uHoldY = uAscBaseY + 1;
+	const u16 uHoldY = uAscBaseY + 2;
 	const u16 uAscLv = uHoldY + 4;
 	const u16 uAscLvNumY = uAscLv + 1;
 	const u16 uAscNineY = uAscLvNumY + 2;
@@ -658,7 +659,7 @@ void MainGameScene::DrawInfo( void )
 //sprintf(str, "DrawInfo: %d", currentGames.nHoldTet);
 //mgbalog(DEBUG, str);
 
-	currentGames.DrawTetHold( &lpTblBG1, 2, uHoldY );
+	//! currentGames.DrawTetHoldは nOp_current == 1 の部分で呼び出されるので、ここでは呼び出さない
 
 	//! レベル(ミノの落下速度 = 1から20まで)
     lpTblASCII.dstX = 1;
@@ -695,7 +696,12 @@ void MainGameScene::DrawInfo( void )
 	if( nOp_current == 1 ) {
 		lpTblBG1.dstX = 0;
 		lpTblBG1.dstY = 0;
-		currentGames.DrawTetNext( &lpTblBG1, 22, uNextY );
+
+		//! BG1のスクロール左上が(X:-80,Y:0) -> ミノの表示位置の左上が(X:0,Y:0)にある
+		//! その場合、Holdのミノの表示位置は、(X:-12,Y:uHoldY) になる
+		//! その場合、Nextのミノの表示位置は、(X:12,Y:uNextY) になる
+		currentGames.DrawTetHold( &lpTblBG1, -8, uHoldY );
+		currentGames.DrawTetNext( &lpTblBG1, 12, uNextY );
 	}
 
 }

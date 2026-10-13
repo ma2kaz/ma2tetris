@@ -238,6 +238,7 @@ char str[256] = "\0";
 		uTetSpace.SetTetSpace(23,0b1101111111);
 
 		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
+		DrawTetAll();
 /*
 		if(uGray != 0) {
 			SetOneTile(&lpTblTet,nX,nY,uGray);
@@ -245,7 +246,7 @@ char str[256] = "\0";
 */			
 
 //		VERTOUTSIDE = 4;
-		SetOneTile(&lpTblTetMap,nX, nY, 1);
+//		SetOneTile(&lpTblTetMap,nX, nY, 1);
 
 	}
 }
@@ -439,8 +440,6 @@ void CurrentGames::UpdateConfirm(void)
 		}
 	}
 
-
-
 #endif //! _WIN32
 
 	//!
@@ -592,7 +591,7 @@ void CurrentGames::KeyMainGame(void)
 				KeyDirectional(1,0);
 			}
 
-			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			//! TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			if(uKeyDowns & KEY_DOWN){
 //mgbalog(DEBUG, "DOWN");
 				//! ソフトドロップ(速く落とす)
@@ -672,7 +671,7 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 		//! 判定は 左右と上下で別に行う
 		if(uCurTet.CheckSptTet(uTetSpace,uIsLR,0,0) != 0) {
 			//! 衝突あり
-			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			//! TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return 1;
 		}
 		else {
@@ -683,7 +682,7 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 	if(uShouldMove != 0){
 		if(uCurTet.CheckSptTet(uTetSpace,0,uIsUB,0) != 0) {
 			//! 衝突あり
-			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			//! TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return 1;
 		}
 		else {
@@ -710,7 +709,7 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 		//! 時計周り(KEY_A)
 		if(uCurTet.CheckSptTet(uTetSpace,0,0,1) != 0) {
 			//! 衝突あり
-			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			//! TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return uIsCW;
 		}
 	}
@@ -718,7 +717,7 @@ s16 CurrentGames::KeyRotate(const s16 uIsCW)
 		//! 逆周り(KEY_B)
 		if(uCurTet.CheckSptTet(uTetSpace,0,0,1) != 0) {
 			//! 衝突あり
-			// TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
+			//! TODO: uCurTet.CheckSptTet と CheckFall を使った処理を共通化する
 			return uIsCW;
 		}
 	}
@@ -1083,33 +1082,31 @@ void CurrentGames::DrawTet(void)
 	//!
 
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
-#ifdef _WIN32
-#else
-//	TBL lpTblTetMap;
-	lpTblTetMap.dstX = 10;
-    lpTblTetMap.dstY = 0;
-/*
-	TBL lpTblTet = {
-        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
-        .src = (u16*)tetriminosMap,
-        .pal = 2
-    };
-    lpTblTet.dstX = 10;
-    lpTblTet.dstY = 0;
-*/
-#endif //! _WIN32
 
-	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
+	u16 nX, nY;
+
+	for(nY = 0; nY < 20; nY++){
+		for(nX = 0; nX < 10; nX++){
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) == 0){
+				//! 空きのタイルを配置する
+				SetOneTile(&lpTblTetMap,nX,nY,0);
+			}
+		}
+	}
+}
+
+
+/*!
+ *  @fn
+ *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
+ *
+ */
+void CurrentGames::DrawTetAll(void)
+{
 	u16 nX, nY;
 	u8 uTet = 0;
 	u8 uGray = 0;
 
-char str[256] = "\0";			
-//sprintf(str, ">>DrawTet");
-//mgbalog(DEBUG, str);
-
-//	uTetSpace.uColor[nY + VERTOUTSIDE][nX];
-/*
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
@@ -1139,20 +1136,18 @@ char str[256] = "\0";
 //					mgbalog(DEBUG, str);
 
 //					uTet = uTetNext[uTetNextPrev];
-					SetOneTile(&lpTblTet,nX,nY,uTet);
+					SetOneTile(&lpTblTetMap,nX,nY,uTet);
 				}
 			}
-
 			else {
 				//! 空きのタイルを配置する
 //				mgbalog(DEBUG, "0");
-				SetOneTile(&lpTblTet,nX,nY,0);
+				SetOneTile(&lpTblTetMap,nX,nY,0);
 			}
 
 #endif //! _WIN32
 		}
 	}
-*/
 }
 
 
