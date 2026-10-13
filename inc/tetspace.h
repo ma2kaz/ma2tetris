@@ -65,7 +65,7 @@ typedef struct tagTETSPACE
 	List	uList;
 	Node	uSpace[TET_SPACE_MAX];
 #else
-	u16 uSpace[TET_SPACE_MAX];
+	u16 uSpace[TET_SPACE_MAX];			//!　0:空白 / 1:ブロック
 	Color	uColor[TET_SPACE_MAX][10];	//! 各行の色情報
 
 

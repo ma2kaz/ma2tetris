@@ -27,6 +27,15 @@
 extern const TETPTN tetpat[ 8 ];
 
 
+//! 
+TBL lpTblTetMap = {
+    .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+    .src = (u16*)tetriminosMap,
+    .pal = 2
+};
+
+
+
 //! --------------------------------------------------------------------------
 /*!
  *  @fn
@@ -234,6 +243,10 @@ char str[256] = "\0";
 			SetOneTile(&lpTblTet,nX,nY,uGray);
 		}
 */			
+
+//		VERTOUTSIDE = 4;
+		SetOneTile(&lpTblTetMap,nX, nY, 1);
+
 	}
 }
 
@@ -407,14 +420,6 @@ void CurrentGames::UpdateConfirm(void)
 	uCurTet.ToTetSpace(uTetSpace);
 
 	//! 
-	TBL lpTblTet = {
-        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
-        .src = (u16*)tetriminosMap,
-        .pal = 2
-    };
-//    lpTblTet.dstX = 10;
-//    lpTblTet.dstY = 0;
-
 	int nX = 0;
 	int nY = 0;
 	int nBaseX = uCurTet.GetPosX();
@@ -425,11 +430,11 @@ void CurrentGames::UpdateConfirm(void)
 		for(nX = nBaseX; nX < (nBaseX + TET_SQUARE_SIZE_X); nX++){
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 //				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
-				SetOneTile(&lpTblTet,nX, nY, uTet);
+				SetOneTile(&lpTblTetMap,nX, nY, uTet);
 			}
 			else {
 				//! 空きのタイルを配置する
-				SetOneTile(&lpTblTet,nX,nY,0);
+				SetOneTile(&lpTblTetMap,nX,nY,0);
 			}
 		}
 	}
@@ -1080,6 +1085,10 @@ void CurrentGames::DrawTet(void)
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 #ifdef _WIN32
 #else
+//	TBL lpTblTetMap;
+	lpTblTetMap.dstX = 10;
+    lpTblTetMap.dstY = 0;
+/*
 	TBL lpTblTet = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
         .src = (u16*)tetriminosMap,
@@ -1087,6 +1096,7 @@ void CurrentGames::DrawTet(void)
     };
     lpTblTet.dstX = 10;
     lpTblTet.dstY = 0;
+*/
 #endif //! _WIN32
 
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
