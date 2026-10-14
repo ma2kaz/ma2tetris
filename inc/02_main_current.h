@@ -133,6 +133,7 @@ class CurrentGames /*: public MainGameScene*/
 		void UpdateFall_Guidelines( void );
 		void UpdateConfirm(void);
 		void UpdateLineFilled(void);        //! 盤面側(BG1)にテトを書き込む
+		void UpdateBoardColor(void);
 		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
 
 		//! ミノの衝突判定

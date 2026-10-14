@@ -400,6 +400,9 @@ char str[256] = "\0";
 
 #endif //! ENABLED_NODE
 
+	// BG1の盤面の色を更新する
+	UpdateBoardColor();
+
 	//! スコア・消去数
 	SetScoreInc(uTotalLine,uTotalScore);
 
@@ -431,12 +434,14 @@ void CurrentGames::UpdateConfirm(void)
 		for(nX = nBaseX; nX < (nBaseX + TET_SQUARE_SIZE_X); nX++){
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 //				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
-				SetOneTile(&lpTblTetMap,nX, nY, uTet);
+				SetOneTile(&lpTblTetMap,nX, nY, 7);
 			}
+/*
 			else {
 				//! 空きのタイルを配置する
 				SetOneTile(&lpTblTetMap,nX,nY,0);
 			}
+*/				
 		}
 	}
 
@@ -445,6 +450,33 @@ void CurrentGames::UpdateConfirm(void)
 	//!
 //	uCurTet.nType = GetCurrentTet();
 
+}
+
+
+/*!
+ *  @fn
+ *  @brief  BG1の盤面の色を更新する
+ *	@note	
+ *
+ */
+void CurrentGames::UpdateBoardColor(void)
+{
+	//! BG1の盤面の色を更新する
+	int nX = 0;
+	int nY = 0;
+	int nBaseX = uCurTet.GetPosX();
+	int nBaseY = uCurTet.GetPosY();
+	u16 uTet = 0;
+
+	for(nY = nBaseY; nY < (nBaseY + TET_SQUARE_SIZE_Y); nY++){
+		for(nX = nBaseX; nX < (nBaseX + TET_SQUARE_SIZE_X); nX++){
+			uTet = uTetSpace.GetTetSpaceBit(nY,nX);
+			if(uTet == 0){
+				//! 空白の場合は更新
+				SetOneTile(&lpTblTetMap,nX,nY,2);
+			}
+		}
+	}
 }
 
 
@@ -492,11 +524,11 @@ int CurrentGames::CheckFall(void)
 	//! ミノの移動猶予判定
 	if(CanMoveDown() == 0) {
 		//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
+		//! 盤面側(BG1)にテトを書き込む
 		UpdateConfirm();
 
-		//! 盤面側(BG1)にテトを書き込む
+		//! 消去する行の判定
 		UpdateLineFilled();
-
 #if 1
 		//! 次のテトに変更
 		UpdateNext();
