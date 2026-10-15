@@ -422,7 +422,7 @@ void CurrentGames::UpdateConfirm(void)
 	uCurTet.ToTetSpace(uTetSpace);
 #else
 	uCurTet.ToTetSpace(uTetSpace);
-
+/*
 	//! 
 	int nX = 0;
 	int nY = 0;
@@ -436,15 +436,15 @@ void CurrentGames::UpdateConfirm(void)
 //				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
 				SetOneTile(&lpTblTetMap,nX, nY, 7);
 			}
-/*
+
 			else {
 				//! 空きのタイルを配置する
 				SetOneTile(&lpTblTetMap,nX,nY,0);
 			}
-*/				
+				
 		}
 	}
-
+*/
 #endif //! _WIN32
 
 	//!
@@ -529,6 +529,8 @@ int CurrentGames::CheckFall(void)
 
 		//! 消去する行の判定
 		UpdateLineFilled();
+
+		UpdateBoardColor();
 #if 1
 		//! 次のテトに変更
 		UpdateNext();
