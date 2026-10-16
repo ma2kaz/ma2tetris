@@ -399,9 +399,6 @@ char str[256] = "\0";
 
 #endif //! ENABLED_NODE
 
-	// BG1の盤面の色を更新する
-//	UpdateBoardColor();
-
 	//! スコア・消去数
 	SetScoreInc(uTotalLine,uTotalScore);
 
@@ -428,7 +425,7 @@ void CurrentGames::UpdateConfirm(void)
 /*!
  *  @fn
  *  @brief  BG1の盤面の色を更新する
- *	@note	
+ *	@note	この関数は、UpdateConfirm関数, UpdateLineFilled関数の間で呼び出す必要がある
  *
  */
 void CurrentGames::UpdateBoardColor(void)
@@ -437,35 +434,22 @@ void CurrentGames::UpdateBoardColor(void)
 	int nX = 0;
 	int nY = 0;
 	int nBaseX = uCurTet.GetPosX();
-	int nBaseY = uCurTet.GetPosY();
+	int nBaseY = uCurTet.GetPosY() + (TET_SQUARE_SIZE_Y - 1);	//! ミノの下の行から上に向かって描画する
+	int nEndX = nBaseX + TET_SQUARE_SIZE_X;
+	int nEndY = uCurTet.GetPosY();	//! ミノの下の行から上に向かって描画する
 	u16 uTet = 0;
 
-	for(nY = (nBaseY + TET_SQUARE_SIZE_Y); nY >= (nBaseY); nY--){
-		for(nX = nBaseX; nX < (nBaseX + TET_SQUARE_SIZE_X); nX++){
+	for(nY = nBaseY; nY >= nEndY; nY--){
+		for(nX = nBaseX; nX < nEndX; nX++){
 			uTet = uTetSpace.GetTetSpaceBit(nY,nX);
-			if(uTet == 0){
-				//! 空白の場合は更新
-				SetOneTile(&lpTblTetMap,nX,nY,0);
-			}
-			else {
-				//! ミノがある場合は更新
-//				SetOneTile(&lpTblTetMap,nX,nY,2);
+			if(uTet != 0){
+				//! 塗りつぶしのタイルを配置する
+
+//				SetOneTile(&lpTblTetMap,nX,nY,7);
 			}
 		}
 	}
 
-/*
-	//! 
-	for(nY = 23; nY >= 0; nY--){
-		for(nX = 0; nX < 10; nX++){
-			uTet = uTetSpace.GetTetSpaceBit(nY, nX);
-			if(uTet == 0){
-				//! 空白の場合は更新
-				SetOneTile(&lpTblTetMap,nX,nY,7);
-			}
-		}
-	}
-*/
 }
 
 
@@ -516,10 +500,11 @@ int CurrentGames::CheckFall(void)
 		//! 盤面側(BG1)にテトを書き込む
 		UpdateConfirm();
 
+		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
+		UpdateBoardColor();
+
 		//! 消去する行の判定
 		UpdateLineFilled();
-
-//		UpdateBoardColor();
 #if 1
 		//! 次のテトに変更
 		UpdateNext();
@@ -1109,15 +1094,18 @@ void CurrentGames::DrawTet(void)
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
+	u16 uRes = 0;
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
-			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) == 0){
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE, nX) == 0){
 				//! 空きのタイルを配置する
+				uTetSpace.uColor[nY + VERTOUTSIDE][nX].uTet = 0;
 				SetOneTile(&lpTblTetMap,nX,nY,0);
 			}
 			else {
 				//! 塗りつぶしのタイルを配置する
-				SetOneTile(&lpTblTetMap,nX,nY,5);
+				uRes = uTetSpace.uColor[nY + VERTOUTSIDE][nX].uTet + 1;
+				SetOneTile(&lpTblTetMap,nX,nY,uRes);
 			}
 		}
 	}
