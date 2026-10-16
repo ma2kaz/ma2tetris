@@ -322,6 +322,8 @@ u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
  *  @brief  固定されたミノの色を設定する
  *  @param  nY ... 盤面の列番号(0-27)
  *  @param  nX ... 行の値(0-9)
+ *  @param  uTet ... ミノの色の値(0:透明, 1-15:各テトの色)
+ *  @param  uGray ... グレー表示(0:通常, 1:グレー)
  *
  */
 void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray)
@@ -363,7 +365,7 @@ void TETSPACE::SetTetSpace(u16 nY, u16 uValue)
  *	@note   座標は左から右に1-10までの範囲(左右に1ビットの壁があるため)
  *
  */
-void TETSPACE::SetCurTetPos(u16 nY,u16 uPosX, u16 uValue)
+void TETSPACE::SetCurTetPos(u16 nY, u16 uPosX, u16 uValue)
 {
 	u16 uBitPos = 10 - uPosX;
     u16 uTargetBit = (1 << uBitPos);
