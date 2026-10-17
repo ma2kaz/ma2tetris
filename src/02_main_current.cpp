@@ -78,7 +78,7 @@ int CurrentGames::GameProc(void)
 
 			}
 			//! 画面にゲーム中のミノを描画する・状態の変化処理を行う関数
-			DrawTet();
+			DrawTet(6);
 			DrawTetSpt();
 
 			//! 消去する行
@@ -237,7 +237,8 @@ char str[256] = "\0";
 		uTetSpace.SetTetSpace(23,0b1101111111);
 
 		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
-		DrawTetAll();
+		DrawTet(7);
+//		DrawTetAll(7);
 /*
 		if(uGray != 0) {
 			SetOneTile(&lpTblTet,nX,nY,uGray);
@@ -425,10 +426,11 @@ void CurrentGames::UpdateConfirm(void)
 /*!
  *  @fn
  *  @brief  BG1の盤面の色を更新する
+ *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
  *	@note	この関数は、UpdateConfirm関数, UpdateLineFilled関数の間で呼び出す必要がある
  *
  */
-void CurrentGames::UpdateBoardColor(void)
+void CurrentGames::UpdateBoardColor(u16 uDefTet)
 {
 	//! BG1の盤面の色を更新する
 	int nX = 0;
@@ -437,7 +439,7 @@ void CurrentGames::UpdateBoardColor(void)
 	int nBaseY = uCurTet.GetPosY() + (TET_SQUARE_SIZE_Y - 1);	//! ミノの下の行から上に向かって描画する
 	int nEndX = nBaseX + TET_SQUARE_SIZE_X;
 	int nEndY = uCurTet.GetPosY();	//! ミノの下の行から上に向かって描画する
-	u16 uTet = 0;
+	u16 uTet = uDefTet;
 
 	for(nY = nBaseY; nY >= nEndY; nY--){
 		for(nX = nBaseX; nX < nEndX; nX++){
@@ -494,6 +496,8 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
  */
 int CurrentGames::CheckFall(void)
 {
+	u16 uTet = 3;
+
 	//! ミノの移動猶予判定
 	if(CanMoveDown() == 0) {
 		//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
@@ -501,7 +505,7 @@ int CurrentGames::CheckFall(void)
 		UpdateConfirm();
 
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
-		UpdateBoardColor();
+		UpdateBoardColor(uTet);
 
 		//! 消去する行の判定
 		UpdateLineFilled();
@@ -1066,9 +1070,10 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 /*!
  *  @fn
  *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
+ *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
  *
  */
-void CurrentGames::DrawTet(void)
+void CurrentGames::DrawTet(u16 uDefTet)
 {
 	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
 
@@ -1094,7 +1099,7 @@ void CurrentGames::DrawTet(void)
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
-	u16 uRes = 0;
+	u16 uRes = uDefTet;
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE, nX) == 0){
@@ -1116,13 +1121,14 @@ void CurrentGames::DrawTet(void)
 /*!
  *  @fn
  *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
+ *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
  *  @note	InitTetField関数で、uTetSpace に最初から配置されてるミノ(白色)を描画するために使う
  *
  */
-void CurrentGames::DrawTetAll(void)
+void CurrentGames::DrawTetAll(u16 uDefTet)
 {
 	u16 nX, nY;
-	u8 uTet = 0;
+	u8 uTet = uDefTet;
 	u8 uGray = 0;
 
 	for(nY = 0; nY < 20; nY++){
