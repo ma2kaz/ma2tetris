@@ -27,15 +27,6 @@
 extern const TETPTN tetpat[ 8 ];
 
 
-//! 
-TBL lpTblTetMap = {
-    .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
-    .src = (u16*)tetriminosMap,
-    .pal = 2
-};
-
-
-
 //! --------------------------------------------------------------------------
 /*!
  *  @fn
@@ -78,7 +69,7 @@ int CurrentGames::GameProc(void)
 
 			}
 			//! 画面にゲーム中のミノを描画する・状態の変化処理を行う関数
-			DrawTet(6);
+			DrawTet();
 			DrawTetSpt();
 
 			//! 消去する行
@@ -180,39 +171,20 @@ void CurrentGames::InitTetSpt( void )
  */
 void CurrentGames::InitTetField( void )
 {
+	//! 
 	u16 n = 0;
 	u8 nX = 0;
 	u8 nY = 0;
 
 	uTetSpace.Initialization();
-
-char str[256] = "\0";
-//sprintf(str, ">>InitTetField");
-//mgbalog(DEBUG, str);
-/*
-	TBL lpTblTet = {
-        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
-        .src = (u16*)tetriminosMap,
-        .pal = 2
-    };
-    lpTblTet.dstX = 10;
-    lpTblTet.dstY = 0;
-*/
-	for(nY = 0; nY < TET_SPACE_MAX; nY++){
-		for(nX = 0; nX < 10; nX++){
-			//! 4引数目 ... 0:透明, 1-15:各テトの色
-//			uTetSpace.SetTetSpaceColor(nY, nX, 4, 0);
-//			SetOneTile(&lpTblTet,nX,nY,2);
-//			uTet = GetCurrentTet();
-		}
-	}
-
 	for(n = 0; n < 24; n++) {
 		uTetSpace.SetTetSpace( n, 0 );
 	}
 	for(n = 24; n < TET_SPACE_MAX; n++) {
 		uTetSpace.SetTetSpace( n, 0xffff );
 	}
+
+
 	//! Test
 	{
 		uTetSpace.SetTetSpace(0, 0);
@@ -237,18 +209,51 @@ char str[256] = "\0";
 		uTetSpace.SetTetSpace(23,0b1101111111);
 
 		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
-		DrawTet(7);
-//		DrawTetAll(7);
-/*
-		if(uGray != 0) {
-			SetOneTile(&lpTblTet,nX,nY,uGray);
-		}
-*/			
-
-//		VERTOUTSIDE = 4;
-//		SetOneTile(&lpTblTetMap,nX, nY, 1);
-
 	}
+
+	//! 初期状態(ミノの色)
+#ifdef _WIN32
+#else
+	InitTetFieldColor();
+#endif //! _WIN32
+	
+}
+
+
+/*!
+ *  @fn
+ *  @brief  フィールドの初期化(ミノの色)
+ *  @note   
+ *
+ */
+void CurrentGames::InitTetFieldColor(void)
+{
+	//! 初期状態(ミノの色)
+#ifdef _WIN32
+#else
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+	s16 nX = 0;
+	s16 nY = 0;
+	s16 nBaseY = VERTOUTSIDE;
+	u16 uRes = 0;
+	u16 uColor = 7;
+	for(nY = 0; nY < 20; nY++){
+		for(nX = 0; nX < 10; nX++){
+			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
+				uTetSpace.uColor[nY][nX].uTet = uColor + 1; 
+				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+			}
+			else {
+				uTetSpace.uColor[nY][nX].uTet = 0; 
+				SetOneTile( &lpTblTet, nX, nY, 0 );
+			}
+		}
+	}
+#endif //! _WIN32
 }
 
 
@@ -346,11 +351,12 @@ u16 CurrentGames::UpdateFall(void)
 
 /*!
  *  @fn
- *  @brief	(BG2)１行すべて揃った場所の削除
+ *  @brief	(BG1)１行すべて揃った場所の削除
  *	@note	行が埋まった場合の処理を、リンクリストを使って実装する
  *			uSpace は、最初に連結順を別の配列で準備する必要がある
  *
  */
+
 void CurrentGames::UpdateLineFilled(void)
 {
 #ifdef ENABLED_NODE
@@ -358,10 +364,15 @@ void CurrentGames::UpdateLineFilled(void)
 	uTetSpace.MoveNode();
 #else
 	//! (Function creation by 'Gemini AI')
+    int nX = 0;
     int nY = 0;
     int nWriteY = 23; 
     u16 uBit = 0;
-    u16 uNewSpace[24] = { 0 }; //! [24] を追加しました（0-23行分の作業領域）
+    u16 uNewSpace[24] = { 0 };				//! [24] を追加しました（0-23行分の作業領域）
+	u8 nSrcColorY = 0;
+	Color uNewColorSpace[24][10] = { 0 };	//! 色管理用の一時バッファ - 画面内24行 × 盤面10列分
+
+	//! スコア・消去数
 	u32 uTotalScore = 0;
 	u32 uTotalLine = 0;
 
@@ -381,21 +392,40 @@ char str[256] = "\0";
 			uTotalLine += 1;
             continue;
         }
-
         //! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
         uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
-        nWriteY--;
+
+		//! 消さない行の色データ
+		nSrcColorY = nY;
+		for (nX = 0; nX < 10; nX++) {
+            uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet;
+        }
+		nWriteY--;
     }
 
     //! 2. 上部に残った空行を初期状態（壁のみ）で埋める
     while (nWriteY >= 0) {
-        uNewSpace[nWriteY] = TET_FIELD; 
+        uNewSpace[nWriteY] = TET_FIELD;
+
+		//! 新しくできた空行の色を0(透明)にする
+		for(nX = 0;nX < 10;nX++) {
+			uNewColorSpace[nWriteY][nX].uTet = 0;
+		}
+
         nWriteY--;
     }
 
     //! 3. 一時バッファから元の uSpace へ書き戻す
+	int nDstColorY = 0;
     for (nY = 23; nY >= 0; nY--) {
+		// 形状ビットマップの書き戻し
         uTetSpace.uSpace[nY] = uNewSpace[nY];
+
+		// 色配列（X:0〜9）への書き戻し
+        nDstColorY = nY;
+        for (nX = 0; nX < 10; nX++) {
+            uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet;
+        }
     }
 
 #endif //! ENABLED_NODE
@@ -404,6 +434,127 @@ char str[256] = "\0";
 	SetScoreInc(uTotalLine,uTotalScore);
 
 }
+
+/*!
+ *	@brief 行消し更新処理（色配列連動版）
+ *	@param nMinoX  動かしていたミノの盤面上の左上X座標（0〜9、壁を含まない純粋なマスの位置）
+ *	@param nMinoY  動かしていたミノの盤面上の左上Y座標（0〜23、画面内最上部が0）
+ *	@param uCurTet 動かしていたミノの4x4ビットパターン（u16）
+ *	@param nColorID 付けたいミノの色ID（1〜255）
+ *
+ */
+/*
+void CurrentGames::UpdateLineFilled(void)
+{
+#ifdef ENABLED_NODE
+	//! ノードの操作
+	uTetSpace.MoveNode();
+#else
+	//! (Function creation by 'Gemini AI')
+	int nX = 0;
+    int nY = 0;
+    int nWriteY = 23; 
+    u16 uBit = 0;
+    u16 uNewSpace[24] = { 0 }; 
+    int nSrcColorY = 0;
+
+	int nLocalY = 0;
+	u16 uMinoRowPattern;
+	int nLocalX = 0;
+	int nAbsX = 0;
+
+
+
+    //! 【色管理用の一時バッファ】画面内24行 × 盤面10列分
+    Color uNewColorSpace[24][10] = { 0 };
+
+    u32 uTotalScore = 0;
+    u32 uTotalLine = 0;
+
+    //! ※色配列（Y:25）における「画面内最上部（nY=0）」の開始インデックス
+    //! 上側4行が画面外の場合、画面内0行目は色配列の「4」に対応します。
+    //! （お使いの環境が「上側3行・下側1行で計25行」などの場合は、この数値を3に変更してください）
+    const int COLOR_Y_OFFSET = 4; 
+
+    //! 1. 消さない行だけを、下から順に一時バッファに詰める
+    for (nY = 23; nY >= 0; nY--) {
+        uBit = uTetSpace.GetTetSpaceBitAll(nY);
+
+        if (uBit == TET_FIELD_MASK) {
+            //! 揃っている行はスキップして消去
+            uTotalScore += 10;
+            uTotalLine += 1;
+            continue;
+        }
+
+        //! 【形状】残る行を下から順に詰める
+        uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
+
+        //! 【色】消さない行の色データ（X:0〜9）を一時バッファの移動先（nWriteY）へコピー
+        nSrcColorY = nY + COLOR_Y_OFFSET;
+        for (nX = 0; nX < 10; nX++) {
+            uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet;
+        }
+
+        //! 【ミノの色付け判定】この行（nY）に、動かしていたミノのブロックが含まれているか
+        nLocalY = nY - uCurTet.nPos.y; // ミノ内のローカル行（0〜3）
+        if (nLocalY >= 0 && nLocalY < 4) {
+            
+            // uCurTet（16bit）から対象行の4bitを抽出（Y0が最上位4bit、Y3が最下位4bit）
+//            uMinoRowPattern = (uCurTet >> ((3 - nLocalY) * 4)) & 0x000F;
+			uMinoRowPattern = uCurTet.GetOps();
+
+            // ミノの4マス分（nX = 0〜3）を走査
+            for (nLocalX = 0; nLocalX < 4; nLocalX++) {
+                // 最上位ビット（左端のマス）から順にチェック
+                if ((uMinoRowPattern & (0x8 >> nLocalX)) != 0) {
+                    
+                    // 盤面上の絶対X座標（0〜9）
+                    nAbsX = uCurTet.nPos.x + nLocalX; 
+
+                    // 配列の範囲内（0〜9）であれば、移動先（nWriteY）のバッファに色を上書き
+                    if (nAbsX >= 0 && nAbsX < 10) {
+                        uNewColorSpace[nWriteY][nAbsX].uTet = nColorID;
+                        uNewColorSpace[nWriteY][nAbsX].uTet = 4;
+                    }
+                }
+            }
+        }
+        nWriteY--;
+    }
+
+    //! 2. 上部に残った空行を初期状態（壁のみ・色データは0で消去）で埋める
+    while (nWriteY >= 0) {
+        uNewSpace[nWriteY] = TET_FIELD; 
+        
+        // 新しくできた空行の色を0（透明）にする
+        for (nX = 0; nX < 10; nX++) {
+            uNewColorSpace[nWriteY][nX].uTet = 0;
+        }
+        
+        nWriteY--;
+    }
+
+    //! 3. 一時バッファから元の各配列へ書き戻す
+	int nDstColorY = 0;
+    for (nY = 23; nY >= 0; nY--) {
+        // 形状ビットマップの書き戻し
+        uTetSpace.uSpace[nY] = uNewSpace[nY];
+        
+        // 色配列（X:0〜9）への書き戻し
+        nDstColorY = nY + COLOR_Y_OFFSET;
+        for (nX = 0; nX < 10; nX++) {
+            uTetSpace.uColor[nDstColorY][nX] = uNewColorSpace[nY][nX];
+        }
+    }
+
+#endif //! ENABLED_NODE
+
+	//! スコア・消去数
+	SetScoreInc(uTotalLine,uTotalScore);
+
+}
+*/
 
 
 /*!
@@ -432,6 +583,15 @@ void CurrentGames::UpdateConfirm(void)
  */
 void CurrentGames::UpdateBoardColor(u16 uDefTet)
 {
+#ifdef _WIN32
+#else
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+#endif //! _WIN32
+
 	//! BG1の盤面の色を更新する
 	int nX = 0;
 	int nY = 0;
@@ -440,15 +600,31 @@ void CurrentGames::UpdateBoardColor(u16 uDefTet)
 	int nEndX = nBaseX + TET_SQUARE_SIZE_X;
 	int nEndY = uCurTet.GetPosY();	//! ミノの下の行から上に向かって描画する
 	u16 uTet = uDefTet;
+	u16 uRes = 0;
+	u16 uColor = 5;
+	u8 uGray = 0;
 
 	for(nY = nBaseY; nY >= nEndY; nY--){
 		for(nX = nBaseX; nX < nEndX; nX++){
-			uTet = uTetSpace.GetTetSpaceBit(nY,nX);
-			if(uTet != 0){
-				//! 塗りつぶしのタイルを配置する
 
-//				SetOneTile(&lpTblTetMap,nX,nY,7);
+//			uTet = uTetSpace.GetTetSpaceBit(nY,nX);
+
+//    for (nY = 23; nY >= 0; nY--) {
+//		for(nX = 0; nX < 10; nX++){
+
+			uColor = uTetSpace.GetTetSpaceColor( nY, nX, NULL );
+#ifdef _WIN32
+#else
+			if(uRes == 0){
+//				uTetSpace.SetTetSpaceColor( nY, nX, 0, &uGray/*NULL*/ );
+				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
+			else {
+				//! 塗りつぶしのタイルを配置する
+				uTetSpace.SetTetSpaceColor( nY, nX,uColor, NULL );
+				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+			}
+#endif //! _WIN32
 		}
 	}
 
@@ -505,7 +681,7 @@ int CurrentGames::CheckFall(void)
 		UpdateConfirm();
 
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
-		UpdateBoardColor(uTet);
+//		UpdateBoardColor(uTet);
 
 		//! 消去する行の判定
 		UpdateLineFilled();
@@ -1073,7 +1249,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
  *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
  *
  */
-void CurrentGames::DrawTet(u16 uDefTet)
+void CurrentGames::DrawTet(void)
 {
 	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
 
@@ -1096,41 +1272,21 @@ void CurrentGames::DrawTet(u16 uDefTet)
 
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 
+	//! 
+#ifdef _WIN32
+#else
+	TBL lpTblTet = {
+		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+		.src = (u16*)tetriminosMap,
+		.pal = 2
+	};
+#endif //! _WIN32
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
-	u16 uRes = uDefTet;
-	for(nY = 0; nY < 20; nY++){
-		for(nX = 0; nX < 10; nX++){
-			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE, nX) == 0){
-				//! 空きのタイルを配置する
-				uTetSpace.uColor[nY + VERTOUTSIDE][nX].uTet = 0;
-				SetOneTile(&lpTblTetMap,nX,nY,0);
-			}
-			else {
-				//! 塗りつぶしのタイルを配置する
-				uRes = uTetSpace.uColor[nY + VERTOUTSIDE][nX].uTet + 1;
-				SetOneTile(&lpTblTetMap,nX,nY,uRes);
-			}
-		}
-	}
-
-}
-
-
-/*!
- *  @fn
- *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
- *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
- *  @note	InitTetField関数で、uTetSpace に最初から配置されてるミノ(白色)を描画するために使う
- *
- */
-void CurrentGames::DrawTetAll(u16 uDefTet)
-{
-	u16 nX, nY;
-	u8 uTet = uDefTet;
+	u16 uTet = 0;
 	u8 uGray = 0;
-
+/*
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
@@ -1143,13 +1299,15 @@ void CurrentGames::DrawTetAll(u16 uDefTet)
 
 			}
 #else
-
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
 				//! GetTetSpaceColor関数は、引数１が nY
-//				uTet = uTetSpace.GetTetSpaceColor( nY, nX, &uGray );
-				uTet = 8;
+//				uTet = uTetSpace.GetTetSpaceColor( nY + VERTOUTSIDE, nX, NULL );
+//				uTet = uTetSpace.GetTetSpaceColor( nY + VERTOUTSIDE, nX, &uGray );
+//				uTet = uTetSpace.uColor[nY + VERTOUTSIDE][nX].uTet + 1;
+//				SetOneTile( &lpTblTetMap, nX, nY, uTet );
+
 				if(uGray != 0) {
 //					sprintf(str, "!= uGray: X:%d Y:%d", nX, nY);
 //					mgbalog(DEBUG, str);
@@ -1160,18 +1318,19 @@ void CurrentGames::DrawTetAll(u16 uDefTet)
 //					mgbalog(DEBUG, str);
 
 //					uTet = uTetNext[uTetNextPrev];
-					SetOneTile(&lpTblTetMap,nX,nY,uTet);
+					SetOneTile( &lpTblTet, nX, nY, uTet + 1 );
 				}
 			}
 			else {
 				//! 空きのタイルを配置する
 //				mgbalog(DEBUG, "0");
-				SetOneTile(&lpTblTetMap,nX,nY,0);
+				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
 
 #endif //! _WIN32
 		}
 	}
+*/
 }
 
 
@@ -1255,7 +1414,7 @@ void CurrentGames::DrawTetSpt(void)
 
 /*!
  *  @fn
- *  @brief  テトリミノを描画する関数 - ゲームの一時停止
+ *  @brief  ミノを描画する関数 - ゲームの一時停止
  *
  */
 void CurrentGames::DrawPause( void )

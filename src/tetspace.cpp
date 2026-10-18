@@ -21,10 +21,10 @@
 #include "tetspace.h"
 
 
- //! nY=0 で 15,14,13,12 を参照
- //! nY=1 で 11,10, 9, 8 を参照
- //! nY=2 で  7, 6, 5, 4 を参照
- //! nY=3 で  3, 2, 1, 0 を参照
+//! nY=0 で 15,14,13,12 を参照
+//! nY=1 で 11,10, 9, 8 を参照
+//! nY=2 で  7, 6, 5, 4 を参照
+//! nY=3 で  3, 2, 1, 0 を参照
 u16 uBit[4] = {
 	15,11,7,3
 };
@@ -326,14 +326,16 @@ u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
  *  @param  uGray ... グレー表示(0:通常, 1:グレー)
  *
  */
-void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8 uGray)
+void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8* uGray)
 {
 	uColor[nY][nX].uTet = uTet;
-	if(uGray == 0) {
-		uColor[nY][nX].uGray = 0;
-	}
-	else {
-		uColor[nY][nX].uGray = 1;
+	if( uGray != NULL ) {
+		if( *uGray == 0 ) {
+			uColor[nY][nX].uGray = 0;
+		}
+		else {
+			uColor[nY][nX].uGray = 1;
+		}
 	}
 }
 
