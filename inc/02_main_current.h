@@ -80,16 +80,15 @@ class CurrentGames /*: public MainGameScene*/
 		TETSPACE uTetSpace;
 #else
 		TETSPACE uTetSpace = {
-			.uSpace = {
+			{
 				TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,				//! 画面外: 0 - 3 
 				TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 4 - 8
 				TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 9 - 13
 				TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 14 - 18
 				TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,TET_FIELD,	//! 画面内: 19 - 23
-				TET_BTM,TET_BTM,TET_BTM,TET_BTM },
-//			.uColor = {
-//				{ 0 }
-//			}
+				TET_BTM,TET_BTM,TET_BTM,TET_BTM						//! 底辺: 24 - 27
+			}
+			// uColorの初期化が必要ならここに追加
 		};
 #endif //! ENABLED_NODE
 
@@ -124,6 +123,7 @@ class CurrentGames /*: public MainGameScene*/
 		void InitTetFieldColor(void);		//! フィールドの初期化(ミノの色)
 
 		//! 画面にゲーム中の情報を描画する関数類
+		void OldDrawTet(void);
 		void DrawTet(void);          //! 既に盤面に書き込まれたミノ(BG1)を描画する関数
 		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
 		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits, u16 uColor);	//! 補助情報(共通部分)

@@ -570,7 +570,7 @@ void TETCUR::ToTetSpace(TETSPACE& p) const
 		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
 			uTet = (*pOps >> (uBit[nY] - nX)) & 0b1;
 			if(uTet != 0) {
-				p.SetCurTetPos(nBaseY,nBaseX,1/*壁*/);
+				p.SetCurTetPos(nBaseY,nBaseX,1);
 
 				//! 3引数目は、1 からに補正すること
 				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, 0);

@@ -69,7 +69,7 @@ int CurrentGames::GameProc(void)
 
 			}
 			//! 画面にゲーム中のミノを描画する・状態の変化処理を行う関数
-			DrawTet();
+//			DrawTet();
 			DrawTetSpt();
 
 			//! 消去する行
@@ -241,6 +241,7 @@ void CurrentGames::InitTetFieldColor(void)
 	s16 nBaseY = VERTOUTSIDE;
 	u16 uRes = 0;
 	u16 uColor = 7;
+
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
@@ -252,6 +253,7 @@ void CurrentGames::InitTetFieldColor(void)
 				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
 		}
+		nBaseY++;
 	}
 #endif //! _WIN32
 }
@@ -509,22 +511,17 @@ void CurrentGames::UpdateBoardColor(u16 uDefTet)
 
 	for(nY = nBaseY; nY >= nEndY; nY--){
 		for(nX = nBaseX; nX < nEndX; nX++){
-
-//			uTet = uTetSpace.GetTetSpaceBit(nY,nX);
-
-//    for (nY = 23; nY >= 0; nY--) {
-//		for(nX = 0; nX < 10; nX++){
-
 			uColor = uTetSpace.GetTetSpaceColor( nY, nX, NULL );
 #ifdef _WIN32
 #else
 			if(uRes == 0){
-//				uTetSpace.SetTetSpaceColor( nY, nX, 0, &uGray/*NULL*/ );
+				uTetSpace.SetTetSpaceColor( nY, nX, 0, NULL );
+//				uTetSpace.SetTetSpaceColor( nY, nX, 0, &uGray );
 				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
 			else {
 				//! 塗りつぶしのタイルを配置する
-				uTetSpace.SetTetSpaceColor( nY, nX,uColor, NULL );
+				uTetSpace.SetTetSpaceColor( nY, nX, uColor, NULL );
 				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
 			}
 #endif //! _WIN32
@@ -585,6 +582,7 @@ int CurrentGames::CheckFall(void)
 
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
 //		UpdateBoardColor(uTet);
+		DrawTet();
 
 		//! 消去する行の判定
 		UpdateLineFilled();
@@ -1152,7 +1150,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
  *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
  *
  */
-void CurrentGames::DrawTet(void)
+void CurrentGames::OldDrawTet(void)
 {
 	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
 
@@ -1234,6 +1232,49 @@ void CurrentGames::DrawTet(void)
 		}
 	}
 */
+}
+
+
+
+void CurrentGames::DrawTet(void)
+{
+#ifdef _WIN32
+#else
+	TBL lpTblTet = {
+        .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+        .src = (u16*)tetriminosMap,
+        .pal = 2
+    };
+	s16 nX = 0;
+	s16 nY = 0;
+	s16 nBaseY = VERTOUTSIDE;
+	u16 uRes = 0;
+	u16 uColor = 2;
+
+	s16 nCurX = uCurTet.nPos.x;
+	s16 nCurY = uCurTet.nPos.y;
+	s16 nSizeX = uCurTet.nPos.x + TET_SQUARE_SIZE_X;
+	s16 nSizeY = uCurTet.nPos.y + TET_SQUARE_SIZE_Y;
+
+char str[256] = "\0";
+sprintf(str, "DrawTet: X%d, Y%d",nCurX, nCurY);
+mgbalog(DEBUG, str);
+
+
+	for(nY = nCurY; nY < nSizeY; nY++){
+		for(nX = nCurX; nX < nSizeX; nX++){
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
+				uTetSpace.uColor[nY][nX].uTet = uColor + 1; 
+				SetOneTile( &lpTblTet, nX, nY - 3, uColor + 1 );
+			}
+			else {
+				uTetSpace.uColor[nY][nX].uTet = 0; 
+				SetOneTile( &lpTblTet, nX, nY - 3, 0 );
+			}
+		}
+		nBaseY++;
+	}
+#endif //! _WIN32
 }
 
 
