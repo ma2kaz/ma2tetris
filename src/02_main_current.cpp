@@ -223,7 +223,7 @@ void CurrentGames::InitTetField( void )
 /*!
  *  @fn
  *  @brief  フィールドの初期化(ミノの色)
- *  @note   
+ *  @note   InitTetField関数内部で使われる
  *
  */
 void CurrentGames::InitTetFieldColor(void)
@@ -435,127 +435,6 @@ char str[256] = "\0";
 
 }
 
-/*!
- *	@brief 行消し更新処理（色配列連動版）
- *	@param nMinoX  動かしていたミノの盤面上の左上X座標（0〜9、壁を含まない純粋なマスの位置）
- *	@param nMinoY  動かしていたミノの盤面上の左上Y座標（0〜23、画面内最上部が0）
- *	@param uCurTet 動かしていたミノの4x4ビットパターン（u16）
- *	@param nColorID 付けたいミノの色ID（1〜255）
- *
- */
-/*
-void CurrentGames::UpdateLineFilled(void)
-{
-#ifdef ENABLED_NODE
-	//! ノードの操作
-	uTetSpace.MoveNode();
-#else
-	//! (Function creation by 'Gemini AI')
-	int nX = 0;
-    int nY = 0;
-    int nWriteY = 23; 
-    u16 uBit = 0;
-    u16 uNewSpace[24] = { 0 }; 
-    int nSrcColorY = 0;
-
-	int nLocalY = 0;
-	u16 uMinoRowPattern;
-	int nLocalX = 0;
-	int nAbsX = 0;
-
-
-
-    //! 【色管理用の一時バッファ】画面内24行 × 盤面10列分
-    Color uNewColorSpace[24][10] = { 0 };
-
-    u32 uTotalScore = 0;
-    u32 uTotalLine = 0;
-
-    //! ※色配列（Y:25）における「画面内最上部（nY=0）」の開始インデックス
-    //! 上側4行が画面外の場合、画面内0行目は色配列の「4」に対応します。
-    //! （お使いの環境が「上側3行・下側1行で計25行」などの場合は、この数値を3に変更してください）
-    const int COLOR_Y_OFFSET = 4; 
-
-    //! 1. 消さない行だけを、下から順に一時バッファに詰める
-    for (nY = 23; nY >= 0; nY--) {
-        uBit = uTetSpace.GetTetSpaceBitAll(nY);
-
-        if (uBit == TET_FIELD_MASK) {
-            //! 揃っている行はスキップして消去
-            uTotalScore += 10;
-            uTotalLine += 1;
-            continue;
-        }
-
-        //! 【形状】残る行を下から順に詰める
-        uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
-
-        //! 【色】消さない行の色データ（X:0〜9）を一時バッファの移動先（nWriteY）へコピー
-        nSrcColorY = nY + COLOR_Y_OFFSET;
-        for (nX = 0; nX < 10; nX++) {
-            uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet;
-        }
-
-        //! 【ミノの色付け判定】この行（nY）に、動かしていたミノのブロックが含まれているか
-        nLocalY = nY - uCurTet.nPos.y; // ミノ内のローカル行（0〜3）
-        if (nLocalY >= 0 && nLocalY < 4) {
-            
-            // uCurTet（16bit）から対象行の4bitを抽出（Y0が最上位4bit、Y3が最下位4bit）
-//            uMinoRowPattern = (uCurTet >> ((3 - nLocalY) * 4)) & 0x000F;
-			uMinoRowPattern = uCurTet.GetOps();
-
-            // ミノの4マス分（nX = 0〜3）を走査
-            for (nLocalX = 0; nLocalX < 4; nLocalX++) {
-                // 最上位ビット（左端のマス）から順にチェック
-                if ((uMinoRowPattern & (0x8 >> nLocalX)) != 0) {
-                    
-                    // 盤面上の絶対X座標（0〜9）
-                    nAbsX = uCurTet.nPos.x + nLocalX; 
-
-                    // 配列の範囲内（0〜9）であれば、移動先（nWriteY）のバッファに色を上書き
-                    if (nAbsX >= 0 && nAbsX < 10) {
-                        uNewColorSpace[nWriteY][nAbsX].uTet = nColorID;
-                        uNewColorSpace[nWriteY][nAbsX].uTet = 4;
-                    }
-                }
-            }
-        }
-        nWriteY--;
-    }
-
-    //! 2. 上部に残った空行を初期状態（壁のみ・色データは0で消去）で埋める
-    while (nWriteY >= 0) {
-        uNewSpace[nWriteY] = TET_FIELD; 
-        
-        // 新しくできた空行の色を0（透明）にする
-        for (nX = 0; nX < 10; nX++) {
-            uNewColorSpace[nWriteY][nX].uTet = 0;
-        }
-        
-        nWriteY--;
-    }
-
-    //! 3. 一時バッファから元の各配列へ書き戻す
-	int nDstColorY = 0;
-    for (nY = 23; nY >= 0; nY--) {
-        // 形状ビットマップの書き戻し
-        uTetSpace.uSpace[nY] = uNewSpace[nY];
-        
-        // 色配列（X:0〜9）への書き戻し
-        nDstColorY = nY + COLOR_Y_OFFSET;
-        for (nX = 0; nX < 10; nX++) {
-            uTetSpace.uColor[nDstColorY][nX] = uNewColorSpace[nY][nX];
-        }
-    }
-
-#endif //! ENABLED_NODE
-
-	//! スコア・消去数
-	SetScoreInc(uTotalLine,uTotalScore);
-
-}
-*/
-
 
 /*!
  *  @fn
@@ -570,6 +449,30 @@ void CurrentGames::UpdateConfirm(void)
 
 	//!
 //	uCurTet.nType = GetCurrentTet();
+
+/*
+	//! 
+	int nX = 0;
+	int nY = 0;
+	s16 nBaseX = uCurTet.nPos.x;
+	s16 nBaseY = uCurTet.nPos.y;
+	s16 nFirstX = nBaseX;
+	for(nY = 0;nY < TET_SQUARE_SIZE_Y;nY++){
+		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++){
+			uTet = (*pOps >> (uBit[nY] - nX)) & 0b1;
+			if(uTet != 0) {
+				p.SetCurTetPos(nBaseY,nBaseX,1);
+
+				//! 3引数目は、1 からに補正すること
+				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, 0);
+			}
+			nBaseX++;
+		}
+		nBaseX = nFirstX;	//! 補正値を含んだ nX の最初の値
+		nBaseY++;
+	}
+*/
+
 
 }
 
