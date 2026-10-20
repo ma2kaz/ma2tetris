@@ -212,10 +212,7 @@ void CurrentGames::InitTetField( void )
 	}
 
 	//! 初期状態(ミノの色)
-#ifdef _WIN32
-#else
 	InitTetFieldColor();
-#endif //! _WIN32
 	
 }
 
@@ -236,6 +233,7 @@ void CurrentGames::InitTetFieldColor(void)
         .src = (u16*)tetriminosMap,
         .pal = 2
     };
+#endif //! _WIN32
 	s16 nX = 0;
 	s16 nY = 0;
 	s16 nBaseY = VERTOUTSIDE;
@@ -244,6 +242,14 @@ void CurrentGames::InitTetFieldColor(void)
 
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
+#ifdef _WIN32
+			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
+				uTetSpace.uColor[nY][nX].uTet = uColor + 1;
+			}
+			else {
+				uTetSpace.uColor[nY][nX].uTet = 0;
+			}
+#else
 			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
 				uTetSpace.uColor[nY][nX].uTet = uColor + 1; 
 				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
@@ -252,10 +258,10 @@ void CurrentGames::InitTetFieldColor(void)
 				uTetSpace.uColor[nY][nX].uTet = 0; 
 				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
+#endif //! _WIN32
 		}
 		nBaseY++;
 	}
-#endif //! _WIN32
 }
 
 
