@@ -463,6 +463,19 @@ u16 TETCUR::GetOps(void)
 
 /*!
  *	@fn
+ *  @brief  GetOpsSqure関数
+ *	@return	nX, nY で指定した場所(X,Y の 位置:0-3)のビット
+ *	@note	現在保持している pOps
+ *
+ */
+u16 TETCUR::GetOpsSqure( int nX, int nY )
+{
+	return (*pOps >> (15 - (nY * TET_SQUARE_SIZE + nX)) & 0x1);
+}
+
+
+/*!
+ *	@fn
  *	@note	
  *
  */
