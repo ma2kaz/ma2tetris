@@ -403,11 +403,13 @@ char str[256] = "\0";
         //! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
         uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
 
+#if 0		
 		//! 消さない行の色データ
 		nSrcColorY = nY;
 		for (nX = 0; nX < 10; nX++) {
             uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet;
         }
+#endif //! 		
 		nWriteY--;
     }
 
@@ -428,13 +430,14 @@ char str[256] = "\0";
     for (nY = 23; nY >= 0; nY--) {
 		// 形状ビットマップの書き戻し
         uTetSpace.uSpace[nY] = uNewSpace[nY];
-
+#if 0
 		// 色配列（X:0〜9）への書き戻し
         nDstColorY = nY;
         for (nX = 0; nX < 10; nX++) {
             uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet;
         }
-    }
+#endif //! 
+	}
 
 #endif //! ENABLED_NODE
 
@@ -1271,14 +1274,14 @@ mgbalog(DEBUG, str);
 		for(nX = nCurX; nX < nSizeX; nX++){
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				uTetSpace.uColor[nY][nX].uTet = uColor + 1; 
-				SetOneTile( &lpTblTet, nX, nY - 3, uColor + 1 );
+				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
 			}
 			else {
 				uTetSpace.uColor[nY][nX].uTet = 0; 
-				SetOneTile( &lpTblTet, nX, nY - 3, 0 );
+				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
 		}
-		nBaseY++;
+//		nBaseY++;
 	}
 #endif //! _WIN32
 }
