@@ -603,8 +603,8 @@ char str[256] = "\0";
 				//! 3引数目は、1 からに補正すること
 				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, 0);
 
-sprintf(str, "ToTetSpace:(%d,%d)%d", nX, nY, uTet + 1);
-mgbalog(DEBUG, str);
+//sprintf(str, "ToTetSpace:(%d,%d)%d", nX, nY, uTet + 1);
+//mgbalog(DEBUG, str);
 
 			}
 			nBaseX++;

@@ -165,7 +165,6 @@ void CurrentGames::InitTetSpt( void )
 /*!
  *  @fn
  *  @brief  フィールドの初期化
- *  @param
  *	@note	Reset関数から呼ばれる
  *
  */
@@ -212,7 +211,8 @@ void CurrentGames::InitTetField( void )
 	}
 
 	//! 初期状態(ミノの色)
-	InitTetFieldColor();
+//	InitTetFieldColor();
+	DrawTet( 7 );
 	
 }
 
@@ -587,6 +587,7 @@ int CurrentGames::CheckFall(void)
 		.src = (u16*)tetriminosMap,
         .pal = 2				
 	};
+	u16 uColor = 0;
 
 	//! ミノの移動猶予判定
 	if(CanMoveDown() == 0) {
@@ -596,7 +597,12 @@ int CurrentGames::CheckFall(void)
 
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
 //		UpdateBoardColor(uTet);
-//		DrawTet();
+		uColor = GetCurrentTet();
+#if 0
+		DrawTet(uColor);
+#else
+		DrawTetUpdated(uColor);
+#endif //! 
 
 		//! 消去する行の判定
 		UpdateLineFilled();
@@ -1158,7 +1164,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 }
 
 
-void CurrentGames::DrawTet(void)
+void CurrentGames::_DrawTet(void)
 {
 	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
 
@@ -1187,46 +1193,59 @@ void CurrentGames::DrawTet(void)
 	};
 	s16 nX = 0;
 	s16 nY = 0;
-	s16 nTopY = VERTOUTSIDE;
 	u16 uOps = 0;
-	u16 uRes = 0;
+	u16 uTet = 0;
+
+char str[256] = "\0";
+//sprintf(str, "DrawTet: X%d, Y%d",nCurX, nCurY);
+//mgbalog(DEBUG, str);
+
 
 //	SetTetNextUpdate(&uTetNextPrev,&uTetNextPlace);
 //	uCurTet.SetOps(uTetNextPrev,0);
 //	uCurTet.nPos.x;
 //	uCurTet.nPos.y;
 
-//	uCurTet. GetCurrentTet();
+	uTet = GetCurrentTet();
 	uOps = uCurTet.GetOps();
 
 	s16 nPX = uCurTet.nPos.x;
-	s16 nPY = uCurTet.nPos.y - VERTOUTSIDE;
+	s16 nPY = uCurTet.nPos.y;// - VERTOUTSIDE;
 	s16 nLX = nPX + TET_SQUARE_SIZE_X;
 	s16 nLY = nPY + TET_SQUARE_SIZE_Y;
 
-//	uCurTet.nPos.x;
+	s16 nOpsX = 0;
+	s16 nOpsY = 0;
 
+//	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
+//		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++){
 
-	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
-		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++){
-
-//	for(nY = nPY; nY < nLY; nY++){
-//		for(nX = nPX; nX < nLX; nX++){
+	for(nY = nPY; nY < nLY; nY++){
+		nOpsX = 0;
+		for(nX = nPX; nX < nLX; nX++){
 
 //	for(nY = uCurTet.nPos.y; nY < (uCurTet.nPos.y + TET_SQUARE_SIZE_Y); nY++){
 //		for(nX = uCurTet.nPos.x; nX < (uCurTet.nPos.x + TET_SQUARE_SIZE_X); nX++){
 
 
 
-			uRes = uTetSpace.GetTetSpaceBit(nPY + VERTOUTSIDE,nPX);
-			uOps = uCurTet.GetOpsSqure(nX,nY - 4);
-			if(uRes == 0){
-				SetOneTile( &lpTblTet, nX, nY, 2 );
-			}
-			else {
+			uTet = uTetSpace.GetTetSpaceBit(nY - VERTOUTSIDE,nX);
+//			uOps = uCurTet.GetOpsSqure(nOpsX,nOpsY);
+
+//sprintf(str, "DrawTet{X%d,Y%d):", nX, nY);
+//mgbalog(DEBUG, str);
+
+			if(uTet == 0){
 				SetOneTile( &lpTblTet, nX, nY, 1 );
 			}
+			else {
+				SetOneTile( &lpTblTet, nX, nY, uTet + 1 );
+sprintf(str, "DrawTet{X%d,Y%d):", nX, nY);
+mgbalog(DEBUG, str);
+			}
+			nOpsX++;
 		}
+		nOpsY++;
 	}
 }
 
@@ -1234,10 +1253,10 @@ void CurrentGames::DrawTet(void)
 /*!
  *  @fn
  *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
- *	@param	u16 uDefTet ... ミノの色のデフォルト値(0:透明, 1以降は色値)
+ *	@param	u16 uColor ... ミノの色値(0:透明, 1以降は色値)
  *
  */
-void CurrentGames::OldDrawTet(void)
+void CurrentGames::DrawTet(u16 uColor)
 {
 	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
 
@@ -1272,9 +1291,8 @@ void CurrentGames::OldDrawTet(void)
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
-	u16 uTet = 0;
-	u8 uGray = 0;
-/*
+	u8 uGray = 0;	//! 色(グレー値)
+
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
@@ -1306,7 +1324,7 @@ void CurrentGames::OldDrawTet(void)
 //					mgbalog(DEBUG, str);
 
 //					uTet = uTetNext[uTetNextPrev];
-					SetOneTile( &lpTblTet, nX, nY, uTet + 1 );
+					SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
 				}
 			}
 			else {
@@ -1318,7 +1336,51 @@ void CurrentGames::OldDrawTet(void)
 #endif //! _WIN32
 		}
 	}
-*/
+
+}
+
+
+/*!
+ *  @fn
+ *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
+ *	@param	u16 uColor ... ミノの色値(0:透明, 1以降は色値)
+ *
+ */
+void CurrentGames::DrawTetUpdated(u16 uColor)
+{
+	//! 
+#ifdef _WIN32
+#else
+	TBL lpTblTet = {
+		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+		.src = (u16*)tetriminosMap,
+		.pal = 2
+	};
+#endif //! _WIN32
+
+	//! TODO: ★ミノの色に関係する部分
+	u16 nX, nY;
+	u8 uGray = 0;	//! 色(グレー値)
+
+	for(nY = 0; nY < 20; nY++){
+		for(nX = 0; nX < 10; nX++){
+			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
+				//! 塗りつぶしのタイルを配置する
+				//! 4つ目の引数は、タイルの色番号
+				//! GetTetSpaceColor関数は、引数１が nY
+				if(uGray != 0) {
+					//! グレーの場合
+				}
+				else {
+					SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+				}
+			}
+			else {
+				//! 空きのタイルを配置する
+				SetOneTile( &lpTblTet, nX, nY, 0 );
+			}
+		}
+	}
 }
 
 
