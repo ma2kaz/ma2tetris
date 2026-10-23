@@ -1159,8 +1159,28 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 }
 
 
-void CurrentGames::DrawTet(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
+void CurrentGames::DrawTet(void)
 {
+	//! ミノを配置できる範囲と上下左右に壁を追加(X:0-9(+2), Y:0-19(+6))
+
+	//! [変数のルール]
+	//!  - 0: 空き, 1: 塗りつぶし(壁も含む)
+	//!  - テトリミノの配置可能範囲は、X:1-10, Y:5-24
+	//!  - 変数は下位側を使う
+	//!  - 上側の画面外からテトリミノが落ちてくるため、Y:0は空きにする
+	//!    画面に表示される範囲は、Y:5-24である
+	//!  - テトリミノが揃ったラインを消すときは、上の行を下に落とす
+	//!    そのため、6行目から25行目までは動的に位置が変わる
+	//!  - uTetSpace[ 25 ] は移動しない
+	//!  - uTetSpace は、
+	//!	   左端がBit15になる(Bit11以下は壁)
+	//!    右端がBit0になる
+	//!  例)
+	//!      ＊■□□□□□□□□□＊  →  0b1111 1000 0000 0001
+	//!      ＊■■■□□□□□□□＊  →  0b1111 1110 0000 0001
+	//!
+	//! ※ ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
+
 	TBL lpTblTet = {
 		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 		.src = (u16*)tetriminosMap,
