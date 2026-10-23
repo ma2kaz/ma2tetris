@@ -344,7 +344,7 @@ void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8* uGray)
  *  @fn
  *  @brief  ミノの盤面・底辺の特定の値を設定する
  *  @param  nY ... 盤面の列番号(0-27)
- *  @param  uValue ... 設定したい値
+ *  @param  uValue ... 設定したい値(行全体の値)
  *
  */
 void TETSPACE::SetTetSpace(u16 nY, u16 uValue)
@@ -463,6 +463,19 @@ u16 TETCUR::GetOps(void)
 
 /*!
  *	@fn
+ *  @brief  GetOpsLine関数
+ *	@return	nY で指定した場所(X,Y の 位置:0-3)のビット
+ *	@note	現在保持している pOps
+ *
+ */
+u16 TETCUR::GetOpsLine( int nY )
+{
+	return (*pOps >> (15 - (nY * TET_SQUARE_SIZE)) & 0b1111);
+}
+
+
+/*!
+ *	@fn
  *  @brief  GetOpsSqure関数
  *	@return	nX, nY で指定した場所(X,Y の 位置:0-3)のビット
  *	@note	現在保持している pOps
@@ -572,6 +585,8 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
  */
 void TETCUR::ToTetSpace(TETSPACE& p) const
 {
+char str[256] = "\0";
+
 	u16 uTet = 0;
 
 	int nX = 0;
@@ -587,6 +602,10 @@ void TETCUR::ToTetSpace(TETSPACE& p) const
 
 				//! 3引数目は、1 からに補正すること
 				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, 0);
+
+sprintf(str, "ToTetSpace:(%d,%d)%d", nX, nY, uTet + 1);
+mgbalog(DEBUG, str);
+
 			}
 			nBaseX++;
 		}

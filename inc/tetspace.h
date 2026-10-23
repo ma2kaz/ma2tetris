@@ -115,6 +115,7 @@ typedef struct tegTETCUR
 	s16 GetPosY(void);
 	s16 GetPosX(void);
 	u16 GetOps(void);
+	u16 GetOpsLine( int nY );
 	u16 GetOpsSqure( int nX, int nY );
 	Color GetColor(void);
 
