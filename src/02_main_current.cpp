@@ -597,7 +597,6 @@ int CurrentGames::CheckFall(void)
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
 //		UpdateBoardColor(uTet);
 //		DrawTet();
-		DrawTet( &lpTblBG1, 0, 0 );
 
 		//! 消去する行の判定
 		UpdateLineFilled();
