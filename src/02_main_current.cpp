@@ -582,11 +582,14 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 int CurrentGames::CheckFall(void)
 {
 	u16 uTet = 3;
+#if _WIN32
+#else
 	TBL lpTblBG1 = {
 		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 		.src = (u16*)tetriminosMap,
         .pal = 2				
 	};
+#endif //! _WIN32
 	u16 uColor = 0;
 
 	//! ミノの移動猶予判定
@@ -1186,11 +1189,14 @@ void CurrentGames::_DrawTet(void)
 	//!
 	//! ※ ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 
+#ifdef _WIN32
+#else
 	TBL lpTblTet = {
 		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 		.src = (u16*)tetriminosMap,
 		.pal = 2
 	};
+#endif	//! _WIN32
 	s16 nX = 0;
 	s16 nY = 0;
 	u16 uOps = 0;
@@ -1235,6 +1241,8 @@ char str[256] = "\0";
 //sprintf(str, "DrawTet{X%d,Y%d):", nX, nY);
 //mgbalog(DEBUG, str);
 
+#ifdef _WIN32
+#else
 			if(uTet == 0){
 				SetOneTile( &lpTblTet, nX, nY, 1 );
 			}
@@ -1243,6 +1251,7 @@ char str[256] = "\0";
 sprintf(str, "DrawTet{X%d,Y%d):", nX, nY);
 mgbalog(DEBUG, str);
 			}
+#endif	//! _WIN32
 			nOpsX++;
 		}
 		nOpsY++;
@@ -1364,6 +1373,8 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
+#ifdef _WIN32
+#else
 			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
@@ -1379,6 +1390,7 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 				//! 空きのタイルを配置する
 				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
+#endif	//! _WIN32
 		}
 	}
 }
