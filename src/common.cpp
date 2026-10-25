@@ -1,4 +1,4 @@
-/*!
+﻿/*!
  *	@file   common.cpp
  *	@brief  common rendering functions.
  *	@author Your Name
