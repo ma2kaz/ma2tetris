@@ -156,7 +156,9 @@ void MainGameScene::Init_BGx(void)
                       BG_TILE_BASE(1) | 
                       BG_MAP_BASE(MAP01) | 
                       BG_PRIORITY(1);
-		SetBGxPos( 1, -80, 0 );
+		//! TODO: ミノの盤面の原点(X:0,Y:0)は画面中の(X:80,Y:nDispRange * 8(-4 * 8))
+		//!		  Y の原点が画面外になる(盤面が、4行の存在する)
+		SetBGxPos( 1, -80, currentGames.nDispRange * 8 );
 
         // タイル
         dmaCopy( tetriminosTiles, CHAR_BASE_BLOCK(1), tetriminosTilesLen );
