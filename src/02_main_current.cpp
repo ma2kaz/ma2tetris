@@ -416,12 +416,12 @@ char str[256] = "\0";
     //! 2. 上部に残った空行を初期状態（壁のみ）で埋める
     while (nWriteY >= 0) {
         uNewSpace[nWriteY] = TET_FIELD;
-
+/*
 		//! 新しくできた空行の色を0(透明)にする
 		for(nX = 0;nX < 10;nX++) {
 			uNewColorSpace[nWriteY][nX].uTet = 0;
 		}
-
+*/
         nWriteY--;
     }
 
@@ -1314,7 +1314,7 @@ void CurrentGames::DrawTet(u16 uColor)
 
 			}
 #else
-			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
+			if(uTetSpace.GetTetSpaceBit(nY,nX) != 0){
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
 				//! GetTetSpaceColor関数は、引数１が nY
@@ -1370,14 +1370,24 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
 	u8 uGray = 0;	//! 色(グレー値)
+	s16 nOpsX = 0;
+	s16 nOpsY = 0;
+	POINTS	size = {
+		.x = uCurTet.nPos.x + TET_SQUARE_SIZE_X,
+		.y = uCurTet.nPos.y + TET_SQUARE_SIZE_Y
+	};
 
-//        (currentGames.nDispRange * 8);
+//	uOps = uCurTet.GetOpsSqure(nY,nX);
+//	uOps = uCurTet.GetOps();
+	uColor = GetCurrentTet();
+	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
+		nOpsX = 0;
+		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
 
-	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
-		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
 #else
-			if(uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0){
+//			if(uTetSpace.GetTetSpaceBit(nY,nX) != 0){
+			if(uCurTet.GetOpsSqure(nOpsY,nOpsX) != 0) {
 				//! 塗りつぶしのタイルを配置する
 				//! 4つ目の引数は、タイルの色番号
 				//! GetTetSpaceColor関数は、引数１が nY
@@ -1388,12 +1398,10 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 					SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
 				}
 			}
-			else {
-				//! 空きのタイルを配置する
-				SetOneTile( &lpTblTet, nX, nY, 0 );
-			}
+			nOpsX++;
 #endif	//! _WIN32
 		}
+		nOpsY++;
 	}
 }
 

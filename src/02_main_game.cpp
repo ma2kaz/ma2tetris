@@ -636,17 +636,21 @@ void MainGameScene::DrawInfo( void )
         .pal = 2				
 	};
 
-	const u16 uAscBaseY = 1; 
-	const u16 uHoldY = uAscBaseY + 2;
-	const u16 uAscLv = uHoldY + 4;
+	//! ゲーム情報 - 左側
+	const u16 uAscBaseY = 1;
+	const u16 uAscLv = uAscBaseY + 6;
 	const u16 uAscLvNumY = uAscLv + 1;
 	const u16 uAscNineY = uAscLvNumY + 2;
 	const u16 uAscNinrNumY = uAscNineY + 1;
 	const u16 uAscScoreY = uAscNinrNumY + 2;
 	const u16 uAscScoreNumY = uAscScoreY + 1;
 
+	//! ゲーム情報 - 右側
 	const u16 uAscNextY = uAscBaseY + 1;
-	const u16 uNextY = uAscNextY + 1;
+
+	//! ゲーム情報 - ミノ
+	const u16 uHoldY = currentGames.nDispRange + 4;			//! (BG1)ミノ
+	const u16 uNextY = currentGames.nDispRange + 3;			//! (BG1)ミノ
 
     //! 左側
     //! ホールド(落下中のミノを1つだけストックし、後で使える機能)

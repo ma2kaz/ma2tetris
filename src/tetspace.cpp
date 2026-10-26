@@ -481,7 +481,7 @@ u16 TETCUR::GetOpsLine( int nY )
  *	@note	現在保持している pOps
  *
  */
-u16 TETCUR::GetOpsSqure( int nX, int nY )
+u16 TETCUR::GetOpsSqure( int nY, int nX )
 {
 	return (*pOps >> (15 - (nY * TET_SQUARE_SIZE + nX)) & 0x1);
 }
