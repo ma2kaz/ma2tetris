@@ -1302,7 +1302,7 @@ void CurrentGames::DrawTet(u16 uColor)
 	u16 nX, nY;
 	u8 uGray = 0;	//! 色(グレー値)
 
-	for(nY = 0; nY < 20; nY++){
+	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
 			if(	uTetSpace.GetTetSpaceBit(nY + VERTOUTSIDE,nX) != 0 ){
@@ -1371,7 +1371,9 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 	u16 nX, nY;
 	u8 uGray = 0;	//! 色(グレー値)
 
-	for(nY = 0; nY < 20; nY++){
+//        (currentGames.nDispRange * 8);
+
+	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _WIN32
 #else
