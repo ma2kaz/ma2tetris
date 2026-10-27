@@ -415,6 +415,7 @@ void CurrentGames::_UpdateLineFilled(void)
 }
 
 
+#define _ULFColor	1
 void CurrentGames::UpdateLineFilled(void)
 {
 #ifdef ENABLED_NODE
@@ -453,11 +454,11 @@ char str[256] = "\0";
         //! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
         uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
 
-#if 1
+#if _ULFColor
 		//! 消さない行の色データ
 		nSrcColorY = nY;
 		for (nX = 0; nX < 10; nX++) {
-            uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet;
+            uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet + 1;
 sprintf(str, "UpdateLineFilled: %d",nSrcColorY);
 mgbalog(DEBUG, str);
         }
@@ -468,7 +469,7 @@ mgbalog(DEBUG, str);
     //! 2. 上部に残った空行を初期状態（壁のみ）で埋める
     while (nWriteY >= 0) {
         uNewSpace[nWriteY] = TET_FIELD;
-#if 1
+#if _ULFColor
 		//! 新しくできた空行の色を0(透明)にする
 		for(nX = 0;nX < 10;nX++) {
 			uNewColorSpace[nWriteY][nX].uTet = 0;
@@ -479,18 +480,20 @@ mgbalog(DEBUG, str);
 
     //! 3. 一時バッファから元の uSpace へ書き戻す
 	int nDstColorY = 0;
-    for (nY = 23; nY >= 0; nY--) {
+//	TCHAR buf[256];
+//	_stprintf_s(buf,_T("nY:%d \n"),nY);
+	for (nY = 23; nY >= 0; nY--) {
 		// 形状ビットマップの書き戻し
         uTetSpace.uSpace[nY] = uNewSpace[nY];
-#if 1
+#if _ULFColor
 		// 色配列（X:0〜9）への書き戻し
         nDstColorY = nY;
         for (nX = 0; nX < 10; nX++) {
-            uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet;
+            uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet + 1;
         }
 #endif //! uColor
 	}
-
+//	OutputDebugString(buf);
 #endif //! ENABLED_NODE
 
 	//! スコア・消去数
