@@ -461,19 +461,19 @@ char str[256] = "\0";
 sprintf(str, "UpdateLineFilled: %d",nSrcColorY);
 mgbalog(DEBUG, str);
         }
-#endif //! 		
+#endif //! uColor
 		nWriteY--;
     }
 
     //! 2. 上部に残った空行を初期状態（壁のみ）で埋める
     while (nWriteY >= 0) {
         uNewSpace[nWriteY] = TET_FIELD;
-
+#if 1
 		//! 新しくできた空行の色を0(透明)にする
 		for(nX = 0;nX < 10;nX++) {
 			uNewColorSpace[nWriteY][nX].uTet = 0;
 		}
-
+#endif //! uColor
         nWriteY--;
     }
 
@@ -488,7 +488,7 @@ mgbalog(DEBUG, str);
         for (nX = 0; nX < 10; nX++) {
             uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet;
         }
-#endif //! 
+#endif //! uColor
 	}
 
 #endif //! ENABLED_NODE
