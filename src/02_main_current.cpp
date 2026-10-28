@@ -629,18 +629,39 @@ int CurrentGames::CanMoveDown( void )
 
 
 //! --------------------------------------------------------------------------
+/*!
+ *  @fn
+ *  @brief  外部からの uKeyUps 値引き継ぎ用関数
+ *	@return	const int ... 
+ *	@note	
+ *
+ */
 void CurrentGames::SetKeyUps(const u16 uKey)
 {
 	uKeyUps = uKey;
 }
 
 
+/*!
+ *  @fn
+ *  @brief  外部からの uKeyDowns 値引き継ぎ用関数
+ *	@return	const int ... 
+ *	@note	
+ *
+ */
 void CurrentGames::SetKeyDowns(const u16 uKey)
 {
 	uKeyDowns = uKey;
 }
 
 
+/*!
+ *  @fn
+ *  @brief  外部からの uKeyHelds 値引き継ぎ用関数
+ *	@return	const int ... 
+ *	@note	
+ *
+ */
 void CurrentGames::SetKeyHelds(const u16 uKey)
 {
 	uKeyHelds = uKey;
@@ -870,7 +891,7 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 //! --------------------------------------------------------------------------
 /*!
  *  @fn
- *  @brief  
+ *  @brief  外部への nLv 値アクセス用関数
  *	@return	const int ... 
  *	@note	
  *
@@ -883,7 +904,7 @@ const int CurrentGames::GetLevel(void)
 
 /*!
  *  @fn
- *  @brief  
+ *  @brief  外部への nScore 値アクセス用関数
  *	@return	const int ... 
  *	@note	
  *
@@ -896,7 +917,7 @@ const int CurrentGames::GetScoreInc(void)
 
 /*!
  *  @fn
- *  @brief  
+ *  @brief  外部への nLines 値アクセス用関数
  *	@return	const int ... 
  *	@note	
  *
