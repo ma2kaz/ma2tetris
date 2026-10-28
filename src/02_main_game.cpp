@@ -158,7 +158,7 @@ void MainGameScene::Init_BGx(void)
                       BG_PRIORITY(1);
 		//! TODO: ミノの盤面の原点(X:0,Y:0)は画面中の(X:80,Y:nDispRange * 8(-4 * 8))
 		//!		  Y の原点が画面外になる(盤面が、4行の存在する)
-		SetBGxPos( 1, -80, currentGames.nDispRange * 8 );
+		SetBGxPos( 1, -80, currentGames.GetDispRange() * 8 );
 
         // タイル
         dmaCopy( tetriminosTiles, CHAR_BASE_BLOCK(1), tetriminosTilesLen );
@@ -649,8 +649,8 @@ void MainGameScene::DrawInfo( void )
 	const u16 uAscNextY = uAscBaseY + 1;
 
 	//! ゲーム情報 - ミノ
-	const u16 uHoldY = currentGames.nDispRange + 4;			//! (BG1)ミノ
-	const u16 uNextY = currentGames.nDispRange + 3;			//! (BG1)ミノ
+	const u16 uHoldY = currentGames.GetDispRange() + 4;			//! (BG1)ミノ
+	const u16 uNextY = currentGames.GetDispRange() + 3;			//! (BG1)ミノ
 
     //! 左側
     //! ホールド(落下中のミノを1つだけストックし、後で使える機能)
@@ -673,7 +673,7 @@ void MainGameScene::DrawInfo( void )
     SetTileASCII( &lpTblASCII, "Level:" );
     lpTblASCII.dstX = 7;
     lpTblASCII.dstY = uAscLvNumY;
-    SetTilePrintf( &lpTblASCII, currentGames.nLv + 1, 2 );
+    SetTilePrintf( &lpTblASCII, currentGames.GetLevel() + 1, 2 );
 
     //! ライン(消したライン数)
     lpTblASCII.dstX = 1;
@@ -681,7 +681,7 @@ void MainGameScene::DrawInfo( void )
     SetTileASCII( &lpTblASCII, "Lines:" );
     lpTblASCII.dstX = 1;
     lpTblASCII.dstY = uAscNinrNumY;
-    SetTilePrintf( &lpTblASCII, currentGames.nLines, 8 );
+    SetTilePrintf( &lpTblASCII, currentGames.GetLines(), 8 );
 
     //! スコア
     //! 0から8桁(1000万点)まで表示できるようにする予定
@@ -691,7 +691,7 @@ void MainGameScene::DrawInfo( void )
     SetTileASCII( &lpTblASCII, "Score:" );
     lpTblASCII.dstX = 1;
     lpTblASCII.dstY = uAscScoreNumY;
-    SetTilePrintf( &lpTblASCII, currentGames.nScore, 8 );
+    SetTilePrintf( &lpTblASCII, currentGames.GetScoreInc(), 8 );
 
     //! 右側
     //! ネクスト
@@ -802,9 +802,12 @@ void MainGameScene::onUpdate( void )
     uKeyDowns = keysDown();
 	uKeyHelds = keysHeld();
 
-    currentGames.uKeyUps = uKeyUps;
-    currentGames.uKeyDowns = uKeyDowns;
-    currentGames.uKeyHelds = uKeyHelds;
+//    currentGames.uKeyUps = uKeyUps;
+//    currentGames.uKeyDowns = uKeyDowns;
+//    currentGames.uKeyHelds = uKeyHelds;
+    currentGames.SetKeyUps(uKeyUps);
+    currentGames.SetKeyDowns(uKeyDowns);
+    currentGames.SetKeyHelds(uKeyHelds);
 
 //char str[256] = "\0";			
 //sprintf(str, ">>uKeyDowns: 0x%x", currentGames.uKeyDowns);

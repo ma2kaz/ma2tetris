@@ -48,6 +48,62 @@ class CurrentGames /*: public MainGameScene*/
 	public:
 		CurrentGames() = default;
 
+		//! 状態テーブル
+		//!  - GameProc関数
+		int  GameProc(void);
+		int  Reset( void );
+		void InitTetSpt(void);				//! スプライト描画の設定(初期値)・最初のミノ
+		void InitTetField(void);			//! フィールドの初期化
+		void InitTetFieldColor(void);		//! フィールドの初期化(ミノの色)
+
+		//! 画面にゲーム中の情報を描画する関数類
+		void DrawTet(u16 uColor);
+		void DrawTetUpdated(u16 uColor);
+		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
+		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits, u16 uColor);	//! 補助情報(共通部分)
+		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Hold
+		void DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Next
+		void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
+
+		//! ミノの自然落下
+		u16  UpdateFall(void);
+		void UpdateFall_NES(void);
+		void UpdateFall_Guidelines( void );
+		void UpdateConfirm(void);
+		void _UpdateLineFilled(void);
+		void UpdateLineFilled(void);				        //! 盤面側(BG1)にテトを書き込む
+		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
+
+		//! ミノの衝突判定
+		int  CheckFall(void);
+
+		//! 衝突判定・移動猶予判定
+		int  CanMoveDown(void);
+
+		//! 操作関係の処理
+		void KeyMainGame(void);
+		s16  KeyDirectional(const s16 uIsLR,const s16 uIsUB);
+		s16  KeyRotate(const s16 uIsCW);
+
+		//! Lv・スコア・消したライン数 の管理
+		void SetScoreInc(u32 uAddLine, u32 uAddScore);
+		void SetFisherYatesShuffle(u16 nChange);
+		void SetTetNextUpdate(s16* puTetNextPrev,s16* puTetNextPlace);
+		void SetTetNext(void);
+		void SetTetNextAll(void);
+		void SetHold(void);
+		const int GetDispRange(void);
+		const int GetLevel(void);
+		const int GetScoreInc(void);
+		const int GetLines(void);
+		s16 GetCurrentTet(void);
+
+		void SetKeyUps(const u16 uKey);
+		void SetKeyDowns(const u16 uKey);
+		void SetKeyHelds(const u16 uKey);
+
+
+	private:
 		//! ゲーム本編の初期化(1 = 初期化実行 / 0 = 初期化はされて、本編を動かせる状態)
 		int		nReset = 1;						//! ゲーム本編の初期化(初期値は"0"以外)
 
@@ -113,52 +169,6 @@ class CurrentGames /*: public MainGameScene*/
 		//! 落下量の蓄積
 		Fixed fallAccum = 0;                //! 小数点以下も含めた落下量
 #endif //! _WIN32
-
-		//! 状態テーブル
-		//!  - GameProc関数
-		int  GameProc(void);
-		int  Reset( void );
-		void InitTetSpt(void);				//! スプライト描画の設定(初期値)・最初のミノ
-		void InitTetField(void);			//! フィールドの初期化
-		void InitTetFieldColor(void);		//! フィールドの初期化(ミノの色)
-
-		//! 画面にゲーム中の情報を描画する関数類
-		void DrawTet(u16 uColor);
-		void DrawTetUpdated(u16 uColor);
-		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
-		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits, u16 uColor);	//! 補助情報(共通部分)
-		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Hold
-		void DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Next
-		void DrawPause(void);               //! ゲーム中の一時停止を描画する関数
-
-		//! ミノの自然落下
-		u16  UpdateFall(void);
-		void UpdateFall_NES(void);
-		void UpdateFall_Guidelines( void );
-		void UpdateConfirm(void);
-		void _UpdateLineFilled(void);
-		void UpdateLineFilled(void);				        //! 盤面側(BG1)にテトを書き込む
-		void UpdateNext(void /*s16 nAbsX, s16 nCheckY*/);   //! 次のテトに変更
-
-		//! ミノの衝突判定
-		int  CheckFall(void);
-
-		//! 衝突判定・移動猶予判定
-		int  CanMoveDown(void);
-
-		//! 操作関係の処理
-		void KeyMainGame(void);
-		s16  KeyDirectional(const s16 uIsLR,const s16 uIsUB);
-		s16  KeyRotate(const s16 uIsCW);
-
-		//! Lv・スコア・消したライン数 の管理
-		void SetScoreInc(u32 uAddLine, u32 uAddScore);
-		void SetFisherYatesShuffle(u16 nChange);
-		void SetTetNextUpdate(s16* puTetNextPrev,s16* puTetNextPlace);
-		void SetTetNext(void);
-		void SetTetNextAll(void);
-		void SetHold(void);
-		s16 GetCurrentTet(void);
 
 		//! 操作関係の処理
 		u16 uKeyUps;

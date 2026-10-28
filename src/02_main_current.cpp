@@ -138,6 +138,12 @@ int CurrentGames::Reset( void )
 }
 
 
+const int CurrentGames::GetDispRange(void)
+{
+	return nDispRange;
+}
+
+
 /*!
  *  @fn
  *  @brief  スプライトの初期化
@@ -621,6 +627,25 @@ int CurrentGames::CanMoveDown( void )
 }
 
 
+void CurrentGames::SetKeyUps(const u16 uKey)
+{
+	uKeyUps = uKey;
+}
+
+
+void CurrentGames::SetKeyDowns(const u16 uKey)
+{
+	uKeyDowns = uKey;
+}
+
+
+void CurrentGames::SetKeyHelds(const u16 uKey)
+{
+	uKeyHelds = uKey;
+
+}
+
+
 /*!
  *  @fn
  *  @brief  キーの操作 - メイン
@@ -836,6 +861,24 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 		nScore = SCORE_MAX;
 	}
 
+}
+
+
+const int CurrentGames::GetLevel(void)
+{
+	return nLv;
+}
+
+
+const int CurrentGames::GetScoreInc(void)
+{
+	return nScore;
+}
+
+
+const int CurrentGames::GetLines(void)
+{
+	return nLines;
 }
 
 
