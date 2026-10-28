@@ -144,6 +144,7 @@ const int CurrentGames::GetDispRange(void)
 }
 
 
+//! --------------------------------------------------------------------------
 /*!
  *  @fn
  *  @brief  スプライトの初期化
@@ -627,6 +628,7 @@ int CurrentGames::CanMoveDown( void )
 }
 
 
+//! --------------------------------------------------------------------------
 void CurrentGames::SetKeyUps(const u16 uKey)
 {
 	uKeyUps = uKey;
@@ -646,6 +648,7 @@ void CurrentGames::SetKeyHelds(const u16 uKey)
 }
 
 
+//! --------------------------------------------------------------------------
 /*!
  *  @fn
  *  @brief  キーの操作 - メイン
@@ -864,24 +867,47 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 }
 
 
+//! --------------------------------------------------------------------------
+/*!
+ *  @fn
+ *  @brief  
+ *	@return	const int ... 
+ *	@note	
+ *
+ */
 const int CurrentGames::GetLevel(void)
 {
 	return nLv;
 }
 
 
+/*!
+ *  @fn
+ *  @brief  
+ *	@return	const int ... 
+ *	@note	
+ *
+ */
 const int CurrentGames::GetScoreInc(void)
 {
 	return nScore;
 }
 
 
+/*!
+ *  @fn
+ *  @brief  
+ *	@return	const int ... 
+ *	@note	
+ *
+ */
 const int CurrentGames::GetLines(void)
 {
 	return nLines;
 }
 
 
+//! --------------------------------------------------------------------------
 /*!
  *  @fn
  *  @brief  ミノのランダム化
