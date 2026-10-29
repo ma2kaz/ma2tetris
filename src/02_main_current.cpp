@@ -892,7 +892,7 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
 /*!
  *  @fn
  *  @brief  外部への nLv 値アクセス用関数
- *	@return	const int ... 
+ *	@return	const int ... nLv
  *	@note	
  *
  */
@@ -905,7 +905,7 @@ const int CurrentGames::GetLevel(void)
 /*!
  *  @fn
  *  @brief  外部への nScore 値アクセス用関数
- *	@return	const int ... 
+ *	@return	const int ... nScore
  *	@note	
  *
  */
@@ -918,7 +918,7 @@ const int CurrentGames::GetScoreInc(void)
 /*!
  *  @fn
  *  @brief  外部への nLines 値アクセス用関数
- *	@return	const int ... 
+ *	@return	const int ... nLines
  *	@note	
  *
  */
