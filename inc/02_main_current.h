@@ -102,6 +102,13 @@ class CurrentGames /*: public MainGameScene*/
 		void SetKeyDowns(const u16 uKey);
 		void SetKeyHelds(const u16 uKey);
 
+#ifdef _WIN32
+		//! TETCUR
+		const TETCUR TetCur(void);
+
+		//! TETSPACE
+		const TETSPACE TetSpace(void);
+#endif //! _WIN32
 
 	private:
 		//! ゲーム本編の初期化(1 = 初期化実行 / 0 = 初期化はされて、本編を動かせる状態)

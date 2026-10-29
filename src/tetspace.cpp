@@ -367,9 +367,9 @@ void TETSPACE::SetTetSpace(u16 nY, u16 uValue)
  *	@note   座標は左から右に1-10までの範囲(左右に1ビットの壁があるため)
  *
  */
-void TETSPACE::SetCurTetPos(u16 nY, u16 uPosX, u16 uValue)
+void TETSPACE::SetCurTetPos(const u16 nY,const u16 uX,const u16 uValue)
 {
-	u16 uBitPos = 10 - uPosX;
+	u16 uBitPos = 10 - uX;
     u16 uTargetBit = (1 << uBitPos);
 
     if( (uTargetBit & TET_FIELD_MASK) != 0 ){
@@ -393,6 +393,12 @@ void TETSPACE::SetCurTetPos(u16 nY, u16 uPosX, u16 uValue)
         }
 #endif //! ENABLED_NODE
     }
+}
+
+
+void TETSPACE::SetTetSpaceBit(u16 nY,u16 uX,u16 uValue)
+{
+
 }
 
 

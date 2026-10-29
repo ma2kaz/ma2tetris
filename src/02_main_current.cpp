@@ -28,6 +28,24 @@ extern const TETPTN tetpat[ 8 ];
 
 
 //! --------------------------------------------------------------------------
+#ifdef _WIN32
+//! TETCUR
+const TETCUR CurrentGames::TetCur(void)
+{
+	return uCurTet;
+}
+
+
+const TETSPACE CurrentGames::TetSpace(void)
+{
+	return uTetSpace;
+}
+
+
+#endif //! _WIN32
+
+
+//! --------------------------------------------------------------------------
 /*!
  *  @fn
  *  @brief  状態テーブル - ゲーム中の処理
@@ -422,7 +440,7 @@ void CurrentGames::_UpdateLineFilled(void)
 }
 
 
-#define _ULFColor	1
+#define _ULFColor	0
 void CurrentGames::UpdateLineFilled(void)
 {
 #ifdef ENABLED_NODE
@@ -1338,10 +1356,12 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 			if(uCurTet.GetOpsSqure(nOpsY,nOpsX) != 0) {
 //				uTetSpace.uColor[nY][nX].uTet = uColor + 1;
 				uTetSpace.SetTetSpaceColor(nY,nX,uColor + 1,NULL);
+//				uTetSpace.SetTetSpaceBit(nY,nX);
+//				uTetSpace.SetCurTetPos(nY,nX,1);
 #ifdef _WIN32
 #else
-//				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
-				SetOneTile( &lpTblTet, nOpsX, nOpsY, uColor + 1 );
+				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+//				SetOneTile( &lpTblTet, nOpsX, nOpsY, uColor + 1 );
 #endif	//! _WIN32
 			}
 			nOpsX++;
