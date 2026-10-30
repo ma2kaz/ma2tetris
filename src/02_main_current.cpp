@@ -30,13 +30,13 @@ extern const TETPTN tetpat[ 8 ];
 //! --------------------------------------------------------------------------
 #ifdef _WIN32
 //! TETCUR
-const TETCUR CurrentGames::TetCur(void)
+TETCUR CurrentGames::TetCur(void)
 {
 	return uCurTet;
 }
 
 
-const TETSPACE CurrentGames::TetSpace(void)
+TETSPACE CurrentGames::TetSpace(void)
 {
 	return uTetSpace;
 }
@@ -914,7 +914,7 @@ void CurrentGames::SetScoreInc(u32 uAddLine, u32 uAddScore)
  *	@note	
  *
  */
-const int CurrentGames::GetLevel(void)
+int CurrentGames::GetLevel(void)
 {
 	return nLv;
 }
@@ -927,7 +927,7 @@ const int CurrentGames::GetLevel(void)
  *	@note	
  *
  */
-const int CurrentGames::GetScoreInc(void)
+int CurrentGames::GetScoreInc(void)
 {
 	return nScore;
 }
@@ -940,9 +940,33 @@ const int CurrentGames::GetScoreInc(void)
  *	@note	
  *
  */
-const int CurrentGames::GetLines(void)
+int CurrentGames::GetLines(void)
 {
 	return nLines;
+}
+
+
+int CurrentGames::GetTetNext(u16 n)
+{
+	return uTetNext[n];
+}
+
+
+s16 CurrentGames::GetTetNextPlace(void)
+{
+	return uTetNextPlace;
+}
+
+
+int CurrentGames::GetHold(void)
+{
+	return nHold;
+}
+
+
+s16 CurrentGames::GetHoldTet(void)
+{
+	return nHoldTet;
 }
 
 

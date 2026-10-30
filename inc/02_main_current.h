@@ -93,9 +93,13 @@ class CurrentGames /*: public MainGameScene*/
 		void SetTetNextAll(void);
 		void SetHold(void);
 		const int GetDispRange(void);
-		const int GetLevel(void);
-		const int GetScoreInc(void);
-		const int GetLines(void);
+		int GetLevel(void);
+		int GetScoreInc(void);
+		int GetLines(void);
+		int GetTetNext(u16 n);
+		s16 GetTetNextPlace(void);
+		int GetHold(void);
+		s16 GetHoldTet(void);
 		s16 GetCurrentTet(void);
 
 		void SetKeyUps(const u16 uKey);
@@ -104,10 +108,10 @@ class CurrentGames /*: public MainGameScene*/
 
 #ifdef _WIN32
 		//! TETCUR
-		const TETCUR TetCur(void);
+		TETCUR TetCur(void);
 
 		//! TETSPACE
-		const TETSPACE TetSpace(void);
+		TETSPACE TetSpace(void);
 #endif //! _WIN32
 
 	private:
