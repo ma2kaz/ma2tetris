@@ -10,6 +10,7 @@
 #ifdef _WIN32
 //#define _CRT_SECURE_NO_WARNINGS
 //#include <windows.h>
+#include <stdio.h>
 #include <tchar.h>
 #include "debug.h"
 #include "tetriminos_date.h"
