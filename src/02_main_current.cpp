@@ -1313,16 +1313,6 @@ void CurrentGames::DrawTet(u16 uColor)
 
 	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
 		for(nX = 0; nX < 10; nX++){
-#ifdef _WIN32
-			if(	uTetSpace.GetTetSpaceBit(nY,nX) != 0 ){
-				//! 塗りつぶしのタイルを配置する
-
-			}
-			else {
-				//! 空きのタイルを配置する
-
-			}
-#else
 			if(uTetSpace.GetTetSpaceBit(nY,nX) != 0){
 				if(uGray != 0) {
 				}
@@ -1331,16 +1321,20 @@ void CurrentGames::DrawTet(u16 uColor)
 //					mgbalog(DEBUG, str);
 
 //					uTet = uTetNext[uTetNextPrev];
+#ifdef _SDL
+#else
 					SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+#endif	//! _SDL
 				}
 			}
 			else {
 				//! 空きのタイルを配置する
-//				mgbalog(DEBUG, "0");
+#ifdef _SDL
+#else
+				//				mgbalog(DEBUG, "0");
 				SetOneTile( &lpTblTet, nX, nY, 0 );
+#endif	//! _SDL
 			}
-
-#endif //! _WIN32
 		}
 	}
 
@@ -1382,11 +1376,11 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 				uTetSpace.SetTetSpaceColor(nY,nX,uColor + 1,NULL);
 //				uTetSpace.SetTetSpaceBit(nY,nX);
 //				uTetSpace.SetCurTetPos(nY,nX,1);
-#ifdef _WIN32
+#ifdef _SDL
 #else
 				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
 //				SetOneTile( &lpTblTet, nOpsX, nOpsY, uColor + 1 );
-#endif	//! _WIN32
+#endif	//! _SDL
 			}
 			nOpsX++;
 		}
