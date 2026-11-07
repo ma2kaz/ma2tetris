@@ -699,12 +699,14 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uIsUB,s16 uIsNewRot)
 		}
 	}
 
-#ifdef _WIN32
+#if 0
+#ifdef _SDL
 	uSpc = pTetSpace->GetTetSpaceBit(nBaseY,nBaseX);
 	CheckSptTetDebug(p, 0/*uSpc*/);
 	uHit = *pOps;
 	CheckSptTetDebug(p, 1/*uHit*/);
-#endif //! _WIN32
+#endif	//! _SDL
+#endif	//! 
 
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y;nY++) {
 		for( nX = 0; nX < TET_SQUARE_SIZE_X;nX++) {
@@ -736,7 +738,7 @@ s16 TETCUR::CheckSptTet(const TETSPACE& p,s16 uIsLR,s16 uIsUB,s16 uIsNewRot)
  *	@note
  *
  */
-#ifdef _WIN32
+#ifdef _SDL
 s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 {
 	const TETSPACE* pTetSpace = &p;
@@ -802,4 +804,4 @@ s16 TETCUR::CheckSptTetDebug(const TETSPACE& p,int uOut)
 	OutputDebugString(_T("---\n"));
 	return 0;
 }
-#endif //! _WIN32
+#endif //! _SDL
