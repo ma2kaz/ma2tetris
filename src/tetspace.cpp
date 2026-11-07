@@ -327,8 +327,12 @@ u8 TETSPACE::GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const
  *  @param  uGray ... グレー表示(0:通常, 1:グレー)
  *
  */
-void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8* uGray)
+int TETSPACE::SetTetSpaceColor(s16 nY, s16 nX, u8 uTet, u8* uGray)
 {
+	if( (nX < 0) || (nX >= 10) || (nY < 0) || (nY >= TET_SPACE_MAX) ) {
+		return -1; // 範囲外
+	}
+
 	uColor[nY][nX].uTet = uTet;
 	if( uGray != NULL ) {
 		if( *uGray == 0 ) {
@@ -338,6 +342,7 @@ void TETSPACE::SetTetSpaceColor(u16 nY, u16 nX, u8 uTet, u8* uGray)
 			uColor[nY][nX].uGray = 1;
 		}
 	}
+	return 0; // 成功
 }
 
 

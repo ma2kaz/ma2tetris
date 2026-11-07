@@ -793,8 +793,8 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 		uKeys = KEY_UP;
 	}
 
-#ifdef _WIN32
-#else
+//#ifdef _WIN32
+//#else
 	if(uKeyDowns & uKeys){
 		//! 1. 押した瞬間に移動
 		uShouldMove = uKeys;
@@ -812,7 +812,7 @@ s16 CurrentGames::KeyDirectional(const s16 uIsLR,const s16 uIsUB)
 			}
 		}
 	}
-#endif //! _WIN32
+//#endif //! _WIN32
 
 	//! 移動フラグが立っていたら座標を更新
 	if(uShouldMove != 0){
