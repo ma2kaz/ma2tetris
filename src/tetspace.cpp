@@ -212,17 +212,31 @@ void TETSPACE::InsertFront(List *uList,Node *target)
  *	@note	2進数での盤面に対応した処理
  *
  */
-u16 TETSPACE::GetTetSpaceBit(u16 nY,u16 uX) const
+s16 TETSPACE::GetTetSpaceBit( s16 nY, s16 nX) const
 {
-	//! 盤面(10)
-	if( nY < TET_SPACE_MAX) {
-#ifdef ENABLED_NODE
-		return (uSpace[nY].uTet >> (10 - uX)) & 0x1;
-#else
-		return (uSpace[nY] >> (10 - uX)) & 0x1;
-#endif //! ENABLED_NODE
+	s16 nRes = 0;
+//	Color c = *pColor;
+	//! 事前に範囲外の判定
+	if( (nX < 0) || (nX >= 10) || (nY < 0) || (nY >= TET_SPACE_MAX) ) {
+		return -1; // 範囲外
 	}
-	return 0;	//! 盤面外の値は0を返す
+
+	//! 盤面(X:0-9,Y:0-24)
+#ifdef ENABLED_NODE
+	nRes = (uSpace[nY].uTet >> (10 - uX)) & 0x1;
+#else
+	nRes = (uSpace[nY] >> (10 - nX)) & 0x1;
+#endif //! ENABLED_NODE
+/*
+	if( nRes == 0 ) {
+		uColor[nY][nX].uTet = 0;
+	}
+	else {
+	}
+*/
+	//! 色
+//	return uColor[nY][nX].uTet;
+	return nRes;
 }
 
 
@@ -234,14 +248,24 @@ u16 TETSPACE::GetTetSpaceBit(u16 nY,u16 uX) const
  *	@note	
  *
  */
-u16 TETSPACE::GetTetSpaceBitAll(u16 nY) const
+s16 TETSPACE::GetTetSpaceBitAll(/*const*/ s16 nY) const
 {
+	s16 nRes = 0;
+	//! 事前に範囲外の判定
+	if( (nY < 0) || (nY >= TET_SPACE_MAX) ) {
+		return -1; // 範囲外
+	}
+
+	//! 色
+//	uColor[nY][nX]
+
 	//! 左側壁を考慮する
 #ifdef ENABLED_NODE
-	return (uSpace[nY].uTet & TET_FIELD_MASK);
+	nRes = (uSpace[nY].uTet & TET_FIELD_MASK);
 #else
-	return (uSpace[nY] & TET_FIELD_MASK);
+	nRes = (uSpace[nY] & TET_FIELD_MASK);
 #endif //! ENABLED_NODE
+	return nRes;
 }
 
 
@@ -597,7 +621,9 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
  */
 void TETCUR::ToTetSpace(TETSPACE& p) const
 {
-char str[256] = "\0";
+#ifdef _SDL
+	char str[256] = "\0";
+#endif	//! _SDL
 
 	u16 uTet = 0;
 
@@ -613,11 +639,12 @@ char str[256] = "\0";
 				p.SetCurTetPos(nBaseY,nBaseX,1);
 
 				//! 3引数目は、1 からに補正すること
-				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, 0);
+				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, NULL);
+#ifdef _SDL
 
 //sprintf(str, "ToTetSpace:(%d,%d)%d", nX, nY, uTet + 1);
 //mgbalog(DEBUG, str);
-
+#endif	//! _SDL	
 			}
 			nBaseX++;
 		}

@@ -583,14 +583,14 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 int CurrentGames::CheckFall(void)
 {
 	u16 uTet = 3;
-#if _WIN32
+#ifdef _SDL
 #else
 	TBL lpTblBG1 = {
 		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 		.src = (u16*)tetriminosMap,
         .pal = 2				
 	};
-#endif //! _WIN32
+#endif	//! _SDL
 	u16 uColor = 0;
 
 	//! ミノの移動猶予判定
@@ -702,12 +702,12 @@ void CurrentGames::KeyMainGame(void)
 	}
 
 	u16 nRes = 0;
-/*
-	if(nPause == 0){
+	if(nPause == 0) {
+#ifdef _SDL
 		//! 操作の感度を調整する
 		if(nSensitivityCount > (nSensitivity + 1)){
 			nSensitivityCount = 0;
-*/
+#endif	//! _SDL
 			//! ミノの回転と移動の処理
 			if(uKeyDowns & (KEY_A | KEY_B | KEY_RIGHT | KEY_LEFT)){
 				nRes = UpdateFall();
@@ -750,11 +750,11 @@ void CurrentGames::KeyMainGame(void)
 				//! ハードドロップ(一瞬で落とす)
 				KeyDirectional(0,-1);
 			}
-/*
+#ifdef _SDL
 		}
 		nSensitivityCount++;
+#endif	//! _SDL
 	}
-*/
 }
 
 
@@ -943,24 +943,52 @@ int CurrentGames::GetLines(void)
 }
 
 
+/*!
+ *  @fn
+ *  @brief  外部への uTetNext 値アクセス用関数
+ *	@return	const int ... uTetNext
+ *	@note
+ *
+ */
 int CurrentGames::GetTetNext(u16 n)
 {
 	return uTetNext[n];
 }
 
 
+/*!
+ *  @fn
+ *  @brief  外部への uTetNextPlace 値アクセス用関数
+ *	@return	const int ... uTetNextPlace
+ *	@note
+ *
+ */
 s16 CurrentGames::GetTetNextPlace(void)
 {
 	return uTetNextPlace;
 }
 
 
+/*!
+ *  @fn
+ *  @brief  外部への nHold 値アクセス用関数
+ *	@return	const int ... nHold
+ *	@note
+ *
+ */
 int CurrentGames::GetHold(void)
 {
 	return nHold;
 }
 
 
+/*!
+ *  @fn
+ *  @brief  外部への nHoldTet 値アクセス用関数
+ *	@return	const int ... nHoldTet
+ *	@note
+ *
+ */
 s16 CurrentGames::GetHoldTet(void)
 {
 	return nHoldTet;
@@ -1080,10 +1108,11 @@ void CurrentGames::SetTetNext(void)
 		uTetNextPlace++;
 	}
 
-char str[256] = "\0";
+#ifdef _SDL
+	char str[256] = "\0";
 //sprintf(str, "SetTetNext: %d", uTetNextPlace);
 //mgbalog(DEBUG, str);
-
+#endif	//! _SDL
 }
 
 
@@ -1120,10 +1149,11 @@ void CurrentGames::SetHold(void)
 			nHoldTet = uCurTet.nType;
 //			nHoldTet = uTetShp[tetpat[uTetNext[uTetNextPrev]].uBase];
 
-char str[256] = "\0";
+#ifdef _SDL
+			char str[256] = "\0";
 //sprintf(str, "SetHold: %d", nHoldTet);
 //mgbalog(DEBUG, str);
-
+#endif	//! _SDL
 			//! Nextのミノに進む
 			UpdateNext();
 		}
@@ -1170,10 +1200,10 @@ void CurrentGames::DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits
 			else {
 				uRes = 0;
 			}
-#ifdef _WIN32
+#ifdef _SDL
 #else
 			SetOneTile(lpTbl, nBaseX + nTetX, nBaseY + nTetY, uRes);
-#endif //! _WIN32
+#endif	//!_SDL
 		}
 	}
 }
@@ -1207,10 +1237,11 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 
 			uColor = 5;
 
+#ifdef _SDL
 char str[256] = "\0";
 //sprintf(str, "DrawTetHold: %d", uTet);
 //mgbalog(DEBUG, str);
-
+#endif	//! _SDL
 		}
 		else {
 			//! 既に変更した
@@ -1226,10 +1257,11 @@ char str[256] = "\0";
 		//! ホールドが無い場合(表示を消す)
 		nHoldTet = HOLD_NONE;
 
+#ifdef _SDL
 char str[256] = "\0";
 //sprintf(str, "DrawTetHold(*): %d", uTet);
 //mgbalog(DEBUG, str);
-
+#endif	//! _SDL
 		uBits = 0;
 		DrawTetSupport(lpTbl,nBaseX,nBaseY,uBits,0/*uColor*/);
 	}
@@ -1295,22 +1327,24 @@ void CurrentGames::DrawTet(u16 uColor)
 	//! ミノの配置可能範囲を、uTetSpace[ 4 ] から uTetSpace[ 23 ] とする
 
 	//! 
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	TBL lpTblTet = {
 		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 		.src = (u16*)tetriminosMap,
 		.pal = 2
 	};
-#endif //! _WIN32
+#endif	//! _SDL
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
+	Color pColor;
 	u8 uGray = 0;	//! 色(グレー値)
 
 	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
 		for(nX = 0; nX < 10; nX++){
-			if(uTetSpace.GetTetSpaceBit(nY,nX) != 0){
+			if(uTetSpace.GetTetSpaceBit(nY,nX/*,&pColor*/) != 0){
+//				uGray = pColor.uGray;
 				if(uGray != 0) {
 				}
 				else {

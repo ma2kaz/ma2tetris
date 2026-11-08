@@ -78,8 +78,8 @@ typedef struct tagTETSPACE
 	void ExtractNode(List *uList,Node *target);
 	void InsertFront(List *uList,Node *target);
 #endif //! ENABLED_NODE
-	u16  GetTetSpaceBit(u16 nY,u16 uPosX) const;
-	u16  GetTetSpaceBitAll(u16 nY) const;
+	s16  GetTetSpaceBit( s16 nY, s16 nX/*,Color* pColor*/) const;
+	s16  GetTetSpaceBitAll( s16 nY) const;
 	u16  GetTetSpaceGUI(u16 nY,u16 uPosX) const;
 	u16  GetTetSpaceGUIAll(u16 nY) const;
 	u8   GetTetSpaceColor(u16 nY, u16 nX, u8 *uGray) const;
