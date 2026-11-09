@@ -382,193 +382,8 @@ u16 CurrentGames::UpdateFall(void)
 }
 
 
-/*!
- *  @fn
- *  @brief	(BG1)１行すべて揃った場所の削除
- *	@note	行が埋まった場合の処理を、リンクリストを使って実装する
- *			uSpace は、最初に連結順を別の配列で準備する必要がある
- *
- */
-void CurrentGames::_UpdateLineFilled(void)
-{
-/*
-	//! スコア・消去数
-	u32 uTotalScore = 0;
-	u32 uTotalLine = 0;
-
-#ifdef ENABLED_NODE
-	//! ノードの操作
-	uTetSpace.MoveNode();
-#else
-    int nY = 0;
-    int nWriteY = 23; 
-    u16 uBit = 0;
-
-	//! 1. 消さない行だけを、下から順に一時バッファに詰める
-    for (nY = 23; nY >= 0; nY--) {
-        uBit = uTetSpace.GetTetSpaceBitAll(nY);
-		uTetSpace.uColor[nY][0].uTet;
-        if (uBit == TET_FIELD_MASK) {
-			//! 揃っている行はスキップして消去
-
-			//! スコアカウント
-			uTotalScore += 10;
-			uTotalLine += 1;
-            continue;
-		}
-        //! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
-        uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
-	}
-
-	//! 2. 上部に残った空行を初期状態（壁のみ）で埋める
-    while (nWriteY >= 0) {
-        uNewSpace[nWriteY] = TET_FIELD;
-        nWriteY--;
-    }
-
-    //! 3. 一時バッファから元の uSpace へ書き戻す
-    for (nY = 23; nY >= 0; nY--) {
-		// 形状ビットマップの書き戻し
-        uTetSpace.uSpace[nY] = uNewSpace[nY];
-	}
-
-#endif //! ENABLED_NODE
-
-	//! スコア・消去数
-	SetScoreInc(uTotalLine,uTotalScore);
-*/
-}
-
-
-#define _ULFColor	0
-void CurrentGames::UpdateLineFilled(void)
-{
-#ifdef ENABLED_NODE
-	//! ノードの操作
-	uTetSpace.MoveNode();
-#else
-	//! (Function creation by 'Gemini AI')
-    int nX = 0;
-    int nY = 0;
-    int nWriteY = 23; 
-    u16 uBit = 0;
-    u16 uNewSpace[24] = { 0 };				//! [24] を追加しました（0-23行分の作業領域）
-	u8 nSrcColorY = 0;
-	Color uNewColorSpace[24][10] = { 0 };	//! 色管理用の一時バッファ - 画面内24行 × 盤面10列分
-
-	//! スコア・消去数
-	u32 uTotalScore = 0;
-	u32 uTotalLine = 0;
-
-char str[256] = "\0";
-
-    //! 1. 消さない行だけを、下から順に一時バッファに詰める
-    for (nY = 23; nY >= 0; nY--) {
-        uBit = uTetSpace.GetTetSpaceBitAll(nY);
-
-        if (uBit == TET_FIELD_MASK) {
-			//! 揃っている行はスキップして消去
-//sprintf(str, "UpdateLineFilled: %d",nY);
-//mgbalog(DEBUG, str);
-
-			//! スコアカウント
-			uTotalScore += 10;
-			uTotalLine += 1;
-            continue;
-        }
-        //! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
-        uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
-
-#if _ULFColor
-		//! 消さない行の色データ
-		nSrcColorY = nY;
-		for (nX = 0; nX < 10; nX++) {
-            uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet + 1;
-sprintf(str, "UpdateLineFilled: %d",nSrcColorY);
-mgbalog(DEBUG, str);
-        }
-#endif //! uColor
-		nWriteY--;
-    }
-
-    //! 2. 上部に残った空行を初期状態（壁のみ）で埋める
-    while (nWriteY >= 0) {
-        uNewSpace[nWriteY] = TET_FIELD;
-#if _ULFColor
-		//! 新しくできた空行の色を0(透明)にする
-		for(nX = 0;nX < 10;nX++) {
-			uNewColorSpace[nWriteY][nX].uTet = 0;
-		}
-#endif //! uColor
-        nWriteY--;
-    }
-
-    //! 3. 一時バッファから元の uSpace へ書き戻す
-	int nDstColorY = 0;
-//	TCHAR buf[256];
-//	_stprintf_s(buf,_T("nY:%d \n"),nY);
-	for (nY = 23; nY >= 0; nY--) {
-		// 形状ビットマップの書き戻し
-        uTetSpace.uSpace[nY] = uNewSpace[nY];
-#if _ULFColor
-		// 色配列（X:0〜9）への書き戻し
-        nDstColorY = nY;
-        for (nX = 0; nX < 10; nX++) {
-            uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet + 1;
-        }
-#endif //! uColor
-	}
-//	OutputDebugString(buf);
-#endif //! ENABLED_NODE
-
-	//! スコア・消去数
-	SetScoreInc(uTotalLine,uTotalScore);
-
-}
-
-
-/*!
- *  @fn
- *  @brief	盤面側(BG1)にテトを書き込む
- *  @note   UpdateNext関数の前に呼び出す
- *
- */
-void CurrentGames::UpdateConfirm(void)
-{
-	//! Spt -> BG1 に書き込む(場所)
-	uCurTet.ToTetSpace(uTetSpace);
-
-}
-
-
-/*!
- *  @fn
- *  @brief	次のテトに変更
- *  @note   動かしているテトが既に盤面にあるテトで動かせなくなり
- *			次のテトを準備する時に UpdateNext関数を使う
- *
- */
-void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
-{
-	//! 初期化 - ミノ衝突後の移動猶予時間(FPS単位)
-	nMovingPeriod = TET_MOVING_PERIOD;
-
-	//! 次のテトに変更
-	SetTetNext();
-
-	uCurTet.pOps = uCurTet.SetOps(uTetNext[uTetNextPlace],0);
-
-	//! Debug: -> TET_PTN*/
-	uCurTet.nTet.uBase = uTetNext[uTetNextPlace];
-
-	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
-	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
-
-	//! ミノ(BG1側)の状態更新
-//	UpdateFall();
-}
-
-
+//! --------------------------------------------------------------------------
+//! TODO: Issues #10 - ミノの色について関係の関数
 /*!
  *  @fn
  *  @brief  ミノの衝突判定
@@ -594,7 +409,7 @@ int CurrentGames::CheckFall(void)
 	u16 uColor = 0;
 
 	//! ミノの移動猶予判定
-	if(CanMoveDown() == 0) {
+	if( CanMoveDown() == 0 ) {
 		//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
 		//! 盤面側(BG1)にテトを書き込む
 		UpdateConfirm();
@@ -643,6 +458,192 @@ int CurrentGames::CanMoveDown( void )
 		}
 	}
     return nRes;
+}
+
+
+/*!
+ *  @fn
+ *  @brief	盤面側(BG1)にテトを書き込む
+ *  @note   UpdateNext関数の前に呼び出す
+ *
+ */
+void CurrentGames::UpdateConfirm(void)
+{
+	//! Spt -> BG1 に書き込む(場所)
+	uCurTet.ToTetSpace(uTetSpace);
+}
+
+
+/*!
+ *  @fn
+ *  @brief	(BG1)１行すべて揃った場所の削除
+ *	@note	行が埋まった場合の処理を、リンクリストを使って実装する
+ *			uSpace は、最初に連結順を別の配列で準備する必要がある
+ *
+ */
+void CurrentGames::_UpdateLineFilled(void)
+{
+	/*
+		//! スコア・消去数
+		u32 uTotalScore = 0;
+		u32 uTotalLine = 0;
+
+	#ifdef ENABLED_NODE
+		//! ノードの操作
+		uTetSpace.MoveNode();
+	#else
+		int nY = 0;
+		int nWriteY = 23;
+		u16 uBit = 0;
+
+		//! 1. 消さない行だけを、下から順に一時バッファに詰める
+		for (nY = 23; nY >= 0; nY--) {
+			uBit = uTetSpace.GetTetSpaceBitAll(nY);
+			uTetSpace.uColor[nY][0].uTet;
+			if (uBit == TET_FIELD_MASK) {
+				//! 揃っている行はスキップして消去
+
+				//! スコアカウント
+				uTotalScore += 10;
+				uTotalLine += 1;
+				continue;
+			}
+			//! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
+			uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
+		}
+
+		//! 2. 上部に残った空行を初期状態（壁のみ）で埋める
+		while (nWriteY >= 0) {
+			uNewSpace[nWriteY] = TET_FIELD;
+			nWriteY--;
+		}
+
+		//! 3. 一時バッファから元の uSpace へ書き戻す
+		for (nY = 23; nY >= 0; nY--) {
+			// 形状ビットマップの書き戻し
+			uTetSpace.uSpace[nY] = uNewSpace[nY];
+		}
+
+	#endif //! ENABLED_NODE
+
+		//! スコア・消去数
+		SetScoreInc(uTotalLine,uTotalScore);
+	*/
+}
+
+
+#define _ULFColor	0
+void CurrentGames::UpdateLineFilled(void)
+{
+#ifdef ENABLED_NODE
+	//! ノードの操作
+	uTetSpace.MoveNode();
+#else
+	//! (Function creation by 'Gemini AI')
+	int nX = 0;
+	int nY = 0;
+	int nWriteY = 23;
+	u16 uBit = 0;
+	u16 uNewSpace[24] = {0};				//! [24] を追加しました（0-23行分の作業領域）
+	u8 nSrcColorY = 0;
+	Color uNewColorSpace[24][10] = {0};	//! 色管理用の一時バッファ - 画面内24行 × 盤面10列分
+
+	//! スコア・消去数
+	u32 uTotalScore = 0;
+	u32 uTotalLine = 0;
+
+	char str[256] = "\0";
+
+	//! 1. 消さない行だけを、下から順に一時バッファに詰める
+	for(nY = 23; nY >= 0; nY--) {
+		uBit = uTetSpace.GetTetSpaceBitAll(nY);
+
+		if(uBit == TET_FIELD_MASK) {
+			//! 揃っている行はスキップして消去
+//sprintf(str, "UpdateLineFilled: %d",nY);
+//mgbalog(DEBUG, str);
+
+			//! スコアカウント
+			uTotalScore += 10;
+			uTotalLine += 1;
+			continue;
+		}
+		//! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
+		uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
+
+#if _ULFColor
+		//! 消さない行の色データ
+		nSrcColorY = nY;
+		for(nX = 0; nX < 10; nX++) {
+			uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet + 1;
+			sprintf(str,"UpdateLineFilled: %d",nSrcColorY);
+			mgbalog(DEBUG,str);
+		}
+#endif //! uColor
+		nWriteY--;
+	}
+
+	//! 2. 上部に残った空行を初期状態（壁のみ）で埋める
+	while(nWriteY >= 0) {
+		uNewSpace[nWriteY] = TET_FIELD;
+#if _ULFColor
+		//! 新しくできた空行の色を0(透明)にする
+		for(nX = 0;nX < 10;nX++) {
+			uNewColorSpace[nWriteY][nX].uTet = 0;
+		}
+#endif //! uColor
+		nWriteY--;
+	}
+
+	//! 3. 一時バッファから元の uSpace へ書き戻す
+	int nDstColorY = 0;
+	//	TCHAR buf[256];
+	//	_stprintf_s(buf,_T("nY:%d \n"),nY);
+	for(nY = 23; nY >= 0; nY--) {
+		// 形状ビットマップの書き戻し
+		uTetSpace.uSpace[nY] = uNewSpace[nY];
+#if _ULFColor
+		// 色配列（X:0〜9）への書き戻し
+		nDstColorY = nY;
+		for(nX = 0; nX < 10; nX++) {
+			uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet + 1;
+		}
+#endif //! uColor
+	}
+	//	OutputDebugString(buf);
+#endif //! ENABLED_NODE
+
+	//! スコア・消去数
+	SetScoreInc(uTotalLine,uTotalScore);
+
+}
+
+
+/*!
+ *  @fn
+ *  @brief	次のテトに変更
+ *  @note   動かしているテトが既に盤面にあるテトで動かせなくなり
+ *			次のテトを準備する時に UpdateNext関数を使う
+ *
+ */
+void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
+{
+	//! 初期化 - ミノ衝突後の移動猶予時間(FPS単位)
+	nMovingPeriod = TET_MOVING_PERIOD;
+
+	//! 次のテトに変更
+	SetTetNext();
+
+	uCurTet.pOps = uCurTet.SetOps(uTetNext[uTetNextPlace],0);
+
+	//! Debug: -> TET_PTN*/
+	uCurTet.nTet.uBase = uTetNext[uTetNextPlace];
+
+	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
+	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
+
+	//! ミノ(BG1側)の状態更新
+//	UpdateFall();
 }
 
 
