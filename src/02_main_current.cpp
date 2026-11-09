@@ -140,11 +140,11 @@ int CurrentGames::Reset( void )
 	nDispRange = VERTOUTSIDE;  //! 表示範囲の開始位置(Y:4からスタートするため)
 
 	//! ガイドラインスタイルの初期化
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	gravity = fixTable[0];    //! 重力テーブル(fixGravityTable)のLv.1が初期値
 	fallAccum = Fixed(0,0);  //! 落下量の蓄積を初期化
-#endif //! _WIN32
+#endif //! _SDL
 
 	//! 最初のミノ作成
 	InitTetSpt();
@@ -251,14 +251,14 @@ void CurrentGames::InitTetField( void )
 void CurrentGames::InitTetFieldColor(void)
 {
 	//! 初期状態(ミノの色)
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	TBL lpTblTet = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
         .src = (u16*)tetriminosMap,
         .pal = 2
     };
-#endif //! _WIN32
+#endif //! _SDL
 	s16 nX = 0;
 	s16 nY = 0;
 	s16 nBaseY = VERTOUTSIDE;
@@ -267,7 +267,7 @@ void CurrentGames::InitTetFieldColor(void)
 
 	for(nY = 0; nY < 20; nY++){
 		for(nX = 0; nX < 10; nX++){
-#ifdef _WIN32
+#ifdef _SDL
 			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
 				uTetSpace.uColor[nY][nX].uTet = uColor + 1;
 			}
@@ -283,7 +283,7 @@ void CurrentGames::InitTetFieldColor(void)
 				uTetSpace.uColor[nY][nX].uTet = 0; 
 				SetOneTile( &lpTblTet, nX, nY, 0 );
 			}
-#endif //! _WIN32
+#endif //! _SDL
 		}
 		nBaseY++;
 	}
@@ -483,52 +483,52 @@ void CurrentGames::UpdateConfirm(void)
  */
 void CurrentGames::_UpdateLineFilled(void)
 {
-	/*
-		//! スコア・消去数
-		u32 uTotalScore = 0;
-		u32 uTotalLine = 0;
+/*
+	//! スコア・消去数
+	u32 uTotalScore = 0;
+	u32 uTotalLine = 0;
 
-	#ifdef ENABLED_NODE
-		//! ノードの操作
-		uTetSpace.MoveNode();
-	#else
-		int nY = 0;
-		int nWriteY = 23;
-		u16 uBit = 0;
+#ifdef ENABLED_NODE
+	//! ノードの操作
+	uTetSpace.MoveNode();
+#else
+	int nY = 0;
+	int nWriteY = 23;
+	u16 uBit = 0;
 
-		//! 1. 消さない行だけを、下から順に一時バッファに詰める
-		for (nY = 23; nY >= 0; nY--) {
-			uBit = uTetSpace.GetTetSpaceBitAll(nY);
-			uTetSpace.uColor[nY][0].uTet;
-			if (uBit == TET_FIELD_MASK) {
-				//! 揃っている行はスキップして消去
+	//! 1. 消さない行だけを、下から順に一時バッファに詰める
+	for (nY = 23; nY >= 0; nY--) {
+		uBit = uTetSpace.GetTetSpaceBitAll(nY);
+		uTetSpace.uColor[nY][0].uTet;
+		if (uBit == TET_FIELD_MASK) {
+			//! 揃っている行はスキップして消去
 
-				//! スコアカウント
-				uTotalScore += 10;
-				uTotalLine += 1;
-				continue;
-			}
-			//! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
-			uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
+			//! スコアカウント
+			uTotalScore += 10;
+			uTotalLine += 1;
+			continue;
 		}
+		//! 残る行を下から順に詰めていく（間に消える行があっても正しく詰まります）
+		uNewSpace[nWriteY] = uTetSpace.uSpace[nY];
+	}
 
-		//! 2. 上部に残った空行を初期状態（壁のみ）で埋める
-		while (nWriteY >= 0) {
-			uNewSpace[nWriteY] = TET_FIELD;
-			nWriteY--;
-		}
+	//! 2. 上部に残った空行を初期状態（壁のみ）で埋める
+	while (nWriteY >= 0) {
+		uNewSpace[nWriteY] = TET_FIELD;
+		nWriteY--;
+	}
 
-		//! 3. 一時バッファから元の uSpace へ書き戻す
-		for (nY = 23; nY >= 0; nY--) {
-			// 形状ビットマップの書き戻し
-			uTetSpace.uSpace[nY] = uNewSpace[nY];
-		}
+	//! 3. 一時バッファから元の uSpace へ書き戻す
+	for (nY = 23; nY >= 0; nY--) {
+		// 形状ビットマップの書き戻し
+		uTetSpace.uSpace[nY] = uNewSpace[nY];
+	}
 
-	#endif //! ENABLED_NODE
+#endif //! ENABLED_NODE
 
-		//! スコア・消去数
-		SetScoreInc(uTotalLine,uTotalScore);
-	*/
+	//! スコア・消去数
+	SetScoreInc(uTotalLine,uTotalScore);
+*/
 }
 
 
@@ -1382,14 +1382,14 @@ void CurrentGames::DrawTet(u16 uColor)
 void CurrentGames::DrawTetUpdated(u16 uColor)
 {
 	//! 
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	TBL lpTblTet = {
 		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 		.src = (u16*)tetriminosMap,
 		.pal = 2
 	};
-#endif //! _WIN32
+#endif //! _SDL
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
@@ -1424,7 +1424,7 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 /*
 void CurrentGames::DrawTet(void)
 {
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	TBL lpTblTet = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
@@ -1462,7 +1462,7 @@ mgbalog(DEBUG, str);
 		}
 //		nBaseY++;
 	}
-#endif //! _WIN32
+#endif //! _SDL
 }
 */
 
@@ -1475,11 +1475,11 @@ mgbalog(DEBUG, str);
 void CurrentGames::DrawTetSpt(void)
 {
 	//! TODO: スプライトの初期値関連の記述は InitTetSpt関数 に移動する
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	OAMRNG oamRngTet;
     oamRngTet.start = 12;   //! ミノのスプライトの開始番号
-#endif //! _WIN32
+#endif //! _SDL
 
     //! nBaseX, nBaseY はスプライト値なので、nCurTetPos(座標(X:0から9))は、拡大(8倍)する
     //! ミノの基準X座標(左側X:0 →  9:右側X)
@@ -1500,12 +1500,12 @@ void CurrentGames::DrawTetSpt(void)
 	//! ミノの形状を取得する
 	u16 uBits = 0;
 	u16 nColor = 4;
-#ifdef _WIN32
+#ifdef _SDL
 	nColor = 4 * tetpat[uCurTet.nTet.uColor].uColor;
 #else
 //	nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
 	nColor = oamRngTet.start + (4 * tetpat[uTetNextPrev].uColor);
-#endif //! _WIN32
+#endif //! _SDL
 //char str[256] = "\0";
 //sprintf(str, "DrawTetSpt: %d", nColor);
 //mgbalog(DEBUG, str);
@@ -1523,11 +1523,11 @@ void CurrentGames::DrawTetSpt(void)
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 //			uBits = *uCurTet.pOps;
 			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
-#ifdef _WIN32
+#ifdef _SDL
 #else
 				SetOAM_Disable( nColor + nSptCount, SPT_VISIBLE );
 				SetOAM_Move( nColor + nSptCount, nPos.x, nPos.y );
-#endif //! _WIN32
+#endif //! _SDL
 				if( nSptCount == TET_SRT_MAX ) {
 					break;
 				}
@@ -1551,7 +1551,7 @@ void CurrentGames::DrawTetSpt(void)
  */
 void CurrentGames::DrawPause( void )
 {
-#ifdef _WIN32
+#ifdef _SDL
 #else
 	TBL lpTbl = {
         .dst = (u16*)SCREEN_BASE_BLOCK(MAP00),
@@ -1571,7 +1571,7 @@ void CurrentGames::DrawPause( void )
         SetTileASCII( &lpTbl, "     " );
         nPause = 0;
     }
-#endif //! _WIN32
+#endif //! _SDL
 
 }
 
