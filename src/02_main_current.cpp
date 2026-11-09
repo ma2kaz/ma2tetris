@@ -236,8 +236,8 @@ void CurrentGames::InitTetField( void )
 	}
 
 	//! 初期状態(ミノの色)
-//	InitTetFieldColor();
-	DrawTet( 7 );
+	InitTetFieldColor();
+//	DrawTet( 7 );
 	
 }
 
@@ -532,7 +532,7 @@ void CurrentGames::_UpdateLineFilled(void)
 }
 
 
-#define _ULFColor	0
+#define _ULFColor	1
 void CurrentGames::UpdateLineFilled(void)
 {
 #ifdef ENABLED_NODE
@@ -576,8 +576,8 @@ void CurrentGames::UpdateLineFilled(void)
 		nSrcColorY = nY;
 		for(nX = 0; nX < 10; nX++) {
 			uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet + 1;
-			sprintf(str,"UpdateLineFilled: %d",nSrcColorY);
-			mgbalog(DEBUG,str);
+//sprintf(str,"UpdateLineFilled: %d",nSrcColorY);
+//mgbalog(DEBUG,str);
 		}
 #endif //! uColor
 		nWriteY--;
@@ -641,6 +641,9 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 
 	uCurTet.nPos.x = TET_CUR_X; //CNTPOS_X;
 	uCurTet.nPos.y = TET_CUR_Y; //VERTOUTSIDE;
+
+	//! 動かしているミノの色
+//	uCurTet.uColor;
 
 	//! ミノ(BG1側)の状態更新
 //	UpdateFall();
