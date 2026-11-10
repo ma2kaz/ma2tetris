@@ -236,8 +236,8 @@ void CurrentGames::InitTetField( void )
 	}
 
 	//! 初期状態(ミノの色)
-	InitTetFieldColor();
-//	DrawTet( 7 );
+//	InitTetFieldColor();
+	DrawTet( 7 );
 	
 }
 
@@ -265,11 +265,11 @@ void CurrentGames::InitTetFieldColor(void)
 	u16 uRes = 0;
 	u16 uColor = 7;
 
-	for(nY = 0; nY < 20; nY++){
+	for(nY = 0; nY < 24; nY++){
 		for(nX = 0; nX < 10; nX++){
 #ifdef _SDL
 			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
-				uTetSpace.uColor[nY][nX].uTet = uColor + 1;
+				uTetSpace.uColor[nY][nX].uTet = uColor + 0;
 			}
 			else {
 				uTetSpace.uColor[nY][nX].uTet = 0;
@@ -1342,7 +1342,6 @@ void CurrentGames::DrawTet(u16 uColor)
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
-	Color pColor;
 	u8 uGray = 0;	//! 色(グレー値)
 
 	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
@@ -1355,6 +1354,8 @@ void CurrentGames::DrawTet(u16 uColor)
 //					sprintf(str, "== uTet: X:%d Y:%d", nX, nY);
 //					mgbalog(DEBUG, str);
 
+					//! ミノがある壁の色
+					uTetSpace.uColor[nY][nX].uTet = uColor;
 //					uTet = uTetNext[uTetNextPrev];
 #ifdef _SDL
 #else
