@@ -410,12 +410,14 @@ int CurrentGames::CheckFall(void)
 
 	//! ミノの移動猶予判定
 	if( CanMoveDown() == 0 ) {
+
 		//! 移動猶予がない場合は、テトを盤面に固定する処理を行う
 		//! 盤面側(BG1)にテトを書き込む
 		UpdateConfirm();
 
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
 		uColor = GetCurrentTet();
+
 #if 0
 		DrawTet(uColor);
 #else
@@ -424,10 +426,12 @@ int CurrentGames::CheckFall(void)
 
 		//! 消去する行の判定
 		UpdateLineFilled();
+
 #if 1
 		//! 次のテトに変更
 		UpdateNext();
 #endif //! 一時的の無効
+
 		return 2;
 	}
 	else {
@@ -575,7 +579,8 @@ void CurrentGames::UpdateLineFilled(void)
 		//! 消さない行の色データ
 		nSrcColorY = nY;
 		for(nX = 0; nX < 10; nX++) {
-			uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet + 1;
+//			uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet + 1;
+			uNewColorSpace[nWriteY][nX].uTet = uTetSpace.uColor[nSrcColorY][nX].uTet;
 //sprintf(str,"UpdateLineFilled: %d",nSrcColorY);
 //mgbalog(DEBUG,str);
 		}
@@ -606,7 +611,8 @@ void CurrentGames::UpdateLineFilled(void)
 		// 色配列（X:0〜9）への書き戻し
 		nDstColorY = nY;
 		for(nX = 0; nX < 10; nX++) {
-			uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet + 1;
+//			uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet + 1;
+			uTetSpace.uColor[nDstColorY][nX].uTet = uNewColorSpace[nY][nX].uTet;
 		}
 #endif //! uColor
 	}
@@ -1373,7 +1379,6 @@ void CurrentGames::DrawTet(u16 uColor)
 			}
 		}
 	}
-
 }
 
 

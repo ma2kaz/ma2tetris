@@ -173,13 +173,13 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! ガイドラインスタイルで使用する変数 ------------------------------
 		//! 現在(Lv毎に設定された値)の重力
-#ifdef _WIN32
+#ifdef _SDL
 #else
 		Fixed gravity = fixTable[ 0 ];      //! 重力テーブル(fixGravityTable)のLv.1が初期値
 
 		//! 落下量の蓄積
 		Fixed fallAccum = 0;                //! 小数点以下も含めた落下量
-#endif //! _WIN32
+#endif //! _SDL
 
 		//! 操作関係の処理
 		u16 uKeyUps;
