@@ -237,7 +237,7 @@ void CurrentGames::InitTetField( void )
 
 	//! 初期状態(ミノの色)
 //	InitTetFieldColor();
-	DrawTet( 7 );
+	DrawTet( 8 );
 	
 }
 
@@ -276,8 +276,8 @@ void CurrentGames::InitTetFieldColor(void)
 			}
 #else
 			if(uTetSpace.GetTetSpaceBit(nBaseY,nX) != 0){
-				uTetSpace.uColor[nY][nX].uTet = uColor + 1; 
-				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+				uTetSpace.uColor[nY][nX].uTet = uColor; 
+				SetOneTile( &lpTblTet, nX, nY, uColor );
 			}
 			else {
 				uTetSpace.uColor[nY][nX].uTet = 0; 
@@ -418,14 +418,18 @@ int CurrentGames::CheckFall(void)
 		//! TODO: 消去前でないと、ミノの形が参照元と違ってしまう場合がある
 		uColor = GetCurrentTet();
 
+		//! 消去する行の判定
+		UpdateLineFilled();
+
 #if 0
 		DrawTet(uColor);
 #else
-		DrawTetUpdated(uColor);
+		DrawTetUpdated(/*uColor*/);
 #endif //! 
-
-		//! 消去する行の判定
-		UpdateLineFilled();
+//char str[256] = "\0";
+//sprintf(str, "DrawTetReview:" );
+//mgbalog(DEBUG, str);
+		DrawTetReview();
 
 #if 1
 		//! 次のテトに変更
@@ -618,6 +622,7 @@ void CurrentGames::UpdateLineFilled(void)
 	}
 	//	OutputDebugString(buf);
 #endif //! ENABLED_NODE
+	DrawTetReview();
 
 	//! スコア・消去数
 	SetScoreInc(uTotalLine,uTotalScore);
@@ -1298,7 +1303,7 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 			uTetNextPlace -= (TET_NEXT_SHUFFLE - nNextNum);
 		}
 		uBits = uTetShp[ tetpat[uTetNext[uTetNextPlace + nNextNum]].uBase ];
-		uColor = tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor + 1;
+		uColor = tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor;
 
 		//! DrawTetSupport でミノの形状を描画する
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uBits, uColor);
@@ -1365,7 +1370,7 @@ void CurrentGames::DrawTet(u16 uColor)
 //					uTet = uTetNext[uTetNextPrev];
 #ifdef _SDL
 #else
-					SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+					SetOneTile( &lpTblTet, nX, nY, uColor );
 #endif	//! _SDL
 				}
 			}
@@ -1386,9 +1391,10 @@ void CurrentGames::DrawTet(u16 uColor)
  *  @fn
  *  @brief  画面にゲーム中のミノを描画する・状態の変化処理を行う関数
  *	@param	u16 uColor ... ミノの色値(0:透明, 1以降は色値)
+ *	@note	
  *
  */
-void CurrentGames::DrawTetUpdated(u16 uColor)
+void CurrentGames::DrawTetUpdated(void)
 {
 	//! 
 #ifdef _SDL
@@ -1402,6 +1408,7 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
+	u16 uColor = 0;
 	s16 nOpsX = 0;
 	s16 nOpsY = 0;
 	POINTS	size;
@@ -1414,12 +1421,15 @@ void CurrentGames::DrawTetUpdated(u16 uColor)
 		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
 			if(uCurTet.GetOpsSqure(nOpsY,nOpsX) != 0) {
 //				uTetSpace.uColor[nY][nX].uTet = uColor + 1;
-				uTetSpace.SetTetSpaceColor(nY,nX,uColor + 1,NULL);
+
+				uTetSpace.SetTetSpaceColor(nY,nX,uColor,NULL);
+//				uTetSpace.GetTetSpaceColor(nY,nX,uColor,NULL);
+
 //				uTetSpace.SetTetSpaceBit(nY,nX);
 //				uTetSpace.SetCurTetPos(nY,nX,1);
 #ifdef _SDL
 #else
-				SetOneTile( &lpTblTet, nX, nY, uColor + 1 );
+				SetOneTile( &lpTblTet, nX, nY, uColor );
 //				SetOneTile( &lpTblTet, nOpsX, nOpsY, uColor + 1 );
 #endif	//! _SDL
 			}
@@ -1474,6 +1484,48 @@ mgbalog(DEBUG, str);
 #endif //! _SDL
 }
 */
+
+
+/*!
+ *  @fn
+ *  @brief  画面にゲーム中のミノの描画差分を確認の関数
+ *	@note	
+ *
+ */
+void CurrentGames::DrawTetReview(void)
+{
+#ifdef _SDL
+#else
+	TBL lpTblTet = {
+		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+		.src = (u16*)tetriminosMap,
+		.pal = 2
+	};
+#endif //! _SDL
+
+	//! TODO: ★ミノの色に関係する部分
+	u16 nX, nY;
+	s16 nColor = 0;
+	POINTS nOps = {0,0};
+
+//char str[256] = "\0";
+//sprintf(str, "DrawTetReview:" );
+//mgbalog(DEBUG, str);
+	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
+		nOps.x = 0;
+		for(nX = 0; nX < 10; nX++) {
+			if( uTetSpace.GetTetSpaceBit(nY,nX) == 0 ) {
+				uTetSpace.SetTetSpaceColor(nY,nX,0,NULL);
+				nColor = 0;
+			}
+			else {
+				nColor = uTetSpace.GetTetSpaceColor(nY,nX,NULL);
+			}
+			SetOneTile( &lpTblTet, nX, nY, nColor );
+		}
+	}
+}
+
 
 /*!
  *  @fn

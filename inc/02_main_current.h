@@ -58,7 +58,8 @@ class CurrentGames /*: public MainGameScene*/
 
 		//! 画面にゲーム中の情報を描画する関数類
 		void DrawTet(u16 uColor);
-		void DrawTetUpdated(u16 uColor);
+		void DrawTetUpdated(void/*u16 uColor*/);
+		void DrawTetReview(void);
 		void DrawTetSpt(void);              //! 操作しているミノ(スプライト描画)を描画する関数
 		void DrawTetSupport(LPTBL lpTbl, s16 nBaseX, s16 nBaseY, u16 uBits, u16 uColor);	//! 補助情報(共通部分)
 		void DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY);		//! Hold
