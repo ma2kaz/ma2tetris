@@ -1521,7 +1521,10 @@ void CurrentGames::DrawTetReview(void)
 			else {
 				nColor = uTetSpace.GetTetSpaceColor(nY,nX,NULL);
 			}
+#ifdef _SDL
+#else
 			SetOneTile( &lpTblTet, nX, nY, nColor );
+#endif //! _SDL
 		}
 	}
 }
