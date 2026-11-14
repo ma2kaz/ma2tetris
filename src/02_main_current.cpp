@@ -1183,6 +1183,9 @@ void CurrentGames::SetHold(void)
 			uTetNext[uTetNextPrev] = uCurTet.nType;
 //			uCurTet.nTet.uBase = uTetNext[uTetNextPrev];
 		}
+		uCurTet.nPos.x = TET_CUR_X;
+		uCurTet.nPos.y = TET_CUR_Y;
+
 		nHold = 1;	//! ホールド機能を使った
 	}
 	else {
@@ -1247,10 +1250,12 @@ void CurrentGames::DrawTetHold(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 
 		if( nHold == 0 ) {
 			//! まだ変更していない
+			//! TODO: 表示する色の番号を+1する
 			uCurTet.uColor.uTet = nHoldTet;
+//			uCurTet.uColor.uTet = 0;
 			uCurTet.uColor.uGray = 0;			//! ミノの形に限らずグレーにする
 
-			uColor = 5;
+			uColor = nHoldTet;// + 1;
 
 #ifdef _SDL
 char str[256] = "\0";
@@ -1261,7 +1266,7 @@ char str[256] = "\0";
 		else {
 			//! 既に変更した
 			uCurTet.uColor.uGray = 1;
-			uColor = /*uCurTet.*/1;			//! ミノの形に限らずグレーにする
+			uColor = /*uCurTet.*/7 + 1;			//! ミノの形に限らずグレーにする
 		}
 
 		//! DrawTetSupportでは、uBitsは ミノの形状 として使われる
@@ -1303,7 +1308,8 @@ void CurrentGames::DrawTetNext(LPTBL lpTbl, s16 nBaseX, s16 nBaseY)
 			uTetNextPlace -= (TET_NEXT_SHUFFLE - nNextNum);
 		}
 		uBits = uTetShp[ tetpat[uTetNext[uTetNextPlace + nNextNum]].uBase ];
-		uColor = tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor;
+		//! TODO: 表示する色の番号を+1する
+		uColor = tetpat[uTetNext[uTetNextPlace + nNextNum]].uColor + 1;
 
 		//! DrawTetSupport でミノの形状を描画する
 		DrawTetSupport(lpTbl, nBaseX, nBaseY, uBits, uColor);
@@ -1564,15 +1570,12 @@ void CurrentGames::DrawTetSpt(void)
 	//! ミノの形状を取得する
 	u16 uBits = 0;
 	u16 nColor = 4;
+	//! TODO: Sptは表示する色の番号を+1する
 #ifdef _SDL
 	nColor = 4 * tetpat[uCurTet.nTet.uColor].uColor;
 #else
-//	nColor = oamRngTet.start + (4 * tetpat[uCurTet.nTet.uColor].uColor);
-	nColor = oamRngTet.start + (4 * tetpat[uTetNextPrev].uColor);
+	nColor = oamRngTet.start + (4 * (uTetNext[uTetNextPrev]));
 #endif //! _SDL
-//char str[256] = "\0";
-//sprintf(str, "DrawTetSpt: %d", nColor);
-//mgbalog(DEBUG, str);
 
 	//! ミノの形と回転状態
 	//! ※ ここで使われるのは uTetNextPrev である
@@ -1580,6 +1583,10 @@ void CurrentGames::DrawTetSpt(void)
 	uCurTet.SetOpsType(uTetNext[uTetNextPrev]);
 	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
 	uBits = *uCurTet.pOps;
+
+//char str[256] = "\0";
+//sprintf(str, "DrawTetSpt: %d,%d", nColor,uTetNext[uTetNextPrev] );
+//mgbalog(DEBUG, str);
 
 	//! ミノの形状をスプライトで描画する
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
