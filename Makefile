@@ -220,7 +220,8 @@ soundbank.bin soundbank.h:	$(AUDIOFILES)
 # With matching grit-file
 %.s %.h	: %.png #%.grit
 	@echo "grit 1"
-	$(GRIT) $< -gt -gB4 -m -ps 0 $(<D)/$(notdir $(<D)).grit
+	$(GRIT) $< -gt -gB4 -mRtpf -mLs $(<D)/$(notdir $(<D)).grit
+#	$(GRIT) $< -gt -gB4 -m -ps 0 $(<D)/$(notdir $(<D)).grit
 #	$(GRIT) $< -gt -gB4 -m -mR4 -p6
 
 font_%.s font_%.h	: font_%.png

@@ -162,6 +162,7 @@ void MainGameScene::Init_BGx(void)
 
         // タイル
         dmaCopy( tetriminosTiles, CHAR_BASE_BLOCK(1), tetriminosTilesLen );
+		currentGames.SetBG1TileBase(1);
 
         // マップをクリア
         dmaCopy( tetriminosMap, SCREEN_BASE_BLOCK(MAP01), tetriminosMapLen );

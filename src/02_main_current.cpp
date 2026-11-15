@@ -91,7 +91,8 @@ int CurrentGames::GameProc(void)
 			DrawTetSpt();
 
 			//! 消去する行
-			
+			//! TODO: Hoid発生時の処理
+			DrawTetReview();
 		}
 	}
 	return nRes;
@@ -236,8 +237,10 @@ void CurrentGames::InitTetField( void )
 	}
 
 	//! 初期状態(ミノの色)
+	u16 uTet = 0;
+	uTet = GetBG1TileBase() + 7/*色:Gray*/;
 //	InitTetFieldColor();
-	DrawTet( 8 );
+	DrawTet( uTet );
 	
 }
 
@@ -429,7 +432,7 @@ int CurrentGames::CheckFall(void)
 //char str[256] = "\0";
 //sprintf(str, "DrawTetReview:" );
 //mgbalog(DEBUG, str);
-		DrawTetReview();
+//		DrawTetReview();
 
 #if 1
 		//! 次のテトに変更
@@ -662,6 +665,33 @@ void CurrentGames::UpdateNext(void /*s16 nAbsX, s16 nCheckY*/)
 
 
 //! --------------------------------------------------------------------------
+//! BG1 - ミノの画像がある場所の先頭
+u16 CurrentGames::SetBG1TileBase(u16 uTileBase )
+{
+	//! tetriminosTiles
+	//! CHAR_BASE_BLOCK(1)
+
+    // マップ
+    //! dmaCopy( tetriminosMap, SCREEN_BASE_BLOCK(MAP01)
+//	SetBG1TileBase(1);
+    //! タイルは1行に32個までしか配置できないため、
+    //! マップの幅を32で割った値を元にコピー先のアドレスを計算する
+/*
+    TetTbl.dst[(TetTbl.dstY + TetTbl.y) * 32 + (TetTbl.dstX + TetTbl.x)] =
+        uTileBase | CHAR_PALETTE(TetTbl.pal);
+*/
+	return 1;
+}
+
+
+u16 CurrentGames::GetBG1TileBase(void)
+{
+	return 1;
+//    return TetTbl.tileID;
+}
+
+
+
 /*!
  *  @fn
  *  @brief  外部からの uKeyUps 値引き継ぎ用関数
@@ -1152,6 +1182,14 @@ void CurrentGames::SetTetNextAll(void)
  */
 void CurrentGames::SetHold(void)
 {
+#ifdef _SDL
+#else
+	TBL lpTblTet = {
+		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+		.src = (u16*)tetriminosMap,
+		.pal = 2
+	};
+#endif //! _SDL
 	s16 nTemp = -1;
 	//! 処理パターン
 	//!  - 今の動かしているミノをホールドに回す
@@ -1183,10 +1221,17 @@ void CurrentGames::SetHold(void)
 			uTetNext[uTetNextPrev] = uCurTet.nType;
 //			uCurTet.nTet.uBase = uTetNext[uTetNextPrev];
 		}
+
+#ifdef _SDL
+#else
+#endif //! _SDL
+		uCurTet.uColor.uTet = 0;
+
 		uCurTet.nPos.x = TET_CUR_X;
 		uCurTet.nPos.y = TET_CUR_Y;
 
 		nHold = 1;	//! ホールド機能を使った
+
 	}
 	else {
 		//! 既にホールドをしているので、色をグレーにする
@@ -1514,25 +1559,34 @@ void CurrentGames::DrawTetReview(void)
 	s16 nColor = 0;
 	POINTS nOps = {0,0};
 
-//char str[256] = "\0";
+char str[256] = "\0";
 //sprintf(str, "DrawTetReview:" );
 //mgbalog(DEBUG, str);
+
 	for(nY = nDispRange; nY < (nDispRange + 20); nY++){
-		nOps.x = 0;
+//		nOps.x = 0;
 		for(nX = 0; nX < 10; nX++) {
 			if( uTetSpace.GetTetSpaceBit(nY,nX) == 0 ) {
 				uTetSpace.SetTetSpaceColor(nY,nX,0,NULL);
 				nColor = 0;
+#ifdef _SDL
+#else
+//				SetOneTile( &lpTblTet, nX, nY, nColor );
+				SetOneTile(&lpTblTet,nX,nY,0);
+#endif //! _SDL
 			}
 			else {
-				nColor = uTetSpace.GetTetSpaceColor(nY,nX,NULL);
+//				nColor = uTetSpace.GetTetSpaceColor(nY,nX,NULL);
 			}
 #ifdef _SDL
 #else
-			SetOneTile( &lpTblTet, nX, nY, nColor );
+//sprintf(str, "DrawTetReview: X:%d, Y:%d", nX,nY );
+//mgbalog(DEBUG, str);
+//			SetOneTile( &lpTblTet, nX, nY, nColor );
 #endif //! _SDL
 		}
 	}
+
 }
 
 

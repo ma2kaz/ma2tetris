@@ -103,6 +103,14 @@ class CurrentGames /*: public MainGameScene*/
 		s16 GetHoldTet(void);
 		s16 GetCurrentTet(void);
 
+		TBL TetTbl = {
+			.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+			.src = (u16*)tetriminosMap,
+			.pal = 2
+		};
+		u16 SetBG1TileBase(u16 uBase);
+		u16 GetBG1TileBase(void);
+
 		void SetKeyUps(const u16 uKey);
 		void SetKeyDowns(const u16 uKey);
 		void SetKeyHelds(const u16 uKey);
