@@ -103,11 +103,14 @@ class CurrentGames /*: public MainGameScene*/
 		s16 GetHoldTet(void);
 		s16 GetCurrentTet(void);
 
+#ifdef _SDL
+#else
 		TBL TetTbl = {
 			.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
 			.src = (u16*)tetriminosMap,
 			.pal = 2
 		};
+#endif	//! _SDL
 		u16 SetBG1TileBase(u16 uBase);
 		u16 GetBG1TileBase(void);
 
