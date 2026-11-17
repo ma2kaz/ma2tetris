@@ -88,8 +88,11 @@ int CurrentGames::GameProc(void)
 			}
 			//! 画面にゲーム中のミノを描画する・状態の変化処理を行う関数
 //			DrawTet();
-			DrawTetSpt();
-
+#if 0
+			DrawTetSpt();	//! 動いているミノはSptで書く場合
+#else
+			DrawTetMove();	//! 動いているミノはBG1で書く場合
+#endif	//! 
 			//! 消去する行
 			//! TODO: Hoid発生時の処理
 			DrawTetReview();
@@ -1584,6 +1587,50 @@ char str[256] = "\0";
 //mgbalog(DEBUG, str);
 //			SetOneTile( &lpTblTet, nX, nY, nColor );
 #endif //! _SDL
+		}
+	}
+
+}
+
+
+/*!
+ *  @fn
+ *  @brief  ミノを描画する関数 - 動いているミノはBG1で書く場合
+ *  @note	
+ *
+ */
+void CurrentGames::DrawTetMove(void)
+{
+#ifdef _SDL
+#else
+	TBL lpTblTet = {
+		.dst = (u16*)SCREEN_BASE_BLOCK(MAP01),
+		.src = (u16*)tetriminosMap,
+		.pal = 2
+	};
+#endif //! _SDL
+	int	nX, nY;
+
+	//! ミノの形状を取得する
+	u16 uBits = 0;
+
+	//! ミノの形と回転状態
+	//! ※ ここで使われるのは uTetNextPrev である
+	SetTetNextUpdate(&uTetNextPrev,&uTetNextPlace);
+	uCurTet.SetOpsType(uTetNext[uTetNextPrev]);
+	uCurTet.pOps = uCurTet.SetOps(uCurTet.nType,uCurTet.nRot);
+	uBits = *uCurTet.pOps;
+
+	//! ミノの形状をBG1で描画する
+	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
+		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
+			uBits = *uCurTet.pOps;
+			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
+#ifdef _SDL
+#else
+				SetOneTile(&lpTblTet,nX,nY,0);
+#endif //! _SDL
+			}
 		}
 	}
 
