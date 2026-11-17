@@ -1432,7 +1432,7 @@ void CurrentGames::DrawTet(u16 uColor)
 				//! 空きのタイルを配置する
 #ifdef _SDL
 #else
-				//				mgbalog(DEBUG, "0");
+//				mgbalog(DEBUG, "0");
 				SetOneTile( &lpTblTet, nX, nY, 0 );
 #endif	//! _SDL
 			}
@@ -1463,33 +1463,26 @@ void CurrentGames::DrawTetUpdated(void)
 	//! TODO: ★ミノの色に関係する部分
 	u16 nX, nY;
 	u16 uColor = 0;
-	s16 nOpsX = 0;
-	s16 nOpsY = 0;
+	POINTS	nOps = {0,0};
 	POINTS	size;
 	size.x = uCurTet.nPos.x + TET_SQUARE_SIZE_X;
 	size.y = uCurTet.nPos.y + TET_SQUARE_SIZE_Y;
 
 	uColor = GetCurrentTet();
 	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
-		nOpsX = 0;
+		nOps.x = 0;
 		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
-			if(uCurTet.GetOpsSqure(nOpsY,nOpsX) != 0) {
-//				uTetSpace.uColor[nY][nX].uTet = uColor + 1;
-
+			if(uCurTet.GetOpsSqure(nOps.y,nOps.x) != 0) {
 				uTetSpace.SetTetSpaceColor(nY,nX,uColor,NULL);
-//				uTetSpace.GetTetSpaceColor(nY,nX,uColor,NULL);
-
-//				uTetSpace.SetTetSpaceBit(nY,nX);
-//				uTetSpace.SetCurTetPos(nY,nX,1);
 #ifdef _SDL
 #else
 				SetOneTile( &lpTblTet, nX, nY, uColor );
 //				SetOneTile( &lpTblTet, nOpsX, nOpsY, uColor + 1 );
 #endif	//! _SDL
 			}
-			nOpsX++;
+			nOps.x++;
 		}
-		nOpsY++;
+		nOps.y++;
 	}
 }
 
@@ -1612,7 +1605,12 @@ void CurrentGames::DrawTetMove(void)
 	int	nX, nY;
 
 	//! ミノの形状を取得する
+	u16 uColor = 0;
 	u16 uBits = 0;
+	POINTS	nOps = {0,0};
+	POINTS	size;
+	size.x = uCurTet.nPos.x + TET_SQUARE_SIZE_X;
+	size.y = uCurTet.nPos.y + TET_SQUARE_SIZE_Y;
 
 	//! ミノの形と回転状態
 	//! ※ ここで使われるのは uTetNextPrev である
@@ -1622,17 +1620,40 @@ void CurrentGames::DrawTetMove(void)
 	uBits = *uCurTet.pOps;
 
 	//! ミノの形状をBG1で描画する
+	uCurTet.SetColor( 2, 0 );
+
+	uColor = GetCurrentTet();
+char str[256] = "\0";
+//sprintf(str, "DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, /*uColor*/uCurTet.uColor.uTet );
+//mgbalog(DEBUG, str);
+
+	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
+		nOps.x = 0;
+		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
+			if(uCurTet.GetOpsSqure(nOps.y,nOps.x) != 0) {
+				uTetSpace.SetTetSpaceColor(nY,nX,2/*uColor*/,NULL);
+
+//sprintf(str, "*DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, /*uColor*/uCurTet.uColor.uTet );
+//mgbalog(DEBUG, str);
+
+/*
 	for( nY = 0; nY < TET_SQUARE_SIZE_Y; nY++) {
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
-			uBits = *uCurTet.pOps;
-			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
+			if( uCurTet.GetOpsSqure(nOps.y,nOps.x) != 0 ) {
+//			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
+*/
+
 #ifdef _SDL
 #else
-				SetOneTile(&lpTblTet,nX,nY,0);
+				SetOneTile( &lpTblTet, nX, nY, 1/*uColor*/ );
 #endif //! _SDL
 			}
+			nOps.x++;
 		}
+		nOps.y++;
 	}
+sprintf(str, "---" );
+mgbalog(DEBUG, str);
 
 }
 

@@ -621,9 +621,7 @@ const u16* TETCUR::SetOpsRot(const TETSPACE& p,s16 nNewRot)
  */
 void TETCUR::ToTetSpace(TETSPACE& p) const
 {
-#ifdef _SDL
-	char str[256] = "\0";
-#endif	//! _SDL
+//char str[256] = "\0";
 
 	u16 uTet = 0;
 
@@ -640,11 +638,9 @@ void TETCUR::ToTetSpace(TETSPACE& p) const
 
 				//! 3引数目は、1 からに補正すること
 				p.SetTetSpaceColor(nBaseY, nBaseX, uTet + 1, NULL);
-#ifdef _SDL
 
 //sprintf(str, "ToTetSpace:(%d,%d)%d", nX, nY, uTet + 1);
 //mgbalog(DEBUG, str);
-#endif	//! _SDL	
 			}
 			nBaseX++;
 		}
