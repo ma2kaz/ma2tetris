@@ -1602,7 +1602,8 @@ void CurrentGames::DrawTetMove(void)
 		.pal = 2
 	};
 #endif //! _SDL
-	int	nX, nY;
+	int	nX = 0;
+	int nY = 0;
 
 	//! ミノの形状を取得する
 	u16 uColor = 0;
@@ -1627,10 +1628,15 @@ char str[256] = "\0";
 //sprintf(str, "DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, /*uColor*/uCurTet.uColor.uTet );
 //mgbalog(DEBUG, str);
 
-	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
+
+
+
+	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
+//	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
 		nOps.x = 0;
-		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
-			if(uCurTet.GetOpsSqure(nOps.y,nOps.x) != 0) {
+		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++){
+//		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
+			if(uCurTet.GetOpsSqure(nY,nX) != 0) {
 				uTetSpace.SetTetSpaceColor(nY,nX,2/*uColor*/,NULL);
 
 //sprintf(str, "*DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, /*uColor*/uCurTet.uColor.uTet );
@@ -1652,7 +1658,8 @@ char str[256] = "\0";
 		}
 		nOps.y++;
 	}
-sprintf(str, "---" );
+//sprintf(str, "---X:%d, nOps.x:%d, %d", nX, nOps.x, uBits);
+sprintf(str, "---");
 mgbalog(DEBUG, str);
 
 }
