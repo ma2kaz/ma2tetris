@@ -24,6 +24,10 @@
 #include "debug.h"
 
 
+#define _DRAWTETSPT		0
+#define _ULFColor		0
+
+
 extern const TETPTN tetpat[ 8 ];
 
 
@@ -88,11 +92,11 @@ int CurrentGames::GameProc(void)
 			}
 			//! 画面にゲーム中のミノを描画する・状態の変化処理を行う関数
 //			DrawTet();
-#if 0
+#ifdef _DRAWTETSPT
 			DrawTetSpt();	//! 動いているミノはSptで書く場合
 #else
 			DrawTetMove();	//! 動いているミノはBG1で書く場合
-#endif	//! 
+#endif	//! _DRAWTETSPT
 			//! 消去する行
 			//! TODO: Hoid発生時の処理
 			DrawTetReview();
@@ -215,28 +219,28 @@ void CurrentGames::InitTetField( void )
 
 	//! Test
 	{
-		uTetSpace.SetTetSpace(0, 0);
-		uTetSpace.SetTetSpace(1, 0);
-		uTetSpace.SetTetSpace(2, 0);
-		uTetSpace.SetTetSpace(3, 0);
+		uTetSpace.SetTetSpace( 0, 0);
+		uTetSpace.SetTetSpace( 1, 0);
+		uTetSpace.SetTetSpace( 2, 0);
+		uTetSpace.SetTetSpace( 3, 0);
 
-		uTetSpace.SetTetSpace(4, 0b0000000000);
-		uTetSpace.SetTetSpace(5, 0b0000000000);
-//		uTetSpace.SetTetSpace(6, 0b0000111111);
-//		uTetSpace.SetTetSpace(7, 0b1000011111);
-//		uTetSpace.SetTetSpace(8, 0b0000111111);
+		uTetSpace.SetTetSpace( 4, 0b0000000000);
+		uTetSpace.SetTetSpace( 5, 0b0000000000);
+//		uTetSpace.SetTetSpace( 6, 0b0000111111);
+//		uTetSpace.SetTetSpace( 7, 0b1000011111);
+//		uTetSpace.SetTetSpace( 8, 0b0000111111);
 
-		uTetSpace.SetTetSpace(9, 0b0000000000);
+		uTetSpace.SetTetSpace( 9, 0b0000000000);
 
 		uTetSpace.SetTetSpace(18, 0b1001111111);
 		uTetSpace.SetTetSpace(19, 0b1001111111);
 
-		uTetSpace.SetTetSpace(20,0b1101111111);
-		uTetSpace.SetTetSpace(21,0b1101111111);
-		uTetSpace.SetTetSpace(22,0b0000111111);
-		uTetSpace.SetTetSpace(23,0b1101111111);
+		uTetSpace.SetTetSpace(20, 0b1101111111);
+		uTetSpace.SetTetSpace(21, 0b1101111111);
+		uTetSpace.SetTetSpace(22, 0b0000111111);
+		uTetSpace.SetTetSpace(23, 0b1101111111);
 
-		uTetSpace.SetTetSpace(24,0xffff);	//! 底辺
+		uTetSpace.SetTetSpace(24, 0xffff);	//! 底辺
 	}
 
 	//! 初期状態(ミノの色)
@@ -430,7 +434,7 @@ int CurrentGames::CheckFall(void)
 #if 0
 		DrawTet(uColor);
 #else
-		DrawTetUpdated(/*uColor*/);
+		DrawTetUpdated();
 #endif //! 
 //char str[256] = "\0";
 //sprintf(str, "DrawTetReview:" );
@@ -484,6 +488,7 @@ int CurrentGames::CanMoveDown( void )
 void CurrentGames::UpdateConfirm(void)
 {
 	//! Spt -> BG1 に書き込む(場所)
+	//! TETCUR -> TETSPACE
 	uCurTet.ToTetSpace(uTetSpace);
 }
 
@@ -546,7 +551,6 @@ void CurrentGames::_UpdateLineFilled(void)
 }
 
 
-#define _ULFColor	1
 void CurrentGames::UpdateLineFilled(void)
 {
 #ifdef ENABLED_NODE
@@ -1194,10 +1198,41 @@ void CurrentGames::SetHold(void)
 	};
 #endif //! _SDL
 	s16 nTemp = -1;
+	int nX = 0;
+	int nY = 0;
+
+	char str[256] = "\0";
+
 	//! 処理パターン
 	//!  - 今の動かしているミノをホールドに回す
 	//!  - Nextから移動
 	if( nHold == 0 ) {
+
+		//! 
+		for(nY = 0;nY < 4;nY++) {
+			for(nX = 0;nX < 4;nX++) {
+				uTetSpace.SetCurTetPos( uCurTet.nPos.y + nY, uCurTet.nPos.x + nX, 0 );
+				uTetSpace.SetTetSpaceColor( uCurTet.nPos.y + nY, uCurTet.nPos.x + nX, 0, NULL );
+#ifdef _SDL
+#else
+				SetOneTile(&lpTblTet, uCurTet.nPos.x + nX, uCurTet.nPos.y + nY, 0 );
+#endif	//!_SDL
+sprintf(str, "SetHold(SetOneTile): X:%d,Y:%d", uCurTet.nPos.x + nX, uCurTet.nPos.y + nY );
+mgbalog(DEBUG, str);
+			}
+		}
+		uCurTet.uColor.uTet = 0;
+		uCurTet.nPos.x = TET_CUR_X;
+		uCurTet.nPos.y = TET_CUR_Y;
+#ifdef _SDL
+#else
+		SetOneTile(&lpTblTet, uCurTet.nPos.x + nX, uCurTet.nPos.y + nY, 0 );
+#endif	//!_SDL
+
+//sprintf(str, "SetHold(SetOneTile): X:%d,Y:%d", uCurTet.nPos.y + nX, uCurTet.nPos.x + nY );
+sprintf(str, "---");
+mgbalog(DEBUG, str);
+
 		if(nHoldTet == HOLD_NONE) {
 			//! ホールドされてるミノが無い
 			//! 現在動かしているミノをホールドさせる
@@ -1205,11 +1240,6 @@ void CurrentGames::SetHold(void)
 			nHoldTet = uCurTet.nType;
 //			nHoldTet = uTetShp[tetpat[uTetNext[uTetNextPrev]].uBase];
 
-#ifdef _SDL
-			char str[256] = "\0";
-//sprintf(str, "SetHold: %d", nHoldTet);
-//mgbalog(DEBUG, str);
-#endif	//! _SDL
 			//! Nextのミノに進む
 			UpdateNext();
 		}
@@ -1224,17 +1254,7 @@ void CurrentGames::SetHold(void)
 			uTetNext[uTetNextPrev] = uCurTet.nType;
 //			uCurTet.nTet.uBase = uTetNext[uTetNextPrev];
 		}
-
-#ifdef _SDL
-#else
-#endif //! _SDL
-		uCurTet.uColor.uTet = 0;
-
-		uCurTet.nPos.x = TET_CUR_X;
-		uCurTet.nPos.y = TET_CUR_Y;
-
 		nHold = 1;	//! ホールド機能を使った
-
 	}
 	else {
 		//! 既にホールドをしているので、色をグレーにする
@@ -1606,12 +1626,19 @@ void CurrentGames::DrawTetMove(void)
 	int nY = 0;
 
 	//! ミノの形状を取得する
-	u16 uColor = 0;
+	u16 uColor = 1;
 	u16 uBits = 0;
 	POINTS	nOps = {0,0};
 	POINTS	size;
 	size.x = uCurTet.nPos.x + TET_SQUARE_SIZE_X;
 	size.y = uCurTet.nPos.y + TET_SQUARE_SIZE_Y;
+
+	POINTS	nBase = {
+		uCurTet.GetPosX(),
+		uCurTet.GetPosY() - VERTOUTSIDE
+	};
+	POINTS	nPos = nBase;	//! ミノは上側の画面外から落ちてくるため、Y座標は-32からスタートする
+
 
 	//! ミノの形と回転状態
 	//! ※ ここで使われるのは uTetNextPrev である
@@ -1621,25 +1648,67 @@ void CurrentGames::DrawTetMove(void)
 	uBits = *uCurTet.pOps;
 
 	//! ミノの形状をBG1で描画する
-	uCurTet.SetColor( 2, 0 );
+	uCurTet.SetColor( 2, NULL );
 
 	uColor = GetCurrentTet();
 char str[256] = "\0";
 //sprintf(str, "DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, /*uColor*/uCurTet.uColor.uTet );
 //mgbalog(DEBUG, str);
 
+/*
+	uCurTet.SetColor( 6, NULL );
+	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
+		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
+#ifdef _SDL
+#else
+				SetOneTile( &lpTblTet, nX, nY, uColor );
+#endif //! _SDL
+		}
+	}
+*/
 
 
-
+	//! Ｘ: nX, nY は uCurTet のX,Y位置を指す(0-3)
+	//! ◯: ここでは uTetSpace で計算する
+/*
 	for(nY = 0; nY < TET_SQUARE_SIZE_Y; nY++){
-//	for(nY = uCurTet.nPos.y; nY < size.y; nY++){
-		nOps.x = 0;
+//		nOps.x = nBase.x;
+		nPos.x = nBase.x;
 		for(nX = 0; nX < TET_SQUARE_SIZE_X; nX++){
-//		for(nX = uCurTet.nPos.x; nX < size.x; nX++){
 			if(uCurTet.GetOpsSqure(nY,nX) != 0) {
-				uTetSpace.SetTetSpaceColor(nY,nX,2/*uColor*/,NULL);
+			}
+		}
+	}
+*/
 
-//sprintf(str, "*DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, /*uColor*/uCurTet.uColor.uTet );
+	//! 盤面
+
+//	uTetSpace.SetTetSpace(nY, 0b1101111111);
+//	uCurTet.nPos.x;
+
+	nPos.y = uCurTet.nPos.y;	
+	for(nY = 0;nY < TET_SQUARE_SIZE_Y;nY++) {
+		nPos.x = uCurTet.nPos.x;
+		for(nX = 0;nX < TET_SQUARE_SIZE_X;nX++) {
+//				uTetSpace.SetTetSpace(nY, 0b1101111111);
+			uTetSpace.GetTetSpaceBit(nPos.y,nPos.x);
+				uTetSpace.uColor[nPos.y][nPos.x].uTet = uColor; 
+#ifdef _SDL
+#else
+			SetOneTile( &lpTblTet, nPos.x, nPos.y, 3 );
+#endif //! _SDL
+			nPos.x++;
+		}
+		nPos.y++;
+	}
+
+
+
+//			if( uTetSpace.GetOps != )
+//				uTetSpace.SetTetSpaceColor(nY,nX,uColor,NULL);
+//				uCurTet.SetColor( nTet, NULL );
+
+//sprintf(str, "*DrawTetMove: X:%d,Y:%d,%d", uCurTet.nPos.x, uCurTet.nPos.y, uCurTet.uColor.uTet );
 //mgbalog(DEBUG, str);
 
 /*
@@ -1647,20 +1716,19 @@ char str[256] = "\0";
 		for( nX = 0; nX < TET_SQUARE_SIZE_X; nX++) {
 			if( uCurTet.GetOpsSqure(nOps.y,nOps.x) != 0 ) {
 //			if(	(uBits >> (15 - (nY * TET_SQUARE_SIZE_X + nX)) & 0x1) ) {
-*/
 
-#ifdef _SDL
-#else
-				SetOneTile( &lpTblTet, nX, nY, 1/*uColor*/ );
-#endif //! _SDL
+
 			}
-			nOps.x++;
+//			nOps.x++;
+			nPos.x++;
 		}
-		nOps.y++;
+//		nOps.y++;
+		nPos.y++;
 	}
+*/
 //sprintf(str, "---X:%d, nOps.x:%d, %d", nX, nOps.x, uBits);
-sprintf(str, "---");
-mgbalog(DEBUG, str);
+//sprintf(str, "---");
+//mgbalog(DEBUG, str);
 
 }
 

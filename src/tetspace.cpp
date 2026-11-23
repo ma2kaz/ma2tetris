@@ -539,10 +539,12 @@ Color TETCUR::GetColor(void)
  *	@note
  *
  */
-void TETCUR::SetColor(u8 uTet,u8 uGray)
+void TETCUR::SetColor(u8 uTet,u8* uGray)
 {
 	uColor.uTet = uTet;
-	uColor.uGray = uGray;
+	if( uGray != NULL ) {
+		uColor.uGray = *uGray;
+	}
 }
 
 
